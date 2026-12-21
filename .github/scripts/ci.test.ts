@@ -294,3 +294,25 @@ printf '%s' "$STATUS"
     assert.equal(run(status), 1);
   }
 });
+
+test('Dependabot targets the private tooling package and respects the Node.js major', () => {
+  const { updates } = parse(readFileSync('.github/dependabot.yml', 'utf8')) as {
+    updates: { 'package-ecosystem': string; directory: string; ignore?: unknown[] }[];
+  };
+  const npm = updates.filter((entry) => entry['package-ecosystem'] === 'npm');
+  assert.deepEqual(
+    npm.map((entry) => entry.directory),
+    ['/'],
+  );
+  assert.deepEqual(npm[0]?.ignore, [
+    { 'dependency-name': '@types/node', 'update-types': ['version-update:semver-major'] },
+  ]);
+
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.equal(manifest.private, true);
+  assert.match(manifest.packageManager, /^pnpm@\d+\.\d+\.\d+$/u);
+  assert.equal(
+    manifest.devDependencies['@types/node'].split('.')[0],
+    manifest.engines.node.split('.')[0],
+  );
+});

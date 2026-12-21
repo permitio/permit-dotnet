@@ -8,7 +8,7 @@ extend-exclude = [
   "src/permit/PermitOpenAPIModels.cs",
   "src/permit/PermitPDPOpenAPI.cs",
   "**/packages.lock.json",
-  ".github/scripts/pnpm-lock.yaml",
+  "pnpm-lock.yaml",
 ]
 
 [type.gitignore]

@@ -16,8 +16,8 @@ dotnet build Permit.sln -c Release --no-restore -warnaserror
 dotnet format Permit.sln --verify-no-changes --no-restore
 dotnet test --project tests/PermitTests/PermitTests.csproj -c Release --no-build \
   --filter-not-trait 'Category=Integration'
-pnpm --dir .github/scripts test
-.github/scripts/node_modules/.bin/prek run --all-files
+pnpm test
+node_modules/.bin/prek run --all-files
 ```
 
 - Use synthetic data and local HTTP fixtures in `tests/PermitTests`. Never log credentials,
@@ -26,5 +26,5 @@ pnpm --dir .github/scripts test
   for a disposable environment.
 - Regenerate clients with `./generate_openapi.sh`. Use `--refresh` only when updating schemas.
   Keep changes to the generator, schemas and generated clients together.
-- Commit lockfiles with dependency changes. Keep workflow-only packages in `.github/scripts`.
+- Commit lockfiles with dependency changes. Keep the root workflow package private.
   Exercise notification changes with the local previews and mock webhook tests.
