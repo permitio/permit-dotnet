@@ -1,37 +1,30 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <RootNamespace>PermitSDK</RootNamespace>
     <AssemblyName>Permit</AssemblyName>
-    <Nullable>disable</Nullable>
-    <LangVersion>latest</LangVersion>
-    <Configurations>Release;Debug</Configurations>
-    <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <VersionPrefix>1.4.1</VersionPrefix>
+    <Authors>Permit.io</Authors>
+    <Description>Permit.io .NET SDK for authorization checks and policy management.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/permitio/permit-dotnet</RepositoryUrl>
+    <PackageProjectUrl>https://docs.permit.io/sdk/dotnet/quickstart-dotnet</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
-<PropertyGroup>
-  <VersionPrefix>1.4.1</VersionPrefix>
-</PropertyGroup>
-<PropertyGroup>
-  <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-</PropertyGroup>
-<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-  <DebugSymbols>true</DebugSymbols>
-</PropertyGroup>
-<ItemGroup>
-    <None Remove="Newtonsoft.Json" />
-    <None Remove="Models\" />
-    <None Remove="Microsoft.Extensions.Logging" />
-    <None Remove="Microsoft.Extensions.Logging.Console" />
-</ItemGroup>
 
-<ItemGroup>
-  <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" />
-  <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.1" />
-  <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
-  <PackageReference Include="NSwag.MSBuild" Version="13.16.1">
-    <PrivateAssets>all</PrivateAssets>
-    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-  </PackageReference>
-  <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
-</ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <!-- Logging 11 supports .NET 10 and later. Keep the older SDK targets consumable. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net9.0'">
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' Or '$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
+  </ItemGroup>
 </Project>

@@ -1,4 +1,4 @@
-﻿namespace PermitSDK.Models
+namespace PermitSDK.Models
 {
     public class Tenant : ITenant
     {

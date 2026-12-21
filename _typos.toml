@@ -1,0 +1,17 @@
+[files]
+# Pinned schemas, generated clients and dependency integrity hashes are managed upstream.
+extend-exclude = [
+  "openapi.json",
+  "pdp-openapi.json",
+  "src/permit/PermitOpenAPI.cs",
+  "src/permit/PermitOpenAPIElements.cs",
+  "src/permit/PermitOpenAPIModels.cs",
+  "src/permit/PermitPDPOpenAPI.cs",
+  "**/packages.lock.json",
+  ".github/scripts/pnpm-lock.yaml",
+]
+
+[type.gitignore]
+extend-glob = [".gitignore"]
+# The case-insensitive [Pp]ublish glob and Paket are standard .NET tooling paths.
+extend-ignore-re = ["\\[Pp\\]ublish", "Paket"]

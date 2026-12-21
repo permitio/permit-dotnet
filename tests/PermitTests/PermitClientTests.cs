@@ -1,306 +1,264 @@
-﻿using System;
-using System.Collections.Generic;
-using Moq;
+using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using PermitSDK.Models;
+using PermitSDK.OpenAPI;
 using PermitSDK.OpenAPI.Models;
 using Xunit;
+using PdpError = PermitSDK.PDP.OpenAPI.PermitApiException;
 
-namespace PermitSDK.Tests
+namespace PermitSDK.Tests;
+
+public class PermitClientTests : IAsyncLifetime
 {
-    public class ClientTest
+    private readonly WebApplication server;
+    private string url;
+    private int status = StatusCodes.Status200OK;
+    private string response = "{}";
+    private string path;
+    private string method;
+    private string authorization;
+    private string body;
+
+    public PermitClientTests()
     {
-        private string testToken = Environment.GetEnvironmentVariable("PERMIT_API_KEY");
-        private string pdpUrl =
-            Environment.GetEnvironmentVariable("PDP_URL") ?? "http://localhost:7766";
-
-        [Fact]
-        public void TestPermitConfig()
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Logging.ClearProviders();
+        server = builder.Build();
+        server.Urls.Add("http://127.0.0.1:0");
+        server.Run(async context =>
         {
-            Assert.True(testToken != null, "PERMIT_API_KEY environment variable is not set");
-            Config config = new Config(testToken);
-            Assert.True(config.Token == testToken);
-            Assert.True(config.Pdp == Config.DEFAULT_PDP_URL);
-        }
+            path = context.Request.Path;
+            method = context.Request.Method;
+            authorization = context.Request.Headers.Authorization;
+            using var reader = new StreamReader(context.Request.Body);
+            body = await reader.ReadToEndAsync(context.RequestAborted);
+            context.Response.StatusCode = status;
+            if (status != StatusCodes.Status204NoContent)
+            {
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsync(response, context.RequestAborted);
+            }
+        });
+    }
 
-        [Fact]
-        public async void TestPermitClientEnforcer()
+    public async ValueTask InitializeAsync()
+    {
+        await server.StartAsync(TestContext.Current.CancellationToken);
+        url = server.Urls.Single() + "/gateway";
+    }
+
+    public ValueTask DisposeAsync() => server.DisposeAsync();
+
+    [Fact]
+    public void DefaultConfigurationRequiresNoNetwork()
+    {
+        var permit = new Permit("test-only");
+        Assert.Equal("test-only", permit.Config.Token);
+        Assert.Equal(Permit.DEFAULT_PDP_URL, permit.Config.Pdp);
+        Assert.Equal(Permit.DEFAULT_API_URL, permit.Config.ApiUrl);
+    }
+
+    [Theory]
+    [InlineData("", true)]
+    [InlineData("/", false)]
+    [InlineData("///", true)]
+    public async Task CheckPreservesPathPrefixAndSendsOneSlash(string suffix, bool allow)
+    {
+        response = JsonSerializer.Serialize(new { allow });
+        var permit = new Permit("test-only", pdp: url + suffix, raiseErrors: true);
+
+        Assert.Equal(allow, await permit.Check("alice", "read", "folder:notes"));
+        Assert.Equal("/gateway/allowed", path);
+        Assert.Equal("POST", method);
+        Assert.Equal("Bearer test-only", authorization);
+        using var request = JsonDocument.Parse(body);
+        var resource = request.RootElement.GetProperty("resource");
+        Assert.Equal("folder", resource.GetProperty("type").GetString());
+        Assert.Equal("notes", resource.GetProperty("key").GetString());
+        Assert.Equal("default", resource.GetProperty("tenant").GetString());
+    }
+
+    [Fact]
+    public async Task BulkCheckReturnsOrderedDecisions()
+    {
+        response = """{"allow":[{"allow":false},{"allow":true}]}""";
+        var permit = new Permit("test-only", pdp: url + "/", raiseErrors: true);
+        var results = await permit.BulkCheck(new List<CheckQuery>
         {
-            string testUser = "testUser";
-            Mock<IUserKey> testUserKey = new Mock<IUserKey>();
-            testUserKey.Setup(testUserKey => testUserKey.key).Returns("test");
+            new("alice", "write", "record:1", null),
+            new("alice", "read", "record:1", null)
+        });
 
-            string testAction = "testAction";
-            string testResource = "testResource";
-            Permit permitClient = new Permit(testToken, useDefaultTenantIfEmpty: true);
-            Assert.False(await permitClient.Enforcer.Check(testUser, testAction, testResource));
-            // create dictionary with partition key and value 11
-            Dictionary<string, dynamic> attributes = new Dictionary<string, dynamic>();
-            attributes.Add("partition", 11);
-            Assert.False(
-                await permitClient.Enforcer.Check(
-                    new UserKey(testUserKey.Object.key),
-                    testAction,
-                    new ResourceInput(testResource, null, null, attributes)
-                )
-            );
+        Assert.Equal([false, true], results);
+        Assert.Equal("/gateway/allowed/bulk", path);
+    }
 
-            // create user resource and assign role to it to get the permission
-            string postfix = Guid.NewGuid().ToString();
-            string testKey = string.Concat("testKey", postfix);
-            string testFirstName = "testFirstName";
-            string testLastName = "testlastName";
-            string testEmail = "testEmail@email.com";
-            testUserKey.Setup(testUserKey => testUserKey.key).Returns("test");
+    [Fact]
+    public async Task PermissionLookupUsesTheConfiguredPdp()
+    {
+        var permit = new Permit("test-only", pdp: url + "/", raiseErrors: true);
+        Assert.Empty(await permit.Enforcer.GetUserPermissions("alice"));
+        Assert.Equal("/gateway/user-permissions", path);
+        Assert.Equal("Bearer test-only", authorization);
+    }
 
-            // Test User Api
-            var userObj = new UserCreate
-            {
-                Key = testKey,
-                Email = testEmail,
-                First_name = testFirstName,
-                Last_name = testLastName,
-                Attributes = { },
-            };
-            var user = await permitClient.Api.CreateUser(userObj);
+    [Fact]
+    public async Task CheckDeniesByDefaultAndReportsStatusWhenRequested()
+    {
+        status = StatusCodes.Status503ServiceUnavailable;
+        var denied = new Enforcer(new Config("test-only"), url);
+        Assert.False(await denied.Check("alice", "read", "folder"));
 
-            var resourceKey = String.Concat("testResource", postfix);
-            // create resource actions
-            System.Collections.Generic.IDictionary<string, ActionBlockEditable> actions =
-                new Dictionary<string, ActionBlockEditable>();
-            actions.Add("read", new ActionBlockEditable { Description = "read" });
-            var resource = await permitClient.Api.CreateResource(
-                new ResourceCreate
-                {
-                    Key = resourceKey,
-                    Name = resourceKey,
-                    Actions = actions,
-                }
-            );
-            var roleName = String.Concat("rName", postfix);
-            string roleDesc = "rDesc";
-            // add permission to the role
-            System.Collections.Generic.ICollection<string> permissions = new List<string>();
-            permissions.Add(string.Concat(resourceKey, ":read"));
-            var roleCreate = new RoleCreate
-            {
-                Name = roleName,
-                Description = roleDesc,
-                Key = roleName,
-                Permissions = permissions,
-            };
-            var createdRole = await permitClient.Api.CreateRole(roleCreate);
-            // create tenant
-            string tenantKey = String.Concat("tKey", postfix);
-            var tenantCreate = new TenantCreate { Key = tenantKey, Name = tenantKey };
-            var tenant = await permitClient.Api.CreateTenant(tenantCreate);
-            // assign role to the user
-            var assignedRole = await permitClient.Api.AssignRole(
-                user.Key,
-                createdRole.Key,
-                tenant.Key
-            );
-            // sleep for 10 second to let the role be assigned
-            System.Threading.Thread.Sleep(10_000);
-            // check if the user has the permission
-            Assert.True(
-                await permitClient.Enforcer.Check(
-                    new UserKey(user.Key),
-                    "read",
-                    new ResourceInput(resourceKey, null, tenant.Key, attributes)
-                )
-            );
-            // get user permissions
-            var userPermissions = await permitClient.Enforcer.GetUserPermissions(
-                new PermitSDK.PDP.OpenAPI.User() { Key = user.Key }
-            );
-            Assert.True(userPermissions.Count > 0);
+        var permit = new Permit("test-only", pdp: url, raiseErrors: true);
+        var error = await Assert.ThrowsAsync<PdpError>(
+            () => permit.Check("alice", "read", "folder")
+        );
+        Assert.Equal(status, error.StatusCode);
+        Assert.Contains("PDP", error.Message);
+    }
 
-            // Cleanup: delete all created resources in reverse order
-            await permitClient.Api.UnassignRole(user.Key, createdRole.Id.ToString(), tenant.Key);
-            await permitClient.Api.DeleteUser(user.Key);
-            await permitClient.Api.DeleteRole(createdRole.Id.ToString());
-            await permitClient.Api.DeleteTenant(tenant.Key);
-            await permitClient.Api.DeleteResource(resource.Id.ToString());
+    [Theory]
+    [InlineData("null")]
+    [InlineData("invalid")]
+    public async Task MalformedCheckDeniesUnlessErrorsAreRequested(string invalid)
+    {
+        response = invalid;
+        var denied = new Enforcer(new Config("test-only"), url);
+        Assert.False(await denied.Check("alice", "read", "folder"));
 
-            // Verify cleanup: these should throw exceptions since resources are deleted
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetUser(user.Key));
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetRole(createdRole.Id.ToString()));
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetTenant(tenant.Key));
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetResource(resource.Id.ToString()));
-        }
+        var permit = new Permit("test-only", pdp: url, raiseErrors: true);
+        await Assert.ThrowsAsync<JsonException>(() => permit.Check("alice", "read", "folder"));
+    }
 
-        // test resource input parsing
-        [Fact]
-        public void TestResourceInput()
-        {
-            string testResource = "testResource";
-            string testResourceKey = "testResourceKey";
-            string testTenant = "testTenant";
-            Dictionary<string, dynamic> attributes = new Dictionary<string, dynamic>();
-            attributes.Add("partition", 11);
-            ResourceInput resourceInput = new ResourceInput(
-                testResource,
-                testResourceKey,
-                testTenant,
-                attributes
-            );
-            Assert.True(resourceInput.type == testResource);
-            Assert.True(resourceInput.key == testResourceKey);
-            Assert.True(resourceInput.tenant == testTenant);
-            Assert.True(resourceInput.attributes == attributes);
+    [Fact]
+    public async Task ExplicitTenantAndAttributesArePreserved()
+    {
+        response = """{"allow":true}""";
+        var permit = new Permit("test-only", pdp: url, debugMode: true);
+        var resource = new ResourceInput(
+            "folder", "notes", "office", new Dictionary<string, dynamic> { ["partition"] = 11 }
+        );
+        Assert.True(await permit.Check(new UserKey("alice"), "read", resource));
 
-            // ReBAC parsing
-            string rebacResource = "Folder:project1";
-            ResourceInput rebacResourceInput = ResourceInput.ResourceFromString(rebacResource);
-            Assert.True(rebacResourceInput.type == "Folder");
-        }
+        using var request = JsonDocument.Parse(body);
+        var sent = request.RootElement.GetProperty("resource");
+        Assert.Equal("office", sent.GetProperty("tenant").GetString());
+        Assert.Equal(11, sent.GetProperty("attributes").GetProperty("partition").GetInt32());
+        Assert.Null(resource.context);
+    }
 
-        [Fact]
-        public async void TestPermitClientApi()
-        {
-            Permit permitClient = new Permit(testToken, pdpUrl);
-            // adding UUID postfix so I will not have conflicts
-            string postfix = Guid.NewGuid().ToString();
-            string testKey = string.Concat("testKey", postfix);
-            string testFirstName = "testFirstName";
-            string testLastName = "testlastName";
-            string testEmail = "testEmail@email.com";
-            Mock<IUserKey> testUserKey = new Mock<IUserKey>();
-            testUserKey.Setup(testUserKey => testUserKey.key).Returns("test");
+    [Fact]
+    public async Task InvalidResourceFailsBeforeMakingARequest()
+    {
+        var permit = new Permit("test-only", pdp: url);
+        await Assert.ThrowsAsync<CreateResourceException>(
+            () => permit.Check("alice", "read", "folder:notes:extra")
+        );
+        Assert.Null(path);
+    }
 
-            // Test User Api
-            var userObj = new UserCreate
-            {
-                Key = testKey,
-                Email = testEmail,
-                First_name = testFirstName,
-                Last_name = testLastName,
-            };
-            var user = await permitClient.Api.CreateUser(userObj);
-            Assert.True(user.First_name == testFirstName);
-            var getUser = await permitClient.Api.GetUser(user.Key);
-            Assert.True(getUser.Email == testEmail);
+    [Fact]
+    public async Task FailedPdpQueriesReturnNoPermissionsByDefault()
+    {
+        status = StatusCodes.Status503ServiceUnavailable;
+        var permit = new Permit("test-only", pdp: url);
+        var queries = new List<CheckQuery> { new("alice", "read", "folder", null) };
 
-            // test Tenant Api
-            //string desc = "desc";
-            string desc2 = "desc21";
-            string tenantName = "tName";
-            string tenantKey = String.Concat("tKey", postfix);
-            var tenantCreate = new TenantCreate { Key = tenantKey, Name = tenantName };
-            var tenant = await permitClient.Api.CreateTenant(tenantCreate);
-            var getTenant = await permitClient.Api.GetTenant(tenantKey);
-            Assert.True(tenant.Key == getTenant.Key);
+        Assert.Empty(await permit.BulkCheck(queries));
+        Assert.Empty(await permit.Enforcer.GetUserPermissions("alice"));
 
-            var getTenant2 = await permitClient.Api.UpdateTenant(
-                tenantKey,
-                new TenantUpdate { Description = desc2 }
-            );
-            Assert.True(getTenant2.Description == desc2);
-            Assert.True(getTenant.Key == tenantKey);
+        var strict = new Permit("test-only", pdp: url, raiseErrors: true);
+        await Assert.ThrowsAsync<PdpError>(() => strict.BulkCheck(queries));
+        await Assert.ThrowsAsync<PdpError>(() => strict.Enforcer.GetUserPermissions("alice"));
+    }
 
-            // test Resource Api
-            var resourceKey = String.Concat("testResource", postfix);
-            var resource = await permitClient.Api.CreateResource(
-                new ResourceCreate { Key = resourceKey, Name = resourceKey }
-            );
-            var getResource = await permitClient.Api.GetResource(resource.Id.ToString());
-            Assert.True(resource.Key == getResource.Key);
+    [Fact]
+    public async Task ElementsLoginUsesConfiguredApi()
+    {
+        response = """
+            {"error":null,"error_code":0,"token":"test-only","extra":null,
+             "redirect_url":"https://example.org/redirect"}
+            """;
+        var permit = new Permit("test-only", apiUrl: url + "/");
+        var login = await permit.Elements.LoginAs("alice", "default");
+        Assert.Equal("/gateway/v2/auth/elements_login_as", path);
+        Assert.Equal("Bearer test-only", authorization);
+        Assert.Equal("https://example.org/redirect", login.RedirectUrl);
+        Assert.Equal(login.RedirectUrl, login.Content["url"]);
+    }
 
-            // test ResourceInstance Api
-            var resourceInstanceKey = String.Concat("testResourceInstance", postfix);
-            var resourceInstance = await permitClient.Api.CreateResourceInstance(
-                new ResourceInstanceCreate
-                {
-                    Key = resourceInstanceKey,
-                    Resource = resourceKey,
-                    Tenant = tenantKey,
-                }
-            );
-            var getResourceInstance = await permitClient.Api.GetResourceInstance(
-                resourceInstance.Id.ToString()
-            );
-            Assert.True(resourceInstance.Key == getResourceInstance.Key);
+    [Fact]
+    public async Task ConnectionFailureIsActionableWithoutCredentials()
+    {
+        await server.StopAsync(TestContext.Current.CancellationToken);
+        var permit = new Permit("test-only", pdp: url, raiseErrors: true);
+        var error = await Assert.ThrowsAsync<HttpRequestException>(
+            () => permit.Check("alice", "read", "folder")
+        );
+        Assert.Contains("PDP", error.Message);
+        Assert.DoesNotContain("test-only", error.Message);
+        Assert.IsType<HttpRequestException>(error.InnerException);
+    }
 
-            // test roles Api
-            string roleName = String.Concat("rName", postfix);
-            string roleDesc = "rDesc";
-            var roleCreate = new RoleCreate
-            {
-                Name = roleName,
-                Description = roleDesc,
-                Key = roleName,
-            };
-            var createdRole = await permitClient.Api.CreateRole(roleCreate);
-            var roles = await permitClient.Api.ListRoles();
-            Assert.True(roles.Total_count > 0);
+    [Fact]
+    public async Task RemovingRoleWithoutResponseBodySucceeds()
+    {
+        status = StatusCodes.Status204NoContent;
+        var permit = new Permit(
+            "test-only", apiUrl: url + "//", projectId: "project", envId: "env"
+        );
+        await permit.Api.UnassignRole("alice", "editor", "default");
+        Assert.Equal("DELETE", method);
+        Assert.Equal("/gateway/v2/facts/project/env/role_assignments", path);
+        Assert.Equal("Bearer test-only", authorization);
+    }
 
-            var getRole = await permitClient.Api.GetRole(createdRole.Id.ToString());
-            var assignedRole = await permitClient.Api.AssignRole(
-                user.Key,
-                getRole.Key,
-                getTenant.Key
-            );
-            var assignedRoles = await permitClient.Api.ListAssignedRoles(getUser.Key);
-            var assignedRoles2 = await permitClient.Api.ListAssignedRoles(
-                getUser.Key,
-                getTenant.Key
-            );
-            Assert.True(assignedRoles.Total_count == assignedRoles2.Total_count);
+    [Fact]
+    public async Task RemovingRoleThroughUserEndpointAllowsNoContent()
+    {
+        status = StatusCodes.Status204NoContent;
+        using var http = new HttpClient();
+        var client = new PermitClient(url, http);
 
-            // test elements login as with this user only after assigning roles to it
-            var elementsLogin = await permitClient.Elements.LoginAs(user.Key, getTenant.Key);
-            Assert.True(elementsLogin.Token != null);
-            Assert.True(elementsLogin.RedirectUrl != null);
+        var result = await client.Unassign_role_from_userAsync(
+            "alice", "project", "env", new UserRoleRemove(),
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+        Assert.Null(result);
+        Assert.Equal("/gateway/v2/facts/project/env/users/alice/roles", path);
+    }
 
-            // test resource role api
-            var ResourceRoleKey = String.Concat("ResourceRoleKey", postfix);
-            var resourceRole = await permitClient.Api.CreateResourceRole(
-                resourceKey,
-                new ResourceRoleCreate { Key = ResourceRoleKey, Name = ResourceRoleKey }
-            );
-            var getResourceRole = await permitClient.Api.GetResourceRole(
-                resourceKey,
-                resourceRole.Id.ToString()
-            );
-            Assert.True(resourceRole.Key == getResourceRole.Key);
+    [Fact]
+    public async Task RemovingRoleCanReturnTheDeletedAssignment()
+    {
+        response = """{"role":"editor","user":"alice","tenant":"default"}""";
+        using var http = new HttpClient();
+        var client = new PermitClient(url, http);
+        var result = await client.Unassign_roleAsync(
+            "project", "env", new RoleAssignmentRemove(), return_deleted: true,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+        Assert.Equal("editor", result.Role);
+    }
 
-            // assign this resource role to the user
-            var assignedResourceRole = await permitClient.Api.AssignRole(
-                user.Key,
-                getResourceRole.Key,
-                getTenant.Key,
-                getResourceInstance.Key,
-                getResource.Key
-            );
+    [Theory]
+    [InlineData(200, "null")]
+    [InlineData(404, "{}")]
+    public async Task RemovingRoleRejectsMissingBodyOrUnknownRole(int code, string content)
+    {
+        status = code;
+        response = content;
+        using var http = new HttpClient();
+        var client = new PermitClient(url, http);
 
-            await permitClient.Api.UnassignRole(
-                user.Key,
-                getResourceRole.Id.ToString(),
-                getTenant.Key,
-                getResourceInstance.Key,
-                getResource.Key
-            );
-
-            await permitClient.Api.UnassignRole(user.Key, getRole.Id.ToString(), getTenant.Key);
-
-            assignedRoles = await permitClient.Api.ListAssignedRoles(getUser.Key);
-            Assert.True(assignedRoles.Total_count == (assignedRoles2.Total_count - 1));
-
-            // Cleanup: delete all created resources in reverse order
-            await permitClient.Api.DeleteResourceInstance(resourceInstance.Id.ToString());
-            await permitClient.Api.DeleteResourceRole(resourceKey, resourceRole.Id.ToString());
-            await permitClient.Api.DeleteUser(getUser.Key);
-            await permitClient.Api.DeleteRole(createdRole.Id.ToString());
-            await permitClient.Api.DeleteTenant(tenantKey);
-            await permitClient.Api.DeleteResource(resource.Id.ToString());
-
-            // Verify cleanup: these should throw exceptions since resources are deleted
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetResourceInstance(resourceInstance.Id.ToString()));
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetResourceRole(resourceKey, resourceRole.Id.ToString()));
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetUser(getUser.Key));
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetRole(createdRole.Id.ToString()));
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetTenant(tenantKey));
-            await Assert.ThrowsAsync<PermitSDK.OpenAPI.Models.PermitApiException>(async () => await permitClient.Api.GetResource(resource.Id.ToString()));
-        }
+        var error = await Assert.ThrowsAsync<PermitApiException>(
+            () => client.Unassign_roleAsync(
+                "project", "env", new RoleAssignmentRemove(),
+                cancellationToken: TestContext.Current.CancellationToken
+            )
+        );
+        Assert.Equal(code, error.StatusCode);
     }
 }

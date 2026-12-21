@@ -403,3 +403,22 @@ ASALocalRun/
 
 # Local History for Visual Studio
 .localhistory/
+
+# Local configuration and credentials
+.env*
+!.env.example
+.npmrc
+.pypirc
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.tfstate*
+credentials*
+
+# Local build tools and generated notification previews
+.cache/
+.pnpm-store/
+slack-previews/

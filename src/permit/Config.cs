@@ -1,4 +1,4 @@
-﻿namespace PermitSDK
+namespace PermitSDK
 {
     public class LoggerConfig
     {
@@ -49,12 +49,12 @@
         )
         {
             Token = token;
-            Pdp = pdp;
+            Pdp = pdp.TrimEnd('/');
             DebugMode = debugMode;
             DefaultTenant = defaultTenant;
             UseDefaultTenantIfEmpty = useDefaultTenantIfEmpty;
             Log = new LoggerConfig(level, label, logAsJson);
-            ApiUrl = apiUrl;
+            ApiUrl = apiUrl.TrimEnd('/');
             ProjectId = projectId;
             EnvId = envId;
             RaiseErrors = raiseErrors;

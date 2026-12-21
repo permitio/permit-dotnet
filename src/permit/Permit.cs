@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using PermitSDK.Models;
@@ -51,12 +51,11 @@ namespace PermitSDK
             this.Enforcer = new Enforcer(this.Config, this.Config.Pdp, logger);
 
             this.Api = new Api(this.Config, logger);
-            // todo need to move elements to work with the regular config
             this.Elements = new ElementsApi(
                 new NewApiConfig
                 {
-                    ApiURL = apiUrl,
-                    PdpURL = pdp,
+                    ApiURL = Config.ApiUrl,
+                    PdpURL = Config.Pdp,
                     DebugMode = debugMode,
                     Token = token
                 }
