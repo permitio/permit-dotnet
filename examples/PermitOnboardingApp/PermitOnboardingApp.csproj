@@ -1,15 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
-
   <ItemGroup>
-    <None Remove="Permit" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\permit\PermitSDK.csproj">
-      <GlobalPropertiesToRemove></GlobalPropertiesToRemove>
-    </ProjectReference>
+    <ProjectReference Include="../../src/permit/PermitSDK.csproj" />
   </ItemGroup>
 </Project>

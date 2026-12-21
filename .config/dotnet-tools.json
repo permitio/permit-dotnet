@@ -2,12 +2,9 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "csharpier": {
-      "version": "0.30.3",
-      "commands": [
-        "dotnet-csharpier"
-      ],
-      "rollForward": false
+    "nswag.consolecore": {
+      "version": "14.8.0",
+      "commands": ["nswag"]
     }
   }
 }

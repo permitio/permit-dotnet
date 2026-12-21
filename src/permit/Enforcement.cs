@@ -1,13 +1,14 @@
-﻿using System;
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using PermitSDK.Models;
 using PermitSDK.PDP.OpenAPI;
 
@@ -55,9 +56,9 @@ namespace PermitSDK
 
         public Enforcer(Config config, string url = Permit.DEFAULT_PDP_URL, ILogger logger = null)
         {
-            this.Url = url;
+            this.Url = url.TrimEnd('/');
             this.Config = config;
-            _pdp_http_client.BaseAddress = new Uri(url);
+            _pdp_http_client.BaseAddress = new Uri(Url);
             _pdp_http_client.DefaultRequestHeaders.Add(
                 "Authorization",
                 string.Format("Bearer {0}", config.Token)
@@ -65,11 +66,11 @@ namespace PermitSDK
             _pdp_http_client.DefaultRequestHeaders.Accept.Add(
                 new MediaTypeWithQualityHeaderValue("application/json")
             );
-            _permit_pdp_client = new PermitClient(url, _pdp_http_client);
+            _permit_pdp_client = new PermitClient(Url, _pdp_http_client);
 
             this.options = new JsonSerializerOptions();
-            this.options.IgnoreNullValues = true;
-            this.logger = logger;
+            this.options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
+            this.logger = logger ?? NullLogger.Instance;
         }
 
         /// <inheritdoc />
@@ -91,7 +92,7 @@ namespace PermitSDK
                 parameters.Add("context", context);
 
             var serializedResources = JsonSerializer.Serialize(parameters, options);
-            var httpContent = new StringContent(
+            using var httpContent = new StringContent(
                 serializedResources,
                 Encoding.UTF8,
                 "application/json"
@@ -99,7 +100,7 @@ namespace PermitSDK
 
             try
             {
-                var response = await _pdp_http_client
+                using var response = await _pdp_http_client
                     .PostAsync(Url + CheckURI, httpContent)
                     .ConfigureAwait(false);
                 if (response.StatusCode == HttpStatusCode.OK)
@@ -109,60 +110,40 @@ namespace PermitSDK
                         .ConfigureAwait(false);
                     if (Config.DebugMode)
                     {
-                        this.logger.LogInformation(
-                            string.Format(
-                                "Checking permission for {0} to perform {1} on {2}",
-                                user,
-                                action,
-                                resource.type
-                            )
-                        );
+                        logger.LogInformation("PDP check completed");
                     }
-                    bool decision =
-                        JsonSerializer.Deserialize<PermitCheck>(responseContent).allow || false;
-                    return decision;
+                    var decision = JsonSerializer.Deserialize<PermitCheck>(responseContent)
+                        ?? throw new JsonException("The PDP returned a null decision.");
+                    return decision.allow;
                 }
                 else
                 {
-                    this.logger.LogError(
-                        string.Format(
-                            "Error while checking permission for {0} to perform {1} on {2}",
-                            user,
-                            action,
-                            resource.type
-                        )
-                    );
-                    if (this.Config.RaiseErrors)
+                    if (Config.RaiseErrors)
                     {
-                        var responseContent = await response
-                            .Content.ReadAsStringAsync()
-                            .ConfigureAwait(false);
+                        var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                         throw new PermitApiException(
-                            $"Got {response.StatusCode} status code while performing permit.check",
+                            $"PDP returned HTTP {(int)response.StatusCode}. Check the PDP URL.",
                             (int)response.StatusCode,
-                            responseContent,
+                            body,
                             null,
                             null
                         );
                     }
+                    logger.LogError("PDP check returned HTTP {Status}", (int)response.StatusCode);
                     return false;
                 }
             }
-            catch (Exception e)
+            catch (HttpRequestException error) when (Config.RaiseErrors)
             {
-                this.logger.LogError(e.ToString());
-                this.logger.LogInformation(
-                    string.Format(
-                        "Error while checking permission for {0} to perform {1} on {2}",
-                        user,
-                        action,
-                        resource.type
-                    )
+                throw new HttpRequestException(
+                    "Cannot reach the PDP. Check its URL and that the service is running.",
+                    error,
+                    error.StatusCode
                 );
-                if (this.Config.RaiseErrors)
-                {
-                    throw; // Rethrow the caught exception
-                }
+            }
+            catch (Exception error) when (!Config.RaiseErrors)
+            {
+                logger.LogError("PDP check failed with {ErrorType}", error.GetType().Name);
                 return false;
             }
         }
@@ -187,7 +168,6 @@ namespace PermitSDK
         )
         {
             var normalizedResource = ResourceInput.Normalize(resource, Config);
-            // Assign a new dictionary if context is null
             context ??= new Dictionary<string, string>();
 
             var parameters = new Dictionary<string, object>
@@ -259,12 +239,12 @@ namespace PermitSDK
             try
             {
                 var serializeBulkCheck = JsonSerializer.Serialize(inputs, options);
-                var httpContent = new StringContent(
+                using var httpContent = new StringContent(
                     serializeBulkCheck,
                     Encoding.UTF8,
                     "application/json"
                 );
-                var response = await _pdp_http_client
+                using var response = await _pdp_http_client
                     .PostAsync(Url + BulkCheckURI, httpContent)
                     .ConfigureAwait(false);
 
@@ -276,7 +256,7 @@ namespace PermitSDK
                     if (Config.DebugMode)
                     {
                         this.logger.LogInformation(
-                            string.Format("Performing bulk check for {0} queries", checks.Count)
+                            "Performing bulk check for {Count} queries", checks.Count
                         );
                     }
                     var bulkData = JsonSerializer.Deserialize<BulkPolicyDecision>(responseContent);
@@ -293,7 +273,7 @@ namespace PermitSDK
                 else
                 {
                     this.logger.LogError(
-                        "Got {0} status code while performing bulk check",
+                        "Got {Status} status code while performing bulk check",
                         response.StatusCode
                     );
                     if (this.Config.RaiseErrors)
@@ -312,13 +292,9 @@ namespace PermitSDK
                     return new List<bool>();
                 }
             }
-            catch (Exception e)
+            catch (Exception error) when (!Config.RaiseErrors)
             {
-                this.logger.LogError(e, "An exception occurred while performing bulk check");
-                if (this.Config.RaiseErrors)
-                {
-                    throw; // Rethrow the caught exception
-                }
+                logger.LogError("PDP bulk check failed with {ErrorType}", error.GetType().Name);
                 return new List<bool>();
             }
         }
@@ -345,16 +321,9 @@ namespace PermitSDK
                     null
                 );
             }
-            catch (PermitApiException e)
+            catch (PermitApiException error) when (!Config.RaiseErrors)
             {
-                this.logger.LogError(e.ToString());
-                this.logger.LogInformation(
-                    string.Format("Error while getting user permissions for {0}", user)
-                );
-                if (this.Config.RaiseErrors)
-                {
-                    throw; // Rethrow the caught exception
-                }
+                logger.LogError("PDP permissions returned HTTP {Status}", error.StatusCode);
                 return new Dictionary<string, _UserPermissionsResult>();
             }
         }

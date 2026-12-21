@@ -1,15 +1,12 @@
-using System;
 using System.Collections.Generic;
-using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using PermitSDK.NewAPI;
-using Role = PermitSDK.Models.Role;
 
 public class EmbeddedLoginContentRequestOutput
 {
-    public Dictionary<string,string> Content { get; set; }
+    public Dictionary<string, string> Content { get; set; }
     public string Error { get; set; }
     public int ErrorCode { get; set; }
     public string RedirectUrl { get; set; }
@@ -18,41 +15,42 @@ public class EmbeddedLoginContentRequestOutput
 
 }
 
-    public class NewApiConfig
-    {
-        public static readonly string DefaultApiUrl = "http://api.permit.io";
-        public static readonly string DefaultPdpUrl = "http://localhost:7000";
-        public string ApiURL { get; set; }
-        public string PdpURL { get; set; }
-        public bool DebugMode { get; set; }
-        public string Token { get; set; }
-    }
+public class NewApiConfig
+{
+    public static readonly string DefaultApiUrl = "https://api.permit.io";
+    public static readonly string DefaultPdpUrl = "http://localhost:7000";
+    public string ApiURL { get; set; }
+    public string PdpURL { get; set; }
+    public bool DebugMode { get; set; }
+    public string Token { get; set; }
+}
 
 
 namespace PermitSDK
 {
     public class ElementsApi
     {
-        private NewApiConfig _config;
-        private NewAPI.LoginClient _client;
+        private readonly LoginClient _client;
 
         public ElementsApi(NewApiConfig config)
         {
-            _config = config;
             var httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _config.Token);
-            _client = new NewAPI.LoginClient(_config.ApiURL, httpClient);
-
+            httpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", config.Token);
+            _client = new LoginClient(config.ApiURL, httpClient);
         }
 
         public ElementsApi() : this(new NewApiConfig
-            { ApiURL = NewApiConfig.DefaultApiUrl, PdpURL = NewApiConfig.DefaultPdpUrl, DebugMode = false })
         {
-
+            ApiURL = NewApiConfig.DefaultApiUrl,
+            PdpURL = NewApiConfig.DefaultPdpUrl
+        })
+        {
         }
+
         public async Task<EmbeddedLoginContentRequestOutput> LoginAs(string userId, string tenantId)
         {
-            var userLogin =  new UserLoginRequestInput();
+            var userLogin = new UserLoginRequestInput();
             userLogin.User_id = userId;
             userLogin.Tenant_id = tenantId;
             var response = await _client.Login_AsAsync(userLogin);

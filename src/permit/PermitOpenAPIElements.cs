@@ -793,13 +793,13 @@ namespace PermitSDK.NewAPI
 
         protected struct ObjectResponseResult<T>
         {
-            public ObjectResponseResult(T responseObject, string responseText)
+            public ObjectResponseResult(T? responseObject, string responseText)
             {
                 this.Object = responseObject;
                 this.Text = responseText;
             }
 
-            public T Object { get; }
+            public T? Object { get; }
 
             public string Text { get; }
         }
@@ -10770,7 +10770,7 @@ namespace PermitSDK.NewAPI
                         if (status_ >= 200 && status_ < 300)
                         {
                             var responseData_ = response_.Content == null ? null : await response_.Content.ReadAsStringAsync().ConfigureAwait(false);
-                            var result_ = (string)System.Convert.ChangeType(responseData_, typeof(string));
+                            var result_ = responseData_;
                             return result_;
                         }
                         else
@@ -13111,13 +13111,13 @@ namespace PermitSDK.NewAPI
 
         protected struct ObjectResponseResult<T>
         {
-            public ObjectResponseResult(T responseObject, string responseText)
+            public ObjectResponseResult(T? responseObject, string responseText)
             {
                 this.Object = responseObject;
                 this.Text = responseText;
             }
 
-            public T Object { get; }
+            public T? Object { get; }
 
             public string Text { get; }
         }
@@ -13268,7 +13268,7 @@ namespace PermitSDK.NewAPI
         /// If the login request failed, this field will contain the error message
         /// </summary>
         [Newtonsoft.Json.JsonProperty("error", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Error { get; set; }
+        public string? Error { get; set; }
 
         /// <summary>
         /// If the login request failed, this field will contain the error code
@@ -13280,22 +13280,22 @@ namespace PermitSDK.NewAPI
         /// The auth token that lets your users login into permit elements
         /// </summary>
         [Newtonsoft.Json.JsonProperty("token", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Token { get; set; }
+        public string? Token { get; set; }
 
         /// <summary>
         /// Extra data that you can pass to the login request
         /// </summary>
         [Newtonsoft.Json.JsonProperty("extra", Required = Newtonsoft.Json.Required.AllowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
-        public string Extra { get; set; }
+        public string? Extra { get; set; }
 
         /// <summary>
         /// The full URL to which the user should be redirected in order to complete the login process
         /// </summary>
         [Newtonsoft.Json.JsonProperty("redirect_url", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string Redirect_url { get; set; }
+        public string Redirect_url { get; set; } = default!;
 
-        private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [Newtonsoft.Json.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
@@ -17311,13 +17311,13 @@ namespace PermitSDK.NewAPI
 
         protected struct ObjectResponseResult<T>
         {
-            public ObjectResponseResult(T responseObject, string responseText)
+            public ObjectResponseResult(T? responseObject, string responseText)
             {
                 this.Object = responseObject;
                 this.Text = responseText;
             }
 
-            public T Object { get; }
+            public T? Object { get; }
 
             public string Text { get; }
         }
@@ -17489,16 +17489,16 @@ namespace PermitSDK.NewAPI
         /// </summary>
         [Newtonsoft.Json.JsonProperty("user_id", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string User_id { get; set; }
+        public string User_id { get; set; } = default!;
 
         /// <summary>
         /// ID or key of the tenant to which access is requested
         /// </summary>
         [Newtonsoft.Json.JsonProperty("tenant_id", Required = Newtonsoft.Json.Required.Always)]
         [System.ComponentModel.DataAnnotations.Required(AllowEmptyStrings = true)]
-        public string Tenant_id { get; set; }
+        public string Tenant_id { get; set; } = default!;
 
-        private System.Collections.Generic.IDictionary<string, object> _additionalProperties;
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [Newtonsoft.Json.JsonExtensionData]
         public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
@@ -18090,8 +18090,14 @@ namespace PermitSDK.NewAPI
 
         public string DiscriminatorName { get { return _discriminatorName; } }
 
-        public override void WriteJson(Newtonsoft.Json.JsonWriter writer, object value, Newtonsoft.Json.JsonSerializer serializer)
+        public override void WriteJson(Newtonsoft.Json.JsonWriter writer, object? value, Newtonsoft.Json.JsonSerializer serializer)
         {
+            if (value == null)
+            {
+                writer.WriteNull();
+                return;
+            }
+
             try
             {
                 _isWriting = true;
@@ -18137,7 +18143,7 @@ namespace PermitSDK.NewAPI
             return true;
         }
 
-        public override object ReadJson(Newtonsoft.Json.JsonReader reader, System.Type objectType, object existingValue, Newtonsoft.Json.JsonSerializer serializer)
+        public override object? ReadJson(Newtonsoft.Json.JsonReader reader, System.Type objectType, object? existingValue, Newtonsoft.Json.JsonSerializer serializer)
         {
             var jObject = serializer.Deserialize<Newtonsoft.Json.Linq.JObject>(reader);
             if (jObject == null)
@@ -18164,7 +18170,7 @@ namespace PermitSDK.NewAPI
             }
         }
 
-        private System.Type GetObjectSubtype(System.Type objectType, string discriminator)
+        private System.Type GetObjectSubtype(System.Type objectType, string? discriminator)
         {
             foreach (var attribute in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<JsonInheritanceAttribute>(System.Reflection.IntrospectionExtensions.GetTypeInfo(objectType), true))
             {

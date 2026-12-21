@@ -1,5 +1,5 @@
 {
-  "runtime": "Net90",
+  "runtime": "Net110",
   "defaultVariables": "Configuration=Debug",
   "documentGenerator": {
     "fromDocument": {

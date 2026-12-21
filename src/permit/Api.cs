@@ -1,8 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using PermitSDK.OpenAPI;
@@ -14,11 +13,9 @@ namespace PermitSDK
     {
         readonly Config _config;
         readonly HttpClient _client = new HttpClient();
-        readonly ILogger _logger;
-        private JsonSerializerOptions _options;
         private string _projectId;
         private string _environmentId;
-        private PermitClient _api_client;
+        private readonly PermitClient _api_client;
 
         public Api(Config config, ILogger logger = null)
         {
@@ -32,12 +29,8 @@ namespace PermitSDK
                 new MediaTypeWithQualityHeaderValue("application/json")
             );
 
-            _options = new JsonSerializerOptions();
-            _options.IgnoreNullValues = true;
-            _logger = logger;
-
             _api_client = new OpenAPI.PermitClient(baseUrl: _config.ApiUrl, httpClient: _client);
-            
+
             // Store config values if provided, but don't make API calls in constructor
             _projectId = _config.ProjectId;
             _environmentId = _config.EnvId;

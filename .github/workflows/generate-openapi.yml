@@ -1,68 +1,46 @@
-name: Generate SDK and Open PR
+name: Check for OpenAPI changes
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 12 * * 0' # Runs every Sunday at 12:00 UTC
-    
+    - cron: '17 12 * * 0'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
 
 jobs:
-  generate-sdk:
-    runs-on: ubuntu-latest
-
+  generate:
+    if: github.ref == 'refs/heads/main'
+    name: Compare the SDK with the public schemas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: '3.11'
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          node-version: '20'
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '9.0.x'
-
-      - name: Install NSwag CLI
-        run: npm install -g nswag
-
-      - name: Install project dependencies
-        run: npm install
-
-      - name: Run SDK generation script
-        run: sh ./generate_openapi.sh
-
-      - name: Restore .NET tools
-        run: dotnet tool restore
-        
-      - name: Check for changes
-        id: check_changes
+          global-json-file: global.json
+      - name: Refresh schemas and prepare a patch for review
         run: |
-          if ! git diff --exit-code; then
-            echo "changes=true" >> $GITHUB_OUTPUT
-          else
-            echo "changes=false" >> $GITHUB_OUTPUT
-          fi          
-      - name: Create a pull request
-        if: steps.check_changes.outputs.changes == 'true'
-        id: create_pr
-        uses: peter-evans/create-pull-request@v7
+          dotnet tool restore
+          bash generate_openapi.sh --refresh
+          git diff --binary > "$RUNNER_TEMP/openapi.patch"
+      - name: Save the proposed change
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: "feat/sdk-update"
-          branch-suffix: timestamp
-          title: "OpenAPI SDK Update"
-          body: "This PR updates the SDK based on the latest OpenAPI specifications."
-          commit-message: "Update SDK from OpenAPI specs"
-
-      - name: Output PR URL
-        if: steps.create_pr.outputs.pull-request-url != ''
+          name: openapi-changes
+          path: ${{ runner.temp }}/openapi.patch
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+      - name: Report schema drift
         run: |
-          echo "Pull Request URL: ${{ steps.create_pr.outputs.pull-request-url }}"
-        
+          if [[ -s "$RUNNER_TEMP/openapi.patch" ]]; then
+            echo "::error::Review the openapi-changes artifact and open a PR with the SDK update."
+            exit 1
+          fi

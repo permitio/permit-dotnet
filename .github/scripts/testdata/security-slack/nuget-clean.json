@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "parameters": "--vulnerable --include-transitive",
+  "sources": ["https://api.nuget.org/v3/index.json"],
+  "projects": [
+    {
+      "path": "tests/PermitTests/PermitTests.csproj"
+    },
+    {
+      "path": "src/permit/PermitSDK.csproj"
+    },
+    {
+      "path": "examples/PermitOnboardingApp/PermitOnboardingApp.csproj"
+    }
+  ]
+}

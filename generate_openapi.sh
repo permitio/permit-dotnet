@@ -1,24 +1,28 @@
-#!/bin/bash
-set -e  # Exit on any error
+#!/usr/bin/env bash
+set -euo pipefail
 
-echo "Downloading OpenAPI schema files"
-curl -f https://api.permit.io/v2/openapi.json -o openapi.json || { echo "Failed to download main OpenAPI schema"; exit 1; }
-curl -f https://pdp-api.permit.io/openapi.json -o pdp-openapi.json || { echo "Failed to download PDP OpenAPI schema"; exit 1; }
+cd "$(dirname "$0")"
+if [[ $# == 1 && $1 == --refresh ]]; then
+  for spec in openapi.json pdp-openapi.json; do
+    case "$spec" in
+    openapi.json) url=https://api.permit.io/v2/openapi.json ;;
+    pdp-openapi.json) url=https://pdp-api.permit.io/openapi.json ;;
+    esac
 
-echo "Transforming OpenAPI union types to simple types"
-python transform_openapi.py openapi.json openapi.json || { echo "Failed to transform main OpenAPI schema"; exit 1; }
-python transform_openapi.py pdp-openapi.json pdp-openapi.json || { echo "Failed to transform PDP OpenAPI schema"; exit 1; }
+    # Keep the paginated response for endpoints that can also return a plain array.
+    curl --fail --silent --show-error --max-time 60 "$url" |
+      jq -ef scripts/paginated-responses.jq >"$spec.tmp"
+    mv "$spec.tmp" "$spec"
+  done
+elif [[ $# != 0 ]]; then
+  echo 'Usage: ./generate_openapi.sh [--refresh]' >&2
+  exit 1
+fi
 
-echo "Generating OpenAPI client"
-npm run update-api || { echo "Failed to generate main API client"; exit 1; }
-npm run update-pdp-api || { echo "Failed to generate PDP API client"; exit 1; }
+dotnet tool run nswag run nswag.json
+dotnet tool run nswag run nswag-pdp.json
 
-echo "Fixing status code checks"
-# Cross-platform sed replacement using temporary files
-sed -f update_status_check.sed ./src/permit/PermitOpenAPI.cs > ./src/permit/PermitOpenAPI.cs.tmp || { echo "Failed to fix status checks for main API"; exit 1; }
-mv ./src/permit/PermitOpenAPI.cs.tmp ./src/permit/PermitOpenAPI.cs || { echo "Failed to move temporary file for main API"; exit 1; }
-
-sed -f update_status_check.sed ./src/permit/PermitPDPOpenAPI.cs > ./src/permit/PermitPDPOpenAPI.cs.tmp || { echo "Failed to fix status checks for PDP API"; exit 1; }
-mv ./src/permit/PermitPDPOpenAPI.cs.tmp ./src/permit/PermitPDPOpenAPI.cs || { echo "Failed to move temporary file for PDP API"; exit 1; }
-
-echo "Done"
+for client in src/permit/PermitOpenAPI.cs src/permit/PermitPDPOpenAPI.cs; do
+  sed -f update_status_check.sed "$client" >"$client.tmp"
+  mv "$client.tmp" "$client"
+done
