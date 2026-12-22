@@ -49,6 +49,19 @@ To update the schemas intentionally, install `curl` and `jq` and run
 Change the NSwag configuration or transformation scripts for generation fixes. Keep
 handwritten behavior in the SDK classes.
 
+Preserve the two local PDP role removal request bodies when refreshing schemas. The
+[local facts API][facts] forwards these requests to the management API. The PDP schema
+references the existing `RoleAssignmentRemove` and `UserRoleRemove` models in `openapi.json`.
+The NSwag configuration reuses the generated SDK models. Check that regeneration still
+requires both bodies and accepts HTTP 204.
+
+Keep nullable query parameters and invite fields typed when updating the [cloud schema][api].
+The client snapshot represents nullable scalar unions with `nullable: true` so NSwag keeps
+the original CLR types. Optional invite and decision log fields stay out of requests when unset.
+
+[api]: https://api.permit.io/v2/openapi.json
+[facts]: https://docs.permit.io/how-to/manage-data/local-facts-uploader/
+
 ## Workflow tools and Git hooks
 
 The private [package.json](package.json) at the repository root pins Node.js and pnpm

@@ -8231,6 +8231,106 @@
             "HTTPBearer": []
           }
         ]
+      },
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List group roles (EAP)",
+        "description": "Paginated list of all roles assigned to a group.",
+        "operationId": "list_group_roles",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+              "title": "Proj Id"
+            },
+            "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+            "example": "my_project"
+          },
+          {
+            "name": "env_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+              "title": "Env Id"
+            },
+            "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+            "example": "my_environment"
+          },
+          {
+            "name": "group_instance_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+              "title": "Group Instance Key"
+            },
+            "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+            "example": "my_instance_group"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number of the results to fetch, starting at 1.",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number of the results to fetch, starting at 1."
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "The number of results per page (max 100).",
+              "default": 30,
+              "title": "Per Page"
+            },
+            "description": "The number of results per page (max 100)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResult_GroupRoleReadSchema_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v2/schema/{proj_id}/{env_id}/groups/{group_instance_key}/assign_group": {
@@ -21133,6 +21233,654 @@
           }
         ]
       }
+    },
+    "/v2/elements/{proj_id}/{env_id}/config/{elements_config_id}/data/user-invites": {
+      "get": {
+        "tags": [
+          "Users Elements Data"
+        ],
+        "summary": "List all Elements User Invites",
+        "description": "List all Elements User Invites for the current environment and tenant.",
+        "operationId": "list_elements_user_invites",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "elements_config_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the elements_config, or the URL-friendly key of the elements_config (i.e: the \"slug\").",
+              "title": "Elements Config Id"
+            },
+            "description": "Either the unique id of the elements_config, or the URL-friendly key of the elements_config (i.e: the \"slug\").",
+            "example": "my_elements_config"
+          },
+          {
+            "name": "proj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+              "title": "Proj Id"
+            },
+            "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+            "example": "my_project"
+          },
+          {
+            "name": "env_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+              "title": "Env Id"
+            },
+            "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+            "example": "my_environment"
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Text search for the email field",
+              "title": "Search",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Text search for the email field"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Status of the user invite",
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/UserInviteStatus"
+                }
+              ],
+              "nullable": true
+            },
+            "description": "Status of the user invite"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number of the results to fetch, starting at 1.",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number of the results to fetch, starting at 1."
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "The number of results per page (max 100).",
+              "default": 30,
+              "title": "Per Page"
+            },
+            "description": "The number of results per page (max 100)."
+          },
+          {
+            "name": "resource_instance_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "For ReBAC Elements, the resource instance ID or key to work on",
+              "title": "Resource Instance Id",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "For ReBAC Elements, the resource instance ID or key to work on"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResult_ElementsUserInviteRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/schema/{proj_id}/{env_id}/groups/direct": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List Direct Group",
+        "description": "Paginated list of groups with various filters.",
+        "operationId": "list_direct_group",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+              "title": "Proj Id"
+            },
+            "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+            "example": "my_project"
+          },
+          {
+            "name": "env_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+              "title": "Env Id"
+            },
+            "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+            "example": "my_environment"
+          },
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "The tenant key or id to filter by",
+              "title": "Tenant",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "The tenant key or id to filter by"
+          },
+          {
+            "name": "resource",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "The resource key or id to filter by",
+              "title": "Resource",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "The resource key or id to filter by"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number of the results to fetch, starting at 1.",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number of the results to fetch, starting at 1."
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "The number of results per page (max 100).",
+              "default": 30,
+              "title": "Per Page"
+            },
+            "description": "The number of results per page (max 100)."
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "description": "Text search for the object name or key",
+              "title": "Search",
+              "type": "string",
+              "nullable": true
+            },
+            "description": "Text search for the object name or key"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResult_GroupReadSchema_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/schema/{proj_id}/{env_id}/groups/direct/{group_instance_key}": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "Get Direct Group",
+        "description": "Retrieve a specific group by its instance key.",
+        "operationId": "get_direct_group",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+              "title": "Proj Id"
+            },
+            "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+            "example": "my_project"
+          },
+          {
+            "name": "env_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+              "title": "Env Id"
+            },
+            "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+            "example": "my_environment"
+          },
+          {
+            "name": "group_instance_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+              "title": "Group Instance Key"
+            },
+            "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+            "example": "my_instance_group"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupReadSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/schema/{proj_id}/{env_id}/groups/{group_instance_key}/children": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List group children (EAP)",
+        "description": "List group children of a specific group.",
+        "operationId": "list_group_children",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+              "title": "Proj Id"
+            },
+            "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+            "example": "my_project"
+          },
+          {
+            "name": "env_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+              "title": "Env Id"
+            },
+            "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+            "example": "my_environment"
+          },
+          {
+            "name": "group_instance_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+              "title": "Group Instance Key"
+            },
+            "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+            "example": "my_instance_group"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number of the results to fetch, starting at 1.",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number of the results to fetch, starting at 1."
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "The number of results per page (max 100).",
+              "default": 30,
+              "title": "Per Page"
+            },
+            "description": "The number of results per page (max 100)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResult_GroupReadSchema_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/schema/{proj_id}/{env_id}/groups/{group_instance_key}/parents": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List group parents (EAP)",
+        "description": "List group parents of a specific group.",
+        "operationId": "list_group_parents",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+              "title": "Proj Id"
+            },
+            "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+            "example": "my_project"
+          },
+          {
+            "name": "env_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+              "title": "Env Id"
+            },
+            "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+            "example": "my_environment"
+          },
+          {
+            "name": "group_instance_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+              "title": "Group Instance Key"
+            },
+            "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+            "example": "my_instance_group"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number of the results to fetch, starting at 1.",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number of the results to fetch, starting at 1."
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "The number of results per page (max 100).",
+              "default": 30,
+              "title": "Per Page"
+            },
+            "description": "The number of results per page (max 100)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResult_GroupReadSchema_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/schema/{proj_id}/{env_id}/groups/{group_instance_key}/users": {
+      "get": {
+        "tags": [
+          "Groups"
+        ],
+        "summary": "List group users (EAP)",
+        "description": "Paginated list of all users in a group.",
+        "operationId": "list_group_users",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proj_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+              "title": "Proj Id"
+            },
+            "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+            "example": "my_project"
+          },
+          {
+            "name": "env_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+              "title": "Env Id"
+            },
+            "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+            "example": "my_environment"
+          },
+          {
+            "name": "group_instance_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+              "title": "Group Instance Key"
+            },
+            "description": "Either the unique id of the resource instance, or the URL-friendly key of the resource instance (i.e: the \"slug\").",
+            "example": "my_instance_group"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Page number of the results to fetch, starting at 1.",
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Page number of the results to fetch, starting at 1."
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "The number of results per page (max 100).",
+              "default": 30,
+              "title": "Per Page"
+            },
+            "description": "The number of results per page (max 100)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResult_GroupUserReadSchema_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -24315,6 +25063,13 @@
             "format": "uuid",
             "title": "Tenant Id",
             "description": "The tenant id of the user that is being invited"
+          },
+          "resource_instance_id": {
+            "title": "Resource Instance Id",
+            "description": "The resource instance id of the user that is being invited",
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -24409,6 +25164,13 @@
             "format": "uuid",
             "title": "Tenant Id",
             "description": "The tenant id of the user that is being invited"
+          },
+          "resource_instance_id": {
+            "title": "Resource Instance Id",
+            "description": "The resource instance id of the user that is being invited",
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -24473,6 +25235,13 @@
             "format": "uuid",
             "title": "Tenant Id",
             "description": "The tenant id of the user that is being invited"
+          },
+          "resource_instance_id": {
+            "title": "Resource Instance Id",
+            "description": "The resource instance id of the user that is being invited",
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -28943,6 +29712,10 @@
           "FACTDB_BACKUP_SERVER_URL": {
             "type": "string",
             "title": "Factdb Backup Server Url"
+          },
+          "OPA_DECISION_LOG_ENABLED": {
+            "type": "boolean",
+            "title": "Opa Decision Log Enabled"
           }
         },
         "additionalProperties": false,
@@ -36112,6 +36885,219 @@
         ],
         "title": "UserData",
         "description": "This is the data of a specific user in the system"
+      },
+      "GroupReadSchema": {
+        "properties": {
+          "group_resource_type_key": {
+            "title": "Group Resource Type Key",
+            "description": "The key of the resource type that the group belongs to.",
+            "default": "group",
+            "type": "string",
+            "nullable": true
+          },
+          "group_instance_key": {
+            "type": "string",
+            "title": "Group Instance Key",
+            "description": "Either the unique id of the resource instance that that the group belongs to, or the URL-friendly key of the <resource_key:resource_instance_key> (i.e: file:my_file)"
+          },
+          "group_tenant": {
+            "type": "string",
+            "title": "Group Tenant",
+            "description": "The tenant key or id that the group belongs to."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_instance_key",
+          "group_tenant",
+          "id"
+        ],
+        "title": "GroupReadSchema",
+        "example": {
+          "group_instance_key": "Acme",
+          "group_resource_type_key": "company",
+          "group_tenant": "business",
+          "id": "123e4567-e89b-12d3-a456-426614174000"
+        }
+      },
+      "GroupRoleReadSchema": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "resource_instance": {
+            "$ref": "#/components/schemas/GroupRoleResourceReadOnly"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/GroupRoleResourceReadOnly"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "resource_instance",
+          "resource"
+        ],
+        "title": "GroupRoleReadSchema",
+        "example": {
+          "key": "admin",
+          "resource": {
+            "id": "123e4567-e89b-12d3-a456-426614174000",
+            "key": "resource"
+          },
+          "resource_instance": {
+            "id": "123e4567-e89b-12d3-a456-426614174000",
+            "key": "resource_instance"
+          }
+        }
+      },
+      "GroupRoleResourceReadOnly": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "key"
+        ],
+        "title": "GroupRoleResourceReadOnly"
+      },
+      "GroupUserReadSchema": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "id"
+        ],
+        "title": "GroupUserReadSchema",
+        "example": {
+          "id": "123e4567-e89b-12d3-a456-426614174000",
+          "key": "user@permit.io"
+        }
+      },
+      "PaginatedResult_GroupReadSchema_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GroupReadSchema"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "List of Group Read Schemas"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Count",
+            "description": "The number of results across all pages."
+          },
+          "page_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Page Count",
+            "description": "The number of pages at the requested `per_page`: `ceil(total_count / per_page)`. Fetch pages 1 to `page_count` to read every result. It is 0 when there are no results, and on a page past the last one.",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "total_count"
+        ],
+        "title": "PaginatedResult[GroupReadSchema]"
+      },
+      "PaginatedResult_GroupRoleReadSchema_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GroupRoleReadSchema"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "List of Group Role Read Schemas"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Count",
+            "description": "The number of results across all pages."
+          },
+          "page_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Page Count",
+            "description": "The number of pages at the requested `per_page`: `ceil(total_count / per_page)`. Fetch pages 1 to `page_count` to read every result. It is 0 when there are no results, and on a page past the last one.",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "total_count"
+        ],
+        "title": "PaginatedResult[GroupRoleReadSchema]"
+      },
+      "PaginatedResult_GroupUserReadSchema_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GroupUserReadSchema"
+            },
+            "type": "array",
+            "title": "Data",
+            "description": "List of Group User Read Schemas"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Count",
+            "description": "The number of results across all pages."
+          },
+          "page_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Page Count",
+            "description": "The number of pages at the requested `per_page`: `ceil(total_count / per_page)`. Fetch pages 1 to `page_count` to read every result. It is 0 when there are no results, and on a page past the last one.",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "data",
+          "total_count"
+        ],
+        "title": "PaginatedResult[GroupUserReadSchema]"
       }
     },
     "securitySchemes": {

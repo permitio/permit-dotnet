@@ -6,6 +6,7 @@ using PermitSDK.Models;
 using PermitSDK.OpenAPI;
 using PermitSDK.OpenAPI.Models;
 using Xunit;
+using PdpClient = PermitSDK.PDP.OpenAPI.PermitClient;
 using PdpError = PermitSDK.PDP.OpenAPI.PermitApiException;
 
 namespace PermitSDK.Tests;
@@ -17,6 +18,7 @@ public class PermitClientTests : IAsyncLifetime
     private int status = StatusCodes.Status200OK;
     private string response = "{}";
     private string path;
+    private IQueryCollection query;
     private string method;
     private string authorization;
     private string body;
@@ -30,6 +32,7 @@ public class PermitClientTests : IAsyncLifetime
         server.Run(async context =>
         {
             path = context.Request.Path;
+            query = context.Request.Query;
             method = context.Request.Method;
             authorization = context.Request.Headers.Authorization;
             using var reader = new StreamReader(context.Request.Body);
@@ -200,6 +203,207 @@ public class PermitClientTests : IAsyncLifetime
         Assert.Contains("PDP", error.Message);
         Assert.DoesNotContain("test-only", error.Message);
         Assert.IsType<HttpRequestException>(error.InnerException);
+    }
+
+    [Fact]
+    public async Task DirectGroupsSupportFilteringAndSingleGroupLookup()
+    {
+        using var http = new HttpClient();
+        var client = new PermitClient(url, http);
+        var cancel = TestContext.Current.CancellationToken;
+        const string group = """
+            {"group_instance_key":"team:docs","group_tenant":"office",
+             "group_resource_type_key":null}
+            """;
+        response = $$"""{"data":[{{group}}],"total_count":3,"page_count":3}""";
+
+        var page = await client.List_direct_groupAsync(
+            "project", "env", tenant: "office", resource: "team", search: "R&D",
+            page: 2, per_page: 1, cancellationToken: cancel
+        );
+
+        Assert.Equal("GET", method);
+        Assert.Equal("/gateway/v2/schema/project/env/groups/direct", path);
+        Assert.Equal("office", query["tenant"].ToString());
+        Assert.Equal("team", query["resource"].ToString());
+        Assert.Equal("R&D", query["search"].ToString());
+        Assert.Equal("2", query["page"].ToString());
+        Assert.Equal("1", query["per_page"].ToString());
+        Assert.Equal(3, page.Total_count);
+        Assert.Equal("team:docs", Assert.Single(page.Data).Group_instance_key);
+
+        response = group;
+        var direct = await client.Get_direct_groupAsync("project", "env", "team:docs", cancel);
+        Assert.Equal("/gateway/v2/schema/project/env/groups/direct/team:docs", path);
+        Assert.Equal("office", direct.Group_tenant);
+        Assert.Equal("group", direct.Group_resource_type_key);
+    }
+
+    [Fact]
+    public async Task GroupHierarchyReturnsParentsAndChildren()
+    {
+        using var http = new HttpClient();
+        var client = new PermitClient(url, http);
+        var cancel = TestContext.Current.CancellationToken;
+        response = """{"data":[{"group_instance_key":"team:docs"}],"total_count":1}""";
+
+        var parents = await client.List_group_parentsAsync(
+            "project", "env", "team:reports", cancellationToken: cancel
+        );
+        Assert.Equal("/gateway/v2/schema/project/env/groups/team:reports/parents", path);
+        Assert.Equal("team:docs", Assert.Single(parents.Data).Group_instance_key);
+
+        response = """{"data":[],"total_count":0}""";
+        var children = await client.List_group_childrenAsync(
+            "project", "env", "team:reports", cancellationToken: cancel
+        );
+        Assert.Equal("/gateway/v2/schema/project/env/groups/team:reports/children", path);
+        Assert.Empty(children.Data);
+    }
+
+    [Fact]
+    public async Task GroupRolesAndUsersUseSeparateResultTypes()
+    {
+        using var http = new HttpClient();
+        var client = new PermitClient(url, http);
+        var cancel = TestContext.Current.CancellationToken;
+        response = """
+            {"data":[{"key":"editor","resource":{"key":"document"},
+            "resource_instance":{"key":"notes"}}],"total_count":1}
+            """;
+        var roles = await client.List_group_rolesAsync(
+            "project", "env", "team:docs", cancellationToken: cancel
+        );
+        Assert.Equal("GET", method);
+        Assert.Equal("/gateway/v2/schema/project/env/groups/team:docs/roles", path);
+        var role = Assert.Single(roles.Data);
+        Assert.Equal("editor", role.Key);
+        Assert.Equal("document", role.Resource.Key);
+        Assert.Equal("notes", role.Resource_instance.Key);
+
+        response = """{"data":[{"key":"alice"}],"total_count":1}""";
+        var users = await client.List_group_usersAsync(
+            "project", "env", "team:docs", cancellationToken: cancel
+        );
+        Assert.Equal("/gateway/v2/schema/project/env/groups/team:docs/users", path);
+        Assert.Equal("alice", Assert.Single(users.Data).Key);
+    }
+
+    [Fact]
+    public async Task ElementsInvitesFilterByStatusAndHandleMissingResourceInstances()
+    {
+        using var http = new HttpClient();
+        var client = new PermitClient(url, http);
+        const string id = "01234567-89ab-4def-8123-456789abcdef";
+        response = $$"""
+            {"data":[{"resource_instance_id":"{{id}}"},{"resource_instance_id":null},{}],
+             "total_count":3}
+            """;
+        var invites = await client.List_elements_user_invitesAsync(
+            "config", "project", "env", status: UserInviteStatus.Pending, resource_instance_id: id,
+            cancellationToken: TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("GET", method);
+        Assert.Equal("/gateway/v2/elements/project/env/config/config/data/user-invites", path);
+        Assert.Equal("pending", query["status"].ToString());
+        Assert.Equal(id, query["resource_instance_id"].ToString());
+        Assert.Collection(
+            invites.Data,
+            item => Assert.Equal(Guid.Parse(id), item.Resource_instance_id),
+            item => Assert.Null(item.Resource_instance_id),
+            item => Assert.Null(item.Resource_instance_id)
+        );
+    }
+
+    [Fact]
+    public void OptionalFieldsPreserveExistingSerializedRequests()
+    {
+        static string Serialize(object value) => Newtonsoft.Json.JsonConvert.SerializeObject(value);
+
+        var create = new ElementsUserInviteCreate();
+        var update = new ElementsUserInviteUpdate();
+        var config = new PdpValues();
+        Assert.DoesNotContain("resource_instance_id", Serialize(create));
+        Assert.DoesNotContain("resource_instance_id", Serialize(update));
+        Assert.DoesNotContain("OPA_DECISION_LOG_ENABLED", Serialize(config));
+
+        var id = Guid.NewGuid();
+        create.Resource_instance_id = id;
+        update.Resource_instance_id = id;
+        config.OPA_DECISION_LOG_ENABLED = false;
+        Assert.Contains(id.ToString(), Serialize(create));
+        Assert.Contains(id.ToString(), Serialize(update));
+        Assert.Contains("\"OPA_DECISION_LOG_ENABLED\":false", Serialize(config));
+    }
+
+    [Theory]
+    [InlineData(200)]
+    [InlineData(204)]
+    public async Task LocalPdpRoleRemovalSendsTheAssignmentAndAcceptsEmptySuccess(int code)
+    {
+        status = code;
+        response = "";
+        using var http = new HttpClient();
+        var client = new PdpClient(url, http);
+        var assignment = new RoleAssignmentRemove
+        {
+            User = "alice",
+            Role = "editor",
+            Tenant = "office",
+            Resource_instance = "document:notes"
+        };
+        await client.Delete_role_assignment_facts_role_assignments_deleteAsync(
+            "Bearer test-only", assignment, TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("DELETE", method);
+        Assert.Equal("/gateway/facts/role_assignments", path);
+        Assert.Equal("Bearer test-only", authorization);
+        using var sent = JsonDocument.Parse(body);
+        var payload = sent.RootElement;
+        Assert.Equal("alice", payload.GetProperty("user").GetString());
+        Assert.Equal("editor", payload.GetProperty("role").GetString());
+        Assert.Equal("office", payload.GetProperty("tenant").GetString());
+        Assert.Equal("document:notes", payload.GetProperty("resource_instance").GetString());
+    }
+
+    [Fact]
+    public async Task LocalPdpUserRoleRemovalUsesThePathForTheUser()
+    {
+        status = StatusCodes.Status204NoContent;
+        using var http = new HttpClient();
+        var client = new PdpClient(url, http);
+        var assignment = new UserRoleRemove { Role = "editor", Tenant = "office" };
+        await client.Unassign_user_role_facts_users__user_id__roles_deleteAsync(
+            "alice", "Bearer test-only", assignment, TestContext.Current.CancellationToken
+        );
+
+        Assert.Equal("DELETE", method);
+        Assert.Equal("/gateway/facts/users/alice/roles", path);
+        Assert.Equal("Bearer test-only", authorization);
+        using var sent = JsonDocument.Parse(body);
+        Assert.Equal("editor", sent.RootElement.GetProperty("role").GetString());
+        Assert.Equal("office", sent.RootElement.GetProperty("tenant").GetString());
+        Assert.False(sent.RootElement.TryGetProperty("user", out _));
+        Assert.False(sent.RootElement.TryGetProperty("resource_instance", out _));
+    }
+
+    [Fact]
+    public async Task LocalPdpRoleRemovalsRejectMissingBodiesBeforeSending()
+    {
+        using var http = new HttpClient();
+        var client = new PdpClient(url, http);
+        var cancel = TestContext.Current.CancellationToken;
+        await Assert.ThrowsAsync<ArgumentNullException>("body", () =>
+            client.Delete_role_assignment_facts_role_assignments_deleteAsync(
+                "Bearer test-only", null!, cancel
+            ));
+        await Assert.ThrowsAsync<ArgumentNullException>("body", () =>
+            client.Unassign_user_role_facts_users__user_id__roles_deleteAsync(
+                "alice", "Bearer test-only", null!, cancel
+            ));
+        Assert.Null(path);
     }
 
     [Fact]
