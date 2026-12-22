@@ -22,7 +22,14 @@
       "classStyle": "poco",
       "generateOptionalParameters": true,
       "generateOptionalPropertiesAsNullable": true,
-      "generateNullableReferenceTypes": true
+      "generateNullableReferenceTypes": true,
+      "excludedTypeNames": [
+        "RoleAssignmentRemove",
+        "UserRoleRemove"
+      ],
+      "additionalNamespaceUsages": [
+        "PermitSDK.OpenAPI.Models"
+      ]
     }
   }
 }
