@@ -61,6 +61,9 @@ public class Permit : IDisposable
     /// <summary>The user sets and resource sets of an environment.</summary>
     public virtual ConditionSetsService ConditionSets => new(caller);
 
+    /// <summary>The groups of an environment, with their users and roles.</summary>
+    public virtual GroupsService Groups => new(caller);
+
     /// <summary>The relationship tuples, which connect resource instances with relations.</summary>
     public virtual RelationshipTuplesService RelationshipTuples => new(caller);
 
