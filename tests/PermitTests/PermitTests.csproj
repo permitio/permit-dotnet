@@ -9,6 +9,7 @@
   <ItemGroup>
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../CustomerApp/SdkMethods.cs" />
+    <Compile Include="../TrimmedApp/ServiceCalls.cs" />
     <Using Include="Xunit" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="coverlet.MTP" />
