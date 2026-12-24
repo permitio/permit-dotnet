@@ -50,6 +50,12 @@ public class Permit : IDisposable
         decisions = new Decisions(caller, defaults);
     }
 
+    /// <summary>The requests of users for access, with the API key.</summary>
+    /// <remarks>
+    /// Early access: the API may change, and this service with it, also in a minor release.
+    /// </remarks>
+    public virtual AccessRequestsService AccessRequests => new(caller);
+
     /// <summary>The API keys of the organization, for clients and PDPs.</summary>
     public virtual ApiKeysService ApiKeys => new(caller);
 

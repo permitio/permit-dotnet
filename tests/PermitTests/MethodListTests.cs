@@ -53,6 +53,13 @@ public class MethodListTests
             .Select(method => method.Name);
 
     [Fact]
+    public void Every_listed_method_is_public()
+    {
+        Assert.NotEmpty(Methods);
+        Assert.All(Methods, method => Assert.True(IsPublic(method)));
+    }
+
+    [Fact]
     public void Every_generated_route_is_a_listed_method()
     {
         var listed = Methods.Select(method =>
@@ -81,6 +88,12 @@ public class MethodListTests
         );
         Assert.Contains("Only the PDP container serves this call.", text, StringComparison.Ordinal);
     }
+
+    private static Type? TypeOf(string service) =>
+        service == Client ? typeof(Permit) : typeof(Permit).GetProperty(service)?.PropertyType;
+
+    private static bool IsPublic(Listed method) =>
+        TypeOf(method.Service)?.GetMethods().Any(found => found.Name == method.Name) == true;
 
     private sealed record Listed(string Service, string Name, string? Route);
 }
