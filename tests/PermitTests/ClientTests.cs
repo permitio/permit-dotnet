@@ -218,6 +218,14 @@ public class ClientTests
             "WithTimeout has no result in this test double. Override the method.",
             error.Message
         );
+        var ofAllPages = Assert.Throws<InvalidOperationException>(() =>
+            client.ListAllLocalRoleAssignmentsAsync(cancellationToken: Stop)
+        );
+        Assert.Equal(
+            "ListAllLocalRoleAssignmentsAsync has no result in this test double."
+                + " Override the method.",
+            ofAllPages.Message
+        );
     }
 
     private static PermitClientOptions OptionsFor(RawServer server) =>

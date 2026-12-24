@@ -50,6 +50,11 @@ public class Permit : IDisposable
         decisions = new Decisions(caller, defaults);
     }
 
+    /// <summary>
+    /// The AuthZEN Authorization API of the PDP, for an application that already uses its terms.
+    /// </summary>
+    public virtual AuthZenService AuthZen => new(caller, decisions.Defaults);
+
     /// <summary>The user sets and resource sets of an environment.</summary>
     public virtual ConditionSetsService ConditionSets => new(caller);
 
@@ -383,6 +388,80 @@ public class Permit : IDisposable
         IReadOnlyDictionary<string, object?>? context = null,
         CancellationToken cancellationToken = default
     ) => decisions.GetUserTenantsAsync(user, context, cancellationToken);
+
+    /// <summary>Returns the users who may do an action on a resource.</summary>
+    /// <remarks>
+    /// The PDP container adds a user whom only an attribute-based rule allows if the context has
+    /// <c>enable_abac_authorized_users</c> set to true. It decides on such a rule without the
+    /// context, so custom policy code that needs the context can lead to another result than in
+    /// <see cref="CheckAsync"/>. The cloud PDP does not evaluate such rules.
+    /// </remarks>
+    /// <param name="action">The key of the action, such as <c>read</c>.</param>
+    /// <param name="resource">
+    /// The object or the resource type. A text can be <c>document</c> or <c>document:report-7</c>.
+    /// Without a tenant, the client uses <see cref="PermitClientOptions.DefaultTenant"/>.
+    /// </param>
+    /// <param name="context">
+    /// Values for the PDP. They win over <see cref="PermitClientOptions.Context"/>.
+    /// </param>
+    /// <param name="cancellationToken">Ends the call.</param>
+    /// <returns>The users, and what allows each of them.</returns>
+    /// <exception cref="ArgumentException">
+    /// The action is blank, JSON does not have one of the values, or the resource has no tenant
+    /// and the client has no default.
+    /// </exception>
+    /// <exception cref="PermitException">The call failed.</exception>
+    public virtual Task<AuthorizedUsers> GetAuthorizedUsersAsync(
+        string action,
+        Resource resource,
+        IReadOnlyDictionary<string, object?>? context = null,
+        CancellationToken cancellationToken = default
+    ) => decisions.GetAuthorizedUsersAsync(action, resource, context, cancellationToken);
+
+    /// <summary>
+    /// Returns one page of the role assignments that the PDP container holds. They are not a
+    /// decision: ask <see cref="CheckAsync"/> before you allow anything. Only the PDP container
+    /// serves this call. The cloud PDP does not.
+    /// </summary>
+    /// <param name="options">
+    /// Which role assignments, and which page. Without <see cref="ListOptions.PerPage"/>, a page
+    /// has up to 30.
+    /// </param>
+    /// <param name="cancellationToken">Ends the call.</param>
+    /// <returns>The page. The PDP does not say how many role assignments there are.</returns>
+    /// <exception cref="ArgumentException">A filter is blank, or the page is not valid.</exception>
+    /// <exception cref="PermitException">The call failed.</exception>
+    public virtual Task<Page<LocalRoleAssignment>> ListLocalRoleAssignmentsAsync(
+        LocalRoleAssignmentListOptions? options = null,
+        CancellationToken cancellationToken = default
+    ) =>
+        caller.ListAsync(
+            new Call(Routes.Client.ListLocalRoleAssignments),
+            options,
+            LocalRoleAssignment.ReadJson,
+            cancellationToken
+        );
+
+    /// <summary>
+    /// Returns all role assignments that the PDP container holds, as
+    /// <see cref="ListLocalRoleAssignmentsAsync"/> does for one page. Only a loop over them sends
+    /// requests. Only the PDP container serves this call. The cloud PDP does not.
+    /// </summary>
+    /// <param name="options">Which role assignments, and the first page to read.</param>
+    /// <param name="cancellationToken">Ends the loop.</param>
+    /// <returns>The role assignments.</returns>
+    /// <exception cref="ArgumentException">A filter is blank, or the page is not valid.</exception>
+    /// <exception cref="PermitException">A call failed.</exception>
+    public virtual IAsyncEnumerable<LocalRoleAssignment> ListAllLocalRoleAssignmentsAsync(
+        LocalRoleAssignmentListOptions? options = null,
+        CancellationToken cancellationToken = default
+    ) =>
+        caller.ListAllAsync(
+            new Call(Routes.Client.ListLocalRoleAssignments),
+            options,
+            LocalRoleAssignment.ReadJson,
+            cancellationToken: cancellationToken
+        );
 
     /// <summary>
     /// Closes the connections of the client. A call in progress or a later one throws

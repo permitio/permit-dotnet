@@ -139,6 +139,33 @@ internal sealed class Decisions(Caller caller, DecisionDefaults defaults)
         }
     }
 
+    public Task<AuthorizedUsers> GetAuthorizedUsersAsync(
+        string action,
+        Resource resource,
+        IReadOnlyDictionary<string, object?>? context,
+        CancellationToken cancellationToken
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(action);
+        ArgumentNullException.ThrowIfNull(resource);
+        var asked = resource.WithTenant(defaults.Tenant);
+        var merged = defaults.ContextWith(context);
+        return caller.SendAsync(
+            new Call(Routes.Client.GetAuthorizedUsers).WithBody(asked, Write),
+            AuthorizedUsers.ReadJson,
+            cancellationToken
+        );
+
+        void Write(JsonOutput json, Resource value)
+        {
+            var fields = json.Object("AuthorizedUsersQuery");
+            fields.Required("action", action, JsonOutput.Text);
+            fields.Required("resource", value, Resource.WriteJson);
+            fields.Optional(Context, Values.UnlessEmpty(merged), JsonOutput.AnyObject);
+            fields.End();
+        }
+    }
+
     /// <summary>Returns the items that a decision allows, in their order.</summary>
     public static async Task<IReadOnlyList<T>> KeepAllowedAsync<T>(
         IReadOnlyList<T> items,
