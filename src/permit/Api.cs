@@ -992,7 +992,6 @@ namespace PermitSDK
             ).ConfigureAwait(false);
         }
 
-        /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
         /// <summary>
         /// List Relationship Tuples
         /// </summary>
