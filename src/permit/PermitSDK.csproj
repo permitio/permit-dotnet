@@ -11,6 +11,14 @@
     <RepositoryUrl>https://github.com/permitio/permit-dotnet</RepositoryUrl>
     <PackageProjectUrl>https://docs.permit.io/sdk/dotnet/quickstart-dotnet</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- Packing fails if a public member of this released version is gone or changed. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>1.8.0</PackageValidationBaselineVersion>
+    <!-- Keeps the path of the build folder out of the package, so a rebuild gives the same files. -->
+    <ContinuousIntegrationBuild
+      Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
