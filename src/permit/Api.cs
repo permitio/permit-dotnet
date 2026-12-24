@@ -43,7 +43,7 @@ namespace PermitSDK
         {
             if (string.IsNullOrEmpty(_projectId) || string.IsNullOrEmpty(_environmentId))
             {
-                var scope = await _api_client.Get_api_key_scopeAsync();
+                var scope = await _api_client.Get_api_key_scopeAsync().ConfigureAwait(false);
                 _projectId = scope.Project_id.Value!.ToString();
                 _environmentId = scope.Environment_id.Value!.ToString();
             }
@@ -63,12 +63,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<UserRead> CreateUser(UserCreate user)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Create_userAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 body: user
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -82,12 +82,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">The user is not found or an error has occurred</exception>
         public async Task<UserRead> GetUser(string userKey)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Get_userAsync(
                 user_id: userKey,
                 env_id: _environmentId,
                 proj_id: _projectId
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -101,12 +101,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<RoleRead> GetRole(string roleKey)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Get_roleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 role_id: roleKey
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -120,12 +120,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<TenantRead> GetTenant(string tenantKey)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Get_tenantAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 tenant_id: tenantKey
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -162,7 +162,7 @@ namespace PermitSDK
             int perPage = 30
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.List_role_assignmentsAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
@@ -173,7 +173,7 @@ namespace PermitSDK
                 page: page,
                 per_page: perPage,
                 include_total_count: true
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -193,7 +193,7 @@ namespace PermitSDK
             int perPage = 30
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.List_tenantsAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
@@ -201,7 +201,7 @@ namespace PermitSDK
                 page: page,
                 per_page: perPage,
                 include_total_count: true
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -215,12 +215,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<ResourceRead> GetResource(string resourceKey)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Get_resourceAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceKey
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -239,13 +239,13 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<UserRead> SyncUser(UserCreate userCreate)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Replace_userAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 user_id: userCreate.Key,
                 body: userCreate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -259,12 +259,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task DeleteUser(string userKey)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             await _api_client.Delete_userAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 user_id: userKey
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -280,12 +280,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<TenantRead> CreateTenant(TenantCreate tenantCreate)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Create_tenantAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 body: tenantCreate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -301,13 +301,13 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<TenantRead> UpdateTenant(string tenantKey, TenantUpdate tenantUpdate)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Update_tenantAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 tenant_id: tenantKey,
                 body: tenantUpdate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -321,12 +321,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task DeleteTenant(string tenantKey)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             await _api_client.Delete_tenantAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 tenant_id: tenantKey
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -339,12 +339,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<RoleRead> CreateRole(RoleCreate role)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Create_roleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 body: role
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -360,13 +360,13 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<RoleRead> UpdateRole(string roleKey, RoleUpdate roleUpdate)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Update_roleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 role_id: roleKey,
                 body: roleUpdate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -392,7 +392,7 @@ namespace PermitSDK
             string resource_type = null
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             string resourceInstanceIdent = null;
             if (
                 (resource_type != null && resourceInstanceId == null)
@@ -418,7 +418,7 @@ namespace PermitSDK
                     Tenant = tenantKey,
                     Resource_instance = resourceInstanceIdent,
                 }
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -446,7 +446,7 @@ namespace PermitSDK
             string resource_type = null
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             string resourceInstanceIdent = null;
             if (
                 (resource_type != null && resourceInstanceId == null)
@@ -472,7 +472,7 @@ namespace PermitSDK
                     User = userKey,
                     Resource_instance = resourceInstanceIdent,
                 }
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -487,12 +487,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task DeleteRole(string roleKey)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             await _api_client.Delete_roleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 role_id: roleKey
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -505,12 +505,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<ResourceRead> CreateResource(ResourceCreate resourceCreate)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Create_resourceAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 body: resourceCreate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -529,13 +529,13 @@ namespace PermitSDK
             ResourceUpdate resourceUpdate
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Update_resourceAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceKey,
                 body: resourceUpdate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -549,12 +549,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task DeleteResource(string resourceKey)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             await _api_client.Delete_resourceAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceKey
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -574,7 +574,7 @@ namespace PermitSDK
             int perPage = 30
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.List_rolesAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
@@ -582,7 +582,7 @@ namespace PermitSDK
                 page: page,
                 per_page: perPage,
                 include_total_count: true
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -602,7 +602,7 @@ namespace PermitSDK
             int perPage = 30
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.List_resource_instancesAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
@@ -610,7 +610,7 @@ namespace PermitSDK
                 page: page,
                 per_page: perPage,
                 include_total_count: true
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -624,12 +624,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task DeleteResourceInstance(string resourceInstanceId)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             await _api_client.Delete_resource_instanceAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 instance_id: resourceInstanceId
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -647,12 +647,12 @@ namespace PermitSDK
             ResourceInstanceCreate resourceInstance
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Create_resource_instanceAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 body: resourceInstance
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -666,12 +666,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<ResourceInstanceRead> GetResourceInstance(string resourceInstanceId)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Get_resource_instanceAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 instance_id: resourceInstanceId
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -690,13 +690,13 @@ namespace PermitSDK
             ResourceInstanceUpdate resourceInstanceUpdate
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Update_resource_instanceAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 instance_id: resourceInstanceId,
                 body: resourceInstanceUpdate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -714,13 +714,13 @@ namespace PermitSDK
             ResourceRoleCreate resourceRole
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Create_resource_roleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceId,
                 body: resourceRole
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -738,13 +738,13 @@ namespace PermitSDK
             string resourceRoleId
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Get_resource_roleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceId,
                 role_id: resourceRoleId
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -765,14 +765,14 @@ namespace PermitSDK
             ResourceRoleUpdate resourceRoleUpdate
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Update_resource_roleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceId,
                 role_id: resourceRoleId,
                 body: resourceRoleUpdate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -788,13 +788,13 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task DeleteResourceRole(string resourceId, string resourceRoleId)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             await _api_client.Delete_resource_roleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceId,
                 role_id: resourceRoleId
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -812,13 +812,13 @@ namespace PermitSDK
             ResourceActionCreate resourceAction
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Create_resource_actionAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceId,
                 body: resourceAction
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -836,13 +836,13 @@ namespace PermitSDK
             string resourceActionId
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Get_resource_actionAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceId,
                 action_id: resourceActionId
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -863,14 +863,14 @@ namespace PermitSDK
             ResourceActionUpdate resourceActionUpdate
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Update_resource_actionAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceId,
                 action_id: resourceActionId,
                 body: resourceActionUpdate
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -886,13 +886,13 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task DeleteResourceAction(string resourceId, string resourceActionId)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             await _api_client.Delete_resource_actionAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 resource_id: resourceId,
                 action_id: resourceActionId
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -925,13 +925,13 @@ namespace PermitSDK
             string instanceId = null
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.List_role_assignmentsAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 user: new List<string> { userId },
                 include_total_count: true
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -946,12 +946,12 @@ namespace PermitSDK
             RelationshipTupleCreate relationshipTuple
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.Create_relationship_tupleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 body: relationshipTuple
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -964,12 +964,12 @@ namespace PermitSDK
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task DeleteRelationshipTuple(RelationshipTupleDelete relationshipTuple)
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             await _api_client.Delete_relationship_tupleAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
                 body: relationshipTuple
-            );
+            ).ConfigureAwait(false);
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1000,7 +1000,7 @@ namespace PermitSDK
             int perPage = 30
         )
         {
-            await EnsureScopeInitializedAsync();
+            await EnsureScopeInitializedAsync().ConfigureAwait(false);
             return await _api_client.List_relationship_tuplesAsync(
                 proj_id: _projectId,
                 env_id: _environmentId,
@@ -1013,7 +1013,7 @@ namespace PermitSDK
                 page: page,
                 per_page: perPage,
                 include_total_count: true
-            );
+            ).ConfigureAwait(false);
         }
     }
 }

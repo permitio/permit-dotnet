@@ -12,5 +12,9 @@ insert_final_newline = true
 [*.cs]
 indent_size = 4
 
+[src/permit/**.cs]
+# Without ConfigureAwait(false), a call never returns to a caller that blocks its only thread.
+dotnet_diagnostic.CA2007.severity = error
+
 [src/permit/Permit*OpenAPI*.cs]
 generated_code = true

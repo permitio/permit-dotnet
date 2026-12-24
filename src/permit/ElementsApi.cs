@@ -53,7 +53,7 @@ namespace PermitSDK
             var userLogin = new UserLoginRequestInput();
             userLogin.User_id = userId;
             userLogin.Tenant_id = tenantId;
-            var response = await _client.Login_AsAsync(userLogin);
+            var response = await _client.Login_AsAsync(userLogin).ConfigureAwait(false);
             var output = new EmbeddedLoginContentRequestOutput();
             output.Content = new Dictionary<string, string>();
             output.Content.Add("url", response.Redirect_url);

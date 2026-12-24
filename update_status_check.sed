@@ -1,4 +1,7 @@
 s/[[:blank:]]*$//
+# HttpClient.Timeout ends with the headers unless the client also waits for the body.
+s/HttpCompletionOption\.ResponseHeadersRead/HttpCompletionOption.ResponseContentRead/
+s/\(Task\.Run(async () => await .*CancellationToken\.None)\)/\1.ConfigureAwait(false)/
 # Both DELETE endpoints return either an assignment (200) or no content (204).
 # Let NSwag's dedicated 204 branch handle the empty body before any deserialization.
 /public virtual .*RoleAssignmentRead.* Unassign_role/ {
