@@ -58,6 +58,21 @@ public class Permit : IDisposable
     /// <summary>The user sets and resource sets of an environment.</summary>
     public virtual ConditionSetsService ConditionSets => new(caller);
 
+    /// <summary>The groups of actions of a resource.</summary>
+    public virtual ResourceActionGroupsService ResourceActionGroups => new(caller);
+
+    /// <summary>The actions of a resource.</summary>
+    public virtual ResourceActionsService ResourceActions => new(caller);
+
+    /// <summary>The attributes that instances of a resource can have.</summary>
+    public virtual ResourceAttributesService ResourceAttributes => new(caller);
+
+    /// <summary>The relations of a resource to other resources.</summary>
+    public virtual ResourceRelationsService ResourceRelations => new(caller);
+
+    /// <summary>The resources of an environment, which are types of objects to protect.</summary>
+    public virtual ResourcesService Resources => new(caller);
+
     /// <summary>
     /// Creates a client with the settings of the environment variables <c>PERMIT_API_KEY</c>,
     /// <c>PERMIT_API_URL</c> and <c>PERMIT_PDP_URL</c>. Only the first one is required.
