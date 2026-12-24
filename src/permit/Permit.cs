@@ -61,8 +61,14 @@ public class Permit : IDisposable
     /// <summary>The user sets and resource sets of an environment.</summary>
     public virtual ConditionSetsService ConditionSets => new(caller);
 
+    /// <summary>The environments of a project, and the copies between them.</summary>
+    public virtual EnvironmentsService Environments => new(caller);
+
     /// <summary>The groups of an environment, with their users and roles.</summary>
     public virtual GroupsService Groups => new(caller);
+
+    /// <summary>The projects of the organization.</summary>
+    public virtual ProjectsService Projects => new(caller);
 
     /// <summary>The relationship tuples, which connect resource instances with relations.</summary>
     public virtual RelationshipTuplesService RelationshipTuples => new(caller);
@@ -128,7 +134,8 @@ public class Permit : IDisposable
     /// <remarks>
     /// This checks the API key only if neither the options nor <see cref="WithScope"/> name a
     /// project, and only until it first succeeds. After that, and with a given project, it sends
-    /// nothing.
+    /// nothing. To check the key at startup in every case, read the environment with
+    /// <see cref="EnvironmentsService.GetAsync"/>, which always asks the API.
     /// </remarks>
     /// <param name="cancellationToken">Ends the call.</param>
     /// <returns>The scope.</returns>
