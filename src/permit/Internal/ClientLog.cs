@@ -14,6 +14,10 @@ internal static partial class ClientLog
         {
             LogUnencrypted(logger, api.Server);
         }
+        if (settings.Facts.ViaPdp && pdp.IsCloudPdp)
+        {
+            LogNoFacts(logger);
+        }
     }
 
     [LoggerMessage(
@@ -27,4 +31,11 @@ internal static partial class ClientLog
         Message = "The API address {Api} does not use HTTPS, so the API key is sent unencrypted."
     )]
     private static partial void LogUnencrypted(ILogger logger, string api);
+
+    [LoggerMessage(
+        Level = LogLevel.Warning,
+        Message = "FactsViaPdp is set, and the cloud PDP does not take facts. Use the address of"
+            + " a PDP container."
+    )]
+    private static partial void LogNoFacts(ILogger logger);
 }

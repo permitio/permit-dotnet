@@ -84,7 +84,9 @@ public class Permit : IDisposable
     /// <summary>
     /// Returns a client whose calls to the Permit API act on another project and environment. This
     /// sends no request, so it does not check that the API key can reach them. The PDP does not
-    /// follow: it always decides with the data of the environment of its own API key.
+    /// follow: it always decides with the data of the environment of its own API key. With
+    /// <see cref="PermitClientOptions.FactsViaPdp"/>, the writes that would go through the PDP
+    /// throw <see cref="InvalidOperationException"/>.
     /// </summary>
     /// <param name="project">The key or ID of the project.</param>
     /// <param name="environment">The key or ID of the environment.</param>
@@ -103,7 +105,8 @@ public class Permit : IDisposable
     }
 
     /// <summary>
-    /// Returns a client with another time limit, for calls to the Permit API and to the PDP.
+    /// Returns a client with another time limit, for calls to the Permit API and to the PDP. The
+    /// time of <see cref="PermitClientOptions.WaitForSync"/> still comes on top.
     /// </summary>
     /// <param name="timeout">
     /// The longest time for a whole call, from a millisecond to a day.

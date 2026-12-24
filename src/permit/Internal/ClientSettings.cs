@@ -17,6 +17,9 @@ internal sealed record ClientSettings
     /// <summary>The scope that the options name, or null for that of the API key.</summary>
     public Scope? Scope { get; init; }
 
+    /// <summary>Where the writes of facts go, and how long the PDP waits for them.</summary>
+    public Facts Facts { get; init; } = Facts.ToApi;
+
     /// <summary>
     /// Checks the options. An option wins over its environment variable, and that over the default.
     /// </summary>
@@ -50,6 +53,7 @@ internal sealed record ClientSettings
             },
             Decisions = DecisionsIn(options),
             Scope = ScopeIn(options),
+            Facts = FactsIn(options),
         };
     }
 
@@ -133,6 +137,43 @@ internal sealed record ClientSettings
         CheckKey(options.Project, "options.Project");
         CheckKey(options.Environment, "options.Environment");
         return new Scope { Project = options.Project, Environment = options.Environment };
+    }
+
+    private static Facts FactsIn(PermitClientOptions options)
+    {
+        if (options.WaitForSync is null && options.SyncPolicy is not null)
+        {
+            throw new ArgumentException(
+                "The policy is for the end of a wait. Set WaitForSync in the options too.",
+                "options.SyncPolicy"
+            );
+        }
+        if (!options.FactsViaPdp)
+        {
+            return options.WaitForSync is null
+                ? Facts.ToApi
+                : throw new ArgumentException(
+                    "Only the PDP can wait for a change. Set FactsViaPdp in the options too.",
+                    "options.WaitForSync"
+                );
+        }
+        if (options.Project is not null)
+        {
+            throw new ArgumentException(
+                "With FactsViaPdp, the client uses the project and the environment of the API"
+                    + " key, as the PDP does. Leave out Project and Environment.",
+                "options.Project"
+            );
+        }
+        var policy = SyncWait.CheckPolicy(options.SyncPolicy, "options.SyncPolicy");
+        return new Facts
+        {
+            ViaPdp = true,
+            Wait = options.WaitForSync is { } wait
+                ? new SyncWait(SyncWait.CheckTimeout(wait, "options.WaitForSync"), policy)
+                : null,
+            Policy = policy,
+        };
     }
 
     /// <summary>Refuses a key of a project or an environment that no path can hold.</summary>

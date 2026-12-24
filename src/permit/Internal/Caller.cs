@@ -16,6 +16,7 @@ internal sealed class Caller : IDisposable
 
     private readonly Transport? transport;
     private readonly ScopeSource? scope;
+    private readonly Facts facts = Facts.ToApi;
 
     /// <summary>Creates the caller of a new client. This opens no connection.</summary>
     public Caller(ClientSettings settings, ILogger logger)
@@ -24,23 +25,45 @@ internal sealed class Caller : IDisposable
         scope = settings.Scope is { } given
             ? new ScopeSource(given)
             : ScopeOfKey(transport, settings.Transport);
+        facts = settings.Facts;
     }
 
     private Caller() { }
 
-    private Caller(Transport transport, ScopeSource scope)
+    private Caller(Transport transport, ScopeSource scope, Facts facts)
     {
         this.transport = transport;
         this.scope = scope;
+        this.facts = facts;
     }
 
     /// <summary>Returns a caller for another scope, over the same connections.</summary>
     public Caller WithScope(Scope other) =>
-        new(TransportFor("WithScope").Share(null), new ScopeSource(other));
+        new(
+            TransportFor("WithScope").Share(null),
+            new ScopeSource(other),
+            facts with
+            {
+                IsOtherScope = true,
+            }
+        );
 
     /// <summary>Returns a caller with another limit, over the same connections and scope.</summary>
     public Caller WithTimeout(TimeSpan limit) =>
-        new(TransportFor("WithTimeout").Share(limit), scope!);
+        new(TransportFor("WithTimeout").Share(limit), scope!, facts);
+
+    /// <summary>
+    /// Returns a caller for the writes that the PDP can wait for, over the same connections. It
+    /// refuses all other calls.
+    /// </summary>
+    /// <param name="timeout">The longest wait.</param>
+    /// <param name="policy">What happens after it, or null for the policy of the client.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The wait or the policy is not valid.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">Facts do not go through the PDP.</exception>
+    public Caller WithWaitForSync(TimeSpan timeout, SyncPolicy? policy) =>
+        new(TransportFor("WithWaitForSync"), scope!, facts.WithWait(timeout, policy));
 
     /// <summary>Returns the scope of the calls, and reads that of the API key if need be.</summary>
     public async Task<Scope> GetScopeAsync(CancellationToken cancellationToken)
@@ -57,11 +80,12 @@ internal sealed class Caller : IDisposable
     /// </summary>
     /// <exception cref="ArgumentException">A key is not safe to send.</exception>
     /// <exception cref="InvalidOperationException">
-    /// The scope has no environment.
+    /// The scope has no environment, or the PDP cannot do what the client asks for.
     /// </exception>
     public async Task<Reply> SendAsync(Call call, CancellationToken cancellationToken)
     {
         var sender = TransportFor(call.Route.Operation);
+        call = facts.Prepare(call);
         var route = call.Route;
         if (!route.IsInScope)
         {
@@ -157,7 +181,7 @@ internal sealed class Caller : IDisposable
     {
         var service = call.Route.Operation.Split('.')[..^1];
         _ = TransportFor(string.Join('.', [.. service, method]));
-        CheckKeys(call);
+        CheckKeys(facts.Prepare(call));
         return Pages.ReadAll(
             PageRequest.First(call, options),
             (request, stop) => ReadPageAsync(call, request, read, stop),

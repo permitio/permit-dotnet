@@ -44,6 +44,7 @@ public class SettingsTests
         Assert.Equal(3, settings.Transport.MaxRetries);
         Assert.Null(settings.Scope);
         Assert.Null(settings.Transport.ConfigureHandler);
+        Assert.Equal(Facts.ToApi, settings.Facts);
         Assert.Equal("default", settings.Decisions.Tenant);
         Assert.Empty(settings.Decisions.Context);
     }
@@ -240,6 +241,54 @@ public class SettingsTests
         Assert.Throws<ArgumentException>("options.Environment", () => From(options));
     }
 
+    /// <summary>A setting without effect would look as if the client waited.</summary>
+    [Fact]
+    public void Refuse_a_wait_that_nothing_would_do()
+    {
+        var options = new PermitClientOptions
+        {
+            ApiKey = "test-key",
+            WaitForSync = TimeSpan.FromSeconds(3),
+        };
+        Assert.Throws<ArgumentException>("options.WaitForSync", () => From(options));
+        options.SyncPolicy = SyncPolicy.Fail;
+        Assert.Throws<ArgumentException>("options.WaitForSync", () => From(options));
+        options.WaitForSync = null;
+        Assert.Throws<ArgumentException>("options.SyncPolicy", () => From(options));
+        options.FactsViaPdp = true;
+        Assert.Throws<ArgumentException>("options.SyncPolicy", () => From(options));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(864_000_000_001)]
+    public void Refuse_a_wait_that_is_out_of_range(long ticks)
+    {
+        var options = new PermitClientOptions
+        {
+            ApiKey = "test-key",
+            FactsViaPdp = true,
+            WaitForSync = TimeSpan.FromTicks(ticks),
+        };
+        Assert.Throws<ArgumentOutOfRangeException>("options.WaitForSync", () => From(options));
+        (options.WaitForSync, options.SyncPolicy) = (TimeSpan.Zero, (SyncPolicy)2);
+        Assert.Throws<ArgumentOutOfRangeException>("options.SyncPolicy", () => From(options));
+    }
+
+    /// <summary>The PDP writes to the environment of its own API key.</summary>
+    [Fact]
+    public void Refuse_a_scope_for_facts_that_go_through_the_pdp()
+    {
+        var options = new PermitClientOptions
+        {
+            ApiKey = "test-key",
+            FactsViaPdp = true,
+            Project = "main",
+            Environment = "production",
+        };
+        Assert.Throws<ArgumentException>("options.Project", () => From(options));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
@@ -304,6 +353,26 @@ public class SettingsTests
         Assert.Equal("production", settings.Scope!.Environment);
         Assert.Equal("acme", settings.Decisions.Tenant);
         Assert.Equal("eu", settings.Decisions.Context["region"]?.ToString());
+    }
+
+    [Fact]
+    public void Read_the_wait_from_a_configuration()
+    {
+        var options = new ConfigurationBuilder()
+            .AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["ApiKey"] = "test-key",
+                    ["FactsViaPdp"] = "true",
+                    ["WaitForSync"] = "00:00:02",
+                    ["SyncPolicy"] = "Fail",
+                }
+            )
+            .Build()
+            .Get<PermitClientOptions>()!;
+        var facts = From(options).Facts;
+        Assert.Equal(new SyncWait(TimeSpan.FromSeconds(2), SyncPolicy.Fail), facts.Wait);
+        Assert.True(facts.ViaPdp);
     }
 
     private static ClientSettings From(

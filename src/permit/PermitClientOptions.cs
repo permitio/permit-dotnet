@@ -42,7 +42,8 @@ public sealed class PermitClientOptions
     public TimeSpan? ApiTimeout { get; set; }
 
     /// <summary>
-    /// The time limit of calls to the PDP, in place of <see cref="Timeout"/>.
+    /// The time limit of calls to the PDP, in place of <see cref="Timeout"/>. Writes that go
+    /// through the PDP have the limit of the Permit API, which does their work.
     /// </summary>
     public TimeSpan? PdpTimeout { get; set; }
 
@@ -70,6 +71,53 @@ public sealed class PermitClientOptions
     /// <see cref="Project"/>.
     /// </summary>
     public string? Environment { get; set; }
+
+    /// <summary>
+    /// Whether the PDP receives the writes that it can wait for, and passes them on to the Permit
+    /// API: to create, update or sync a user, to assign or unassign a role, to create a tenant, to
+    /// create or update a resource instance, and to create a relationship tuple. All other calls
+    /// for facts go to the API.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// This needs a PDP container, because the cloud PDP does not take facts. The PDP writes to the
+    /// environment of its own API key. So the options cannot name a <see cref="Project"/>, and a
+    /// client from <see cref="Permit.WithScope"/> refuses these writes. They also refuse a key with
+    /// a backslash, <c>?</c>, <c>#</c> or an escape such as <c>%20</c>, or with a semicolon at the
+    /// end.
+    /// </para>
+    /// <para>
+    /// The change reaches this PDP and others with the same PDP configuration. Except for the
+    /// removal of a role, Permit does not send it to PDPs of the environment with another
+    /// configuration, which can use the old data until they read all their data again. If you have
+    /// such PDPs, leave this off.
+    /// </para>
+    /// <para>
+    /// Without <see cref="WaitForSync"/>, the PDP still waits as its own settings say, by default
+    /// up to 10 seconds, and that counts against the time limit of the call. With a shorter limit,
+    /// a write can throw <see cref="PermitTimeoutException"/> although Permit made the change. The
+    /// time of <see cref="WaitForSync"/> comes on top of the limit.
+    /// </para>
+    /// </remarks>
+    public bool FactsViaPdp { get; set; }
+
+    /// <summary>
+    /// The longest time that the PDP waits for a change to reach it before it answers the write, so
+    /// that a check right after it sees the change. From zero, which asks for no wait, to a day. It
+    /// needs <see cref="FactsViaPdp"/>, and comes on top of the time limit of the call.
+    /// </summary>
+    /// <remarks>
+    /// If this is null, the PDP waits as long as its own settings say, by default 10 seconds. It
+    /// ends a call with status 502 after 60 seconds by default, even if Permit made the change.
+    /// </remarks>
+    public TimeSpan? WaitForSync { get; set; }
+
+    /// <summary>
+    /// What a write does if its change does not reach the PDP within <see cref="WaitForSync"/>,
+    /// which this needs. If it is null, the settings of the PDP decide. By default the call then
+    /// returns as if the change had arrived.
+    /// </summary>
+    public SyncPolicy? SyncPolicy { get; set; }
 
     /// <summary>
     /// The key of the tenant in which the PDP checks a resource that names none, by default

@@ -53,7 +53,19 @@ internal static class Calls
     /// Returns a client for the project <c>p</c> and the environment <c>e</c>. One server is both
     /// the API and the PDP.
     /// </summary>
-    public static Permit ClientOf(RawServer server) => ClientOf(server, _ => { });
+    /// <param name="server">The server.</param>
+    /// <param name="factsViaPdp">
+    /// Whether facts go through the PDP. The client then has the scope of its API key.
+    /// </param>
+    public static Permit ClientOf(RawServer server, bool factsViaPdp = false) =>
+        ClientOf(server, options =>
+        {
+            options.FactsViaPdp = factsViaPdp;
+            if (factsViaPdp)
+            {
+                (options.Project, options.Environment) = (null, null);
+            }
+        });
 
     /// <summary>
     /// Returns the same client after a change of its options. <c>CompletenessTests</c>
