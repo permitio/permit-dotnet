@@ -1,0 +1,6 @@
+- name: API
+  href: api/
+- name: Upgrade from 1.x
+  href: MIGRATION.md
+- name: Guides
+  href: https://docs.permit.io/sdk/dotnet/quickstart-dotnet/
