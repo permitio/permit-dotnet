@@ -181,7 +181,12 @@ internal sealed class Failures
         {
             return null;
         }
-        return "Only the PDP container serves this call. The cloud PDP does not.";
+        const string Hint = "Only the PDP container serves this call. The cloud PDP does not.";
+        return route.Operation == Routes.Client.CheckInAllTenants.Operation
+            ? Hint
+                + " There, GetUserPermissionsAsync without tenants returns the permissions of the"
+                + " user in every tenant."
+            : Hint;
     }
 
     private static string? ApiHint(int statusCode, ErrorBody error) =>
