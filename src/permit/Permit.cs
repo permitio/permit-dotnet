@@ -79,8 +79,14 @@ public class Permit : IDisposable
     /// <summary>The resources of an environment, which are types of objects to protect.</summary>
     public virtual ResourcesService Resources => new(caller);
 
+    /// <summary>The roles that users have in tenants and on resource instances.</summary>
+    public virtual RoleAssignmentsService RoleAssignments => new(caller);
+
     /// <summary>The tenant roles of an environment.</summary>
     public virtual RolesService Roles => new(caller);
+
+    /// <summary>The users of an environment, and the roles that they have.</summary>
+    public virtual UsersService Users => new(caller);
 
     /// <summary>
     /// Creates a client with the settings of the environment variables <c>PERMIT_API_KEY</c>,

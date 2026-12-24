@@ -108,14 +108,16 @@ public sealed class PermitClientOptions
     /// </summary>
     /// <remarks>
     /// If this is null, the PDP waits as long as its own settings say, by default 10 seconds. It
-    /// ends a call with status 502 after 60 seconds by default, even if Permit made the change.
+    /// ends a call with status 502 after 60 seconds by default, even if Permit made the change. For
+    /// another wait in some calls, see <see cref="UsersService.WithWaitForSync"/>.
     /// </remarks>
     public TimeSpan? WaitForSync { get; set; }
 
     /// <summary>
     /// What a write does if its change does not reach the PDP within <see cref="WaitForSync"/>,
-    /// which this needs. If it is null, the settings of the PDP decide. By default the call then
-    /// returns as if the change had arrived.
+    /// which this needs, or within another wait that names no policy, see
+    /// <see cref="UsersService.WithWaitForSync"/>. If it is null, the settings of the PDP decide.
+    /// By default the call then returns as if the change had arrived.
     /// </summary>
     public SyncPolicy? SyncPolicy { get; set; }
 

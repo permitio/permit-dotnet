@@ -25,7 +25,7 @@ public record ListOptions
     /// How many items to ask for. The most is 100, and 1,000 for role assignments, but 100 for
     /// those of <see cref="Permit.ListLocalRoleAssignmentsAsync"/>. If it is null, the API returns
     /// 30 items per page. To read every item, use a method that reads all pages, such as
-    /// <c>UsersService.ListAllAsync</c>.
+    /// <see cref="UsersService.ListAllAsync"/>.
     /// </summary>
     public int? PerPage { get; init; }
 
