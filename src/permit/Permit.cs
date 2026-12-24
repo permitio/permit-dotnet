@@ -67,6 +67,18 @@ public class Permit : IDisposable
     /// <summary>The user sets and resource sets of an environment.</summary>
     public virtual ConditionSetsService ConditionSets => new(caller);
 
+    /// <summary>
+    /// The logins to Permit Elements, the user interfaces that you embed, and the access requests
+    /// and operation approvals of a logged-in user.
+    /// </summary>
+    public virtual ElementsService Elements => new(caller);
+
+    /// <summary>The configurations of Permit Elements.</summary>
+    /// <remarks>
+    /// Early access: the API may change, and this service with it, also in a minor release.
+    /// </remarks>
+    public virtual ElementsConfigsService ElementsConfigs => new(caller);
+
     /// <summary>The environments of a project, and the copies between them.</summary>
     public virtual EnvironmentsService Environments => new(caller);
 
