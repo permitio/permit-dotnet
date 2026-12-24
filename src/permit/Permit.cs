@@ -85,6 +85,15 @@ public class Permit : IDisposable
     /// <summary>The tenant roles of an environment.</summary>
     public virtual RolesService Roles => new(caller);
 
+    /// <summary>The tenants of an environment, and the users who belong to them.</summary>
+    public virtual TenantsService Tenants => new(caller);
+
+    /// <summary>The attributes that users can have.</summary>
+    public virtual UserAttributesService UserAttributes => new(caller);
+
+    /// <summary>The invites of people who are not yet users of a tenant.</summary>
+    public virtual UserInvitesService UserInvites => new(caller);
+
     /// <summary>The users of an environment, and the roles that they have.</summary>
     public virtual UsersService Users => new(caller);
 
