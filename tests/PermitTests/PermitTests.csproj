@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -11,7 +11,10 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" Version="4.0.4" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
-    <PackageReference Include="coverlet.MTP" Version="10.1.1" />
     <ProjectReference Include="../../src/permit/PermitSDK.csproj" />
+  </ItemGroup>
+  <!-- Coverlet needs Microsoft.Extensions 10, which would replace the libraries under test on 8 and 9. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0' Or '$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="coverlet.MTP" Version="10.1.1" />
   </ItemGroup>
 </Project>

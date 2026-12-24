@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 using PermitSDK.Models;
 using PermitSDK.OpenAPI;
 using PermitSDK.OpenAPI.Models;
@@ -25,8 +25,9 @@ public class PermitClientTests : IAsyncLifetime
 
     public PermitClientTests()
     {
-        var builder = WebApplication.CreateSlimBuilder();
-        builder.Logging.ClearProviders();
+        // The other builders watch settings files, which can block each test for seconds on macOS.
+        var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());
+        builder.WebHost.UseKestrelCore();
         server = builder.Build();
         server.Urls.Add("http://127.0.0.1:0");
         server.Run(async context =>

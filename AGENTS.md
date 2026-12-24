@@ -2,6 +2,8 @@
 
 The package ID is `Permit`. Client code uses `PermitSDK` and `PermitSDK.Models`.
 Keep client behavior compatible across the target frameworks in `src/permit/PermitSDK.csproj`.
+The tests run on each of them (.NET 8, 9, 10 and 11).
+Keep `Microsoft.Extensions` packages on the line of the target's own runtime.
 The example app lives in `examples/PermitOnboardingApp`.
 
 ## Local checks

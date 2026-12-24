@@ -198,7 +198,7 @@ esac
   }
 });
 
-test('both runtimes must run all offline tests and cover changed SDK lines', (context) => {
+test('every runtime must run all offline tests and cover changed SDK lines', (context) => {
   const folder = tempDirectory(context);
   writeFileSync(
     join(folder, 'git'),
@@ -213,7 +213,7 @@ test('both runtimes must run all offline tests and cover changed SDK lines', (co
         COVERAGE_BASE: 'a'.repeat(40),
       },
     }).status;
-  const report = (runtime: string, total: number, passed: number, hits: number) => {
+  const results = (runtime: string, total: number, passed: number) => {
     const directory = join(folder, runtime);
     mkdirSync(directory, { recursive: true });
     writeFileSync(
@@ -222,24 +222,39 @@ test('both runtimes must run all offline tests and cover changed SDK lines', (co
         <Counters total="${total}" passed="${passed}"/>
       </ResultSummary></TestRun>`,
     );
+  };
+  const coverage = (runtime: string, hits: number) => {
     writeFileSync(
-      join(directory, 'coverage.cobertura.1.xml'),
+      join(folder, runtime, 'coverage.cobertura.1.xml'),
       `<coverage><packages><package><classes><class filename="Api.cs"><lines>
          <line number="1" hits="1"/>
          <line number="2" hits="${hits}"/>
        </lines></class></classes></package></packages></coverage>`,
     );
   };
-  report('net10.0', 3, 3, 1);
+  const runtimes = ['net8.0', 'net9.0', 'net10.0', 'net11.0'];
+  for (const runtime of runtimes) {
+    assert.equal(run(), 1);
+    results(runtime, 2, 2);
+  }
+  coverage('net10.0', 1);
   assert.equal(run(), 1);
-  report('net11.0', 0, 0, 1);
+  coverage('net11.0', 0);
   assert.equal(run(), 1);
-  report('net11.0', 2, 1, 1);
-  assert.equal(run(), 1);
-  report('net11.0', 2, 2, 0);
-  assert.equal(run(), 1);
-  report('net11.0', 2, 2, 1);
+  coverage('net11.0', 1);
   assert.equal(run(), 0);
+
+  for (const runtime of runtimes) {
+    for (const [total, passed] of [
+      [0, 0],
+      [2, 1],
+    ] as const) {
+      results(runtime, total, passed);
+      assert.equal(run(), 1);
+    }
+    results(runtime, 2, 2);
+    assert.equal(run(), 0);
+  }
 });
 
 test('only the verified release artifact can use NuGet trusted publishing', (context) => {

@@ -34,7 +34,10 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          dotnet-version: 10.0.405
+          dotnet-version: |
+            8.0.428
+            9.0.321
+            10.0.405
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
@@ -66,15 +69,18 @@ jobs:
         run: |
           dotnet build Permit.sln -c Release --no-restore -warnaserror \
             ${RELEASE_VERSION:+"-p:Version=$RELEASE_VERSION"}
-      - name: Run offline tests on both runtimes
+      - name: Run offline tests on .NET 8, 9, 10 and 11
         env:
           COVERAGE_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          for framework in net10.0 net11.0; do
+          for framework in net8.0 net9.0 net10.0 net11.0; do
+            coverage=()
+            if [[ $framework == net10.0 || $framework == net11.0 ]]; then
+              coverage=(--coverlet --coverlet-output-format cobertura)
+            fi
             dotnet test --project tests/PermitTests/PermitTests.csproj -c Release -f "$framework" \
               --no-build --filter-not-trait 'Category=Integration' --report-trx \
-              --coverlet --coverlet-output-format cobertura \
-              --results-directory "$RUNNER_TEMP/tests/$framework"
+              "${coverage[@]}" --results-directory "$RUNNER_TEMP/tests/$framework"
           done
           bash .github/scripts/check-tests.sh "$RUNNER_TEMP/tests"
       - name: Retain test results and coverage

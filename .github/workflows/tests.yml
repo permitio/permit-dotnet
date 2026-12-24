@@ -22,6 +22,31 @@ jobs:
     # The relative reference always resolves to the caller's commit.
     uses: ./.github/workflows/build.yml # zizmor: ignore[self-repository]
 
+  windows:
+    name: Test on Windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: |
+            8.0.428
+            9.0.321
+            10.0.405
+      - name: Restore the locked dependencies
+        run: dotnet restore Permit.sln --locked-mode
+      - name: Run offline tests on .NET 8, 9, 10 and 11
+        run: >-
+          dotnet test --project tests/PermitTests/PermitTests.csproj -c Release --no-restore
+          --filter-not-trait 'Category=Integration'
+
   workflows:
     name: Audit Actions with online checks
     runs-on: ubuntu-24.04
@@ -71,7 +96,7 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [build, workflows, review, scan]
+    needs: [build, windows, workflows, review, scan]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}

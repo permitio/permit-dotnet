@@ -1,8 +1,8 @@
 # Contributing to the .NET SDK
 
-Use the .NET SDK pinned in [global.json](global.json) alongside .NET SDK 10.0.405.
-The library targets .NET 8, 9, 10 and 11. The test project runs on .NET 10 and 11.
-Run commands from the repository root.
+Use the .NET SDK pinned in [global.json](global.json) alongside .NET SDKs 8.0.428, 9.0.321
+and 10.0.405, which bring the older runtimes. The library targets .NET 8, 9, 10 and 11, and
+the tests run on all four. Run commands from the repository root.
 
 ## Build and test locally
 
@@ -21,6 +21,10 @@ The default tests use a local HTTP server. They require no credentials or Permit
 To apply formatting, run `dotnet format Permit.sln --no-restore`. If you update a dependency,
 run `dotnet restore Permit.sln --force-evaluate` and commit the reviewed `packages.lock.json`
 files alongside the project changes.
+
+Each target framework takes `Microsoft.Extensions` packages from its own runtime's line, at the
+newest patch. For example, `net8.0` stays on 8.0.x. A higher major would stop applications that
+pin their runtime's line from restoring, and `scripts/check-package.sh` rejects it.
 
 ### Optional integration tests
 
@@ -86,9 +90,10 @@ locally. The previews use synthetic data and a mock webhook and stay in the igno
 ## Pull requests
 
 Open a pull request against `main` with the behavior change, tests and any compatibility
-considerations. Add or update tests and examples for public API changes. CI checks both
-test targets and requires at least 70% coverage of changed executable lines in handwritten
-SDK code. Use the [security policy](SECURITY.md) for vulnerability reports.
+considerations. Add or update tests and examples for public API changes. CI runs the offline
+tests on all four runtimes. On .NET 10 and 11 it also requires at least 70% coverage of changed
+executable lines in handwritten SDK code. Use the [security policy](SECURITY.md) for
+vulnerability reports.
 
 ## Publishing to NuGet
 
