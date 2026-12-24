@@ -29,4 +29,4 @@ node_modules/.bin/prek run --all-files
 - Regenerate clients with `./generate_openapi.sh`. Use `--refresh` only when updating schemas.
   Keep changes to the generator, schemas and generated clients together.
 - Commit lockfiles with dependency changes. Keep the root workflow package private.
-  Exercise notification changes with the local previews and mock webhook tests.
+  Try notification changes with `dry-run: true` on the step (see [Contributing](CONTRIBUTING.md)).
