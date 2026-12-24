@@ -206,7 +206,7 @@ public class EnvironmentsService
 
     /// <summary>
     /// Reads an environment with its statistics, such as the number of users, and its PDPs. The
-    /// PDPs come without their API keys. <c>ApiKeysService.GetEnvironmentKeyAsync</c>
+    /// PDPs come without their API keys. <see cref="ApiKeysService.GetEnvironmentKeyAsync"/>
     /// returns the key of the environment.
     /// </summary>
     /// <param name="project">The key or ID of the project.</param>

@@ -49,8 +49,8 @@ public sealed class PermitClientOptions
 
     /// <summary>
     /// How often the client sends a request again, by default 3 times. After status 429 it does so
-    /// for every call, and after another failure only if the request cannot do its work twice. Zero
-    /// turns this off.
+    /// for every call except <see cref="ApiKeysService.RotateSecretAsync"/>, and after another
+    /// failure only if the request cannot do its work twice. Zero turns this off.
     /// </summary>
     /// <remarks>
     /// .NET itself also sends a GET request again if the server closes the connection without a

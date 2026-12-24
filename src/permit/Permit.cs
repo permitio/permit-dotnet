@@ -50,6 +50,9 @@ public class Permit : IDisposable
         decisions = new Decisions(caller, defaults);
     }
 
+    /// <summary>The API keys of the organization, for clients and PDPs.</summary>
+    public virtual ApiKeysService ApiKeys => new(caller);
+
     /// <summary>
     /// The AuthZEN Authorization API of the PDP, for an application that already uses its terms.
     /// </summary>
@@ -66,6 +69,9 @@ public class Permit : IDisposable
 
     /// <summary>The groups of an environment, with their users and roles.</summary>
     public virtual GroupsService Groups => new(caller);
+
+    /// <summary>The configurations of the PDPs of an environment.</summary>
+    public virtual PdpsService Pdps => new(caller);
 
     /// <summary>The projects of the organization.</summary>
     public virtual ProjectsService Projects => new(caller);
