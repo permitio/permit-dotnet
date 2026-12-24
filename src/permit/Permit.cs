@@ -53,6 +53,9 @@ public class Permit : IDisposable
     /// <summary>The API keys of the organization, for clients and PDPs.</summary>
     public virtual ApiKeysService ApiKeys => new(caller);
 
+    /// <summary>The audit logs of an environment, with the decisions of its PDPs.</summary>
+    public virtual AuditLogsService AuditLogs => new(caller);
+
     /// <summary>
     /// The AuthZEN Authorization API of the PDP, for an application that already uses its terms.
     /// </summary>
@@ -75,6 +78,9 @@ public class Permit : IDisposable
 
     /// <summary>The projects of the organization.</summary>
     public virtual ProjectsService Projects => new(caller);
+
+    /// <summary>The configurations of the Permit proxy in an environment.</summary>
+    public virtual ProxyConfigsService ProxyConfigs => new(caller);
 
     /// <summary>The relationship tuples, which connect resource instances with relations.</summary>
     public virtual RelationshipTuplesService RelationshipTuples => new(caller);

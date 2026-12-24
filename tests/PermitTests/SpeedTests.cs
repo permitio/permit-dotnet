@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using PermitSDK;
+using PermitSDK.Api;
 using PermitSDK.Internal;
 
 namespace PermitTests;
@@ -155,5 +156,55 @@ public class SpeedTests
         );
         Assert.StartsWith("made-up-made-up-", error.Detail, StringComparison.Ordinal);
         Assert.InRange(watch.Elapsed, TimeSpan.Zero, Limit);
+    }
+
+    /// <summary>
+    /// The time must not grow with the number of rules times the number of errors.
+    /// </summary>
+    [Fact]
+    public async Task Hides_the_urls_of_many_rules_in_many_errors_in_a_short_time()
+    {
+        const int Rules = 4_000;
+        var urls = Enumerable
+            .Range(0, Rules)
+            .Select(i => $"https://pay.example/v1/customers/{i}/invoices/{{invoice}}")
+            .ToList();
+        var create = new ProxyConfigCreate
+        {
+            Key = "stripe",
+            Name = "Stripe",
+            Secret = ProxyConfigSecret.Bearer("synthetic"),
+            MappingRules =
+            [
+                .. urls.Select(url => new MappingRule
+                {
+                    Url = url,
+                    HttpMethod = MappingRuleHttpMethod.Get,
+                    Resource = "invoice",
+                }),
+            ],
+        };
+        var errors = urls.Select(
+            (url, i) =>
+                new
+                {
+                    loc = new object[] { "body", "mapping_rules", i, "url" },
+                    msg = $"cannot use {url}",
+                    type = "value_error",
+                }
+        );
+        using var server = new RawServer(
+            RawServer.Status(422, JsonSerializer.Serialize(new { detail = errors }))
+        );
+        using var permit = Calls.ClientOf(server);
+        var watch = Stopwatch.StartNew();
+        var error = await Assert.ThrowsAsync<PermitValidationException>(() =>
+            permit.ProxyConfigs.CreateAsync(create, TestContext.Current.CancellationToken)
+        );
+        Assert.InRange(watch.Elapsed, TimeSpan.Zero, Limit);
+        Assert.Equal(
+            Enumerable.Repeat("cannot use [REDACTED]", Rules),
+            error.Errors.Select(field => field.Message)
+        );
     }
 }
