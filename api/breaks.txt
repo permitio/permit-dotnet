@@ -1,0 +1,64 @@
+# Breaks of the public API that 2.0 allows itself, each with its entry in the migration guide.
+# scripts/check-api-breaks.sh compares this list with the last 1.x release. It fails for a break
+# without a line here, and for a line without a break.
+#
+# A line is the entry and a pattern for the documentation ID of the type or member. "*" stands for
+# any text.
+
+# Checks
+DOTNET-2-22 M:PermitSDK.Permit.Check(*
+DOTNET-2-22 T:PermitSDK.IResource
+DOTNET-2-22 T:PermitSDK.Models.IUser
+DOTNET-2-22 T:PermitSDK.Models.IUserKey
+DOTNET-2-22 T:PermitSDK.Models.PermitCheck
+DOTNET-2-22 T:PermitSDK.Models.PolicyDecision
+DOTNET-2-22 T:PermitSDK.Models.ResourceInput
+DOTNET-2-22 T:PermitSDK.Models.User
+DOTNET-2-22 T:PermitSDK.Models.UserKey
+
+# Bulk checks
+DOTNET-2-23 M:PermitSDK.Permit.BulkCheck*
+DOTNET-2-23 T:PermitSDK.Models.BulkPolicyDecision
+DOTNET-2-23 T:PermitSDK.Models.CheckQuery
+DOTNET-2-23 T:PermitSDK.Models.CheckQueryObj
+DOTNET-2-23 T:PermitSDK.Models.CheckQueryResult
+
+# The client and its settings
+DOTNET-2-21 F:PermitSDK.Permit.DEFAULT_*
+DOTNET-2-21 M:PermitSDK.Permit.#ctor(*
+DOTNET-2-30 M:PermitSDK.Permit.get_Config
+DOTNET-2-30 M:PermitSDK.Permit.get_Enforcer
+DOTNET-2-30 T:NewApiConfig
+DOTNET-2-30 T:PermitSDK.Config
+DOTNET-2-30 T:PermitSDK.Enforcer
+DOTNET-2-30 T:PermitSDK.LoggerConfig
+
+# Management of users, tenants, roles and resources
+DOTNET-2-20 T:CreateResourceException
+DOTNET-2-20 T:PermitSDK.Models.ISyncedRole
+DOTNET-2-20 T:PermitSDK.Models.ITenant
+DOTNET-2-20 T:PermitSDK.Models.Role
+DOTNET-2-20 T:PermitSDK.Models.RoleAssignment
+DOTNET-2-20 T:PermitSDK.Models.SyncedRole
+DOTNET-2-20 T:PermitSDK.Models.Tenant
+DOTNET-2-25 M:PermitSDK.Permit.get_Api
+DOTNET-2-25 T:PermitSDK.Api
+
+# Elements
+DOTNET-2-28 M:PermitSDK.Permit.get_Elements
+DOTNET-2-28 T:EmbeddedLoginContentRequestOutput
+DOTNET-2-28 T:PermitSDK.ElementsApi
+
+# Generated clients
+DOTNET-2-29 T:PermitSDK.NewAPI.*
+DOTNET-2-29 T:PermitSDK.OpenAPI.*
+DOTNET-2-29 T:PermitSDK.PDP.OpenAPI.*
+
+# Types that nothing used
+DOTNET-2-31 T:PermissionCheckException
+DOTNET-2-31 T:PermitSDK.Models.ActionProperties
+DOTNET-2-31 T:PermitSDK.Models.ISyncedUser
+DOTNET-2-31 T:PermitSDK.Models.Permissions
+DOTNET-2-31 T:PermitSDK.Models.PermitCheckQuery
+DOTNET-2-31 T:PermitSDK.Models.ResourceType
+DOTNET-2-31 T:PermitSDK.Models.SyncedUser
