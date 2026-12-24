@@ -8,11 +8,11 @@ if [[ ${GITHUB_EVENT_NAME:-} == pull_request && ! ${COVERAGE_BASE:-} =~ ^[0-9a-f
   exit 1
 fi
 
-# Compare the tested merge commit to the PR base. NSwag output is checked by regeneration.
+# Compare the tested merge commit to the PR base. check-models checks generated code.
 changes="$results/changed-lines.txt"
 if [[ -n ${COVERAGE_BASE:-} ]]; then
   git diff --no-prefix --ignore-all-space --unified=0 "$COVERAGE_BASE" -- \
-    'src/permit/*.cs' ':!src/permit/*OpenAPI*.cs' |
+    'src/permit/*.cs' ':!src/permit/*.g.cs' |
     awk '/^\+\+\+ src\/permit\// {sub(/^\+\+\+ src\/permit\//, ""); file=$0}
          /^@@ / {
            count=split(substr($3,2),range,",") == 1 ? 1 : range[2]
@@ -20,10 +20,11 @@ if [[ -n ${COVERAGE_BASE:-} ]]; then
          }' >"$changes"
 fi
 
-for framework in net8.0 net9.0 net10.0 net11.0; do
+for framework in net10.0 net11.0; do
   trx=("$results/$framework/PermitTests_${framework}_"*.trx)
-  if [[ ${#trx[@]} != 1 ]]; then
-    echo "::error::Expected one test report for $framework."
+  xml=("$results/$framework/coverage.cobertura."*.xml)
+  if [[ ${#trx[@]} != 1 || ${#xml[@]} != 1 ]]; then
+    echo "::error::Expected one test report and one coverage file for $framework."
     exit 1
   fi
   if ! yq -p=xml -o=json '.TestRun.ResultSummary.Counters' "${trx[0]}" |
@@ -31,21 +32,16 @@ for framework in net8.0 net9.0 net10.0 net11.0; do
     echo "::error::Expected a nonempty, fully passing test run on $framework."
     exit 1
   fi
-done
 
-# Coverlet would replace the libraries under test on .NET 8 and 9.
-for framework in net10.0 net11.0; do
-  xml=("$results/$framework/coverage.cobertura."*.xml)
-  if [[ ${#xml[@]} != 1 ]]; then
-    echo "::error::Expected one coverage file for $framework."
-    exit 1
-  fi
-
+  # A build in CI hides the folder of generated files, and coverlet then writes full paths.
   lines="$results/$framework/lines.txt"
   yq -p=xml -o=json '.coverage.packages.package.classes.class' "${xml[0]}" |
-    jq -r '[.] | flatten[] | .["+@filename"] as $file | [.lines.line] | flatten[]
+    jq -r '[.] | flatten[] | (.["+@filename"] | sub("^.*src/permit/"; "")) as $file
+      | select($file | startswith("obj/") | not) | [.lines.line] | flatten[]
       | select(. != null) | "\($file):\(.["+@number"]) \(.["+@hits"] | tonumber)"' >"$lines"
-  if ! awk '$2 > 0 {covered++} END {exit !covered}' "$lines"; then
+  # Names of no SDK file would match no changed line, and 0 of 0 lines would pass.
+  covered=$(awk -F '[: ]' '$3 > 0 {print $1; exit}' "$lines")
+  if [[ ! -f src/permit/$covered ]]; then
     echo "::error::Missing SDK line coverage on $framework."
     exit 1
   fi

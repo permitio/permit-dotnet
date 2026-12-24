@@ -820,8 +820,11 @@ test('only an approved release can publish, and only the tested files', () => {
 
 const TEST_PACKAGE = readWorkflow('test-package.yml');
 
-test('every release installs its package on each system', () => {
+test('every pull request and release installs its package on each system', () => {
   const digest = '${{ needs.build.outputs.digest }}';
+  const pullRequest = readWorkflow('tests.yml').jobs['package'];
+  assert.equal(pullRequest?.uses, './.github/workflows/test-package.yml');
+  assert.deepEqual(pullRequest.with, { digest });
   const release = jobs['test-package'];
   assert.equal(release?.uses, './.github/workflows/test-package.yml');
   const version = '${{ needs.validate.outputs.version }}';

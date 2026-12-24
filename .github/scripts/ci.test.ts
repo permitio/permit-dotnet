@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -10,8 +10,19 @@ interface Job {
   name: string;
   uses?: string;
   if?: string;
+  needs?: string | string[];
+  with?: { leg: string; pdp: string };
+  secrets?: Record<string, string>;
   'timeout-minutes': number;
-  steps: { run?: string }[];
+  steps: Step[];
+}
+
+interface Step {
+  name?: string;
+  uses?: string;
+  if?: string;
+  run?: string;
+  with?: Record<string, string>;
 }
 
 interface Workflow {
@@ -31,7 +42,7 @@ test('CI protects every PR and requires every relevant job', () => {
   assert.deepEqual(workflow.permissions, { contents: 'read' });
   for (const job of Object.values(jobs)) {
     if (job.uses) {
-      assert.equal(job.uses, './.github/workflows/build.yml');
+      assert.match(job.uses, /^\.\/\.github\/workflows\/(?:build|live|test-package)\.yml$/u);
     } else {
       assert.ok(job['timeout-minutes'] > 0);
     }
@@ -42,9 +53,23 @@ test('CI protects every PR and requires every relevant job', () => {
   assert.deepEqual(jobs.ci.needs.toSorted(), gates.toSorted());
 });
 
-test('a cancelled, failed or unexpectedly skipped check blocks CI', () => {
+const ADVISORY = ['live-newest', 'live-cloud'];
+
+function runGate(event: string, results: Record<string, { result: string }>, fork = false) {
   const gate = jobs.ci.steps[0]?.run;
   assert.ok(gate);
+  return spawnSync('bash', ['-euo', 'pipefail', '-c', gate], {
+    encoding: 'utf8',
+    env: {
+      PATH: process.env['PATH'],
+      GITHUB_EVENT_NAME: event,
+      RESULTS: JSON.stringify(results),
+      FORK: String(fork),
+    },
+  });
+}
+
+test('a cancelled, failed or unexpectedly skipped check blocks CI', () => {
   for (const event of ['pull_request', 'push']) {
     const results = Object.fromEntries(
       jobs.ci.needs.map((name) => [
@@ -52,19 +77,117 @@ test('a cancelled, failed or unexpectedly skipped check blocks CI', () => {
         { result: name === 'review' && event === 'push' ? 'skipped' : 'success' },
       ]),
     );
-    const run = (overrides: Record<string, { result: string }>): number | null =>
-      spawnSync('bash', ['-euo', 'pipefail', '-c', gate], {
-        env: { GITHUB_EVENT_NAME: event, RESULTS: JSON.stringify({ ...results, ...overrides }) },
-      }).status;
-    assert.equal(run({}), 0);
+    const run = (overrides: Record<string, { result: string }>) =>
+      runGate(event, { ...results, ...overrides });
+    assert.equal(run({}).status, 0);
+    assert.doesNotMatch(run({}).stdout, /::(?:error|warning)/u);
     for (const name of jobs.ci.needs) {
       for (const result of ['failure', 'cancelled', 'skipped']) {
-        if (results[name]?.result !== result) {
-          assert.equal(run({ [name]: { result } }), 1);
+        if (results[name]?.result === result) continue;
+        const { status, stdout } = run({ [name]: { result } });
+        if (ADVISORY.includes(name)) {
+          assert.equal(status, 0, `${name} ${result}`);
+          assert.ok(stdout.includes(`::warning title=Advisory live tests::${name}: ${result}`));
+        } else {
+          assert.equal(status, 1, `${name} ${result}`);
         }
       }
     }
+    const { live: _live, ...withoutLive } = results;
+    assert.equal(runGate(event, withoutLive).status, 1);
   }
+});
+
+test('a run without the live tests blocks CI and says what a maintainer does', () => {
+  const results = Object.fromEntries(
+    jobs.ci.needs.map((name) => [
+      name,
+      { result: name.startsWith('live') ? 'skipped' : 'success' },
+    ]),
+  );
+  const fork = runGate('pull_request', results, true);
+  assert.equal(fork.status, 1);
+  assert.match(fork.stdout, /::error.*branch of this repository/u);
+  const dependabot = runGate('pull_request', results);
+  assert.equal(dependabot.status, 1);
+  assert.match(dependabot.stdout, /::error.*Push a commit/u);
+  // Without a package there are no live tests either, and a new commit would not help.
+  const broken = runGate('pull_request', { ...results, build: { result: 'failure' } });
+  assert.equal(broken.status, 1);
+  assert.doesNotMatch(broken.stdout, /::error/u);
+});
+
+const SECRET = 'PERMITIO_SDK_CI_PROJECT_API_KEY';
+
+test('forks and Dependabot never get the key, and the pinned PDP is that of the specs', () => {
+  const sources = JSON.parse(readFileSync('api-specs/sources.json', 'utf8')) as {
+    'pdp-container': { image: string };
+  };
+  const legs = Object.values(jobs).filter((job) => job.uses?.endsWith('live.yml'));
+  assert.deepEqual(
+    legs.map((job) => job.with?.leg),
+    ['pinned', 'newest', 'cloud'],
+  );
+  assert.equal(jobs['live']?.with?.pdp, sources['pdp-container'].image);
+  for (const job of legs) {
+    assert.equal(job.needs, 'build');
+    assert.match(job.if ?? '', /head\.repo\.full_name == github\.repository &&/u);
+    assert.match(job.if ?? '', /github\.actor != 'dependabot\[bot\]'/u);
+    assert.deepEqual(Object.keys(job.secrets ?? {}), [SECRET]);
+  }
+});
+
+function readJob(file: string) {
+  const { env, jobs: found } = parse(readFileSync(`.github/workflows/${file}`, 'utf8')) as {
+    env?: Record<string, string>;
+    jobs: { test: Job & { env?: unknown } };
+  };
+  return { env, job: found.test };
+}
+
+test('live tests hand the key only to the steps that need it and always clean up', () => {
+  const { env, job } = readJob('live.yml');
+  assert.ok(!JSON.stringify([env, job.env ?? null]).includes(SECRET));
+  const withKey = job.steps.filter((step) => JSON.stringify(step).includes(SECRET));
+  assert.deepEqual(
+    withKey.map((step) => step.name),
+    ['Create a scratch environment', 'Run the live scenarios', 'Delete the scratch environment'],
+  );
+  const last = job.steps.at(-1);
+  assert.equal(last?.if, '${{ always() }}');
+  assert.match(last?.run ?? '', /scratch-env\.ts delete$/u);
+});
+
+test('live tests use the package of the build job, and build before they create anything', () => {
+  const build = readJob('build.yml').job.steps;
+  const upload = build.find((step) => step.with?.['name'] === 'nuget');
+  assert.match(upload?.uses ?? '', /^actions\/upload-artifact@/u);
+  assert.equal(upload?.if, undefined);
+  const { steps } = readJob('live.yml').job;
+  const download = steps.find((step) => step.with?.['name'] === 'nuget');
+  assert.match(download?.uses ?? '', /^actions\/download-artifact@/u);
+  const names = steps.map((step) => step.name);
+  const compile = names.indexOf('Build the scenarios before the environment exists');
+  assert.ok(compile > 0 && compile < names.indexOf('Create a scratch environment'));
+});
+
+test('each live job leaves out the classes for the other PDP', (context) => {
+  const { steps } = readJob('live.yml').job;
+  const script = steps.find((step) => step.name === 'Run the live scenarios')?.run;
+  assert.ok(script);
+  const folder = tempDirectory(context);
+  writeFileSync(join(folder, 'bash'), '#!/bin/sh\necho "$*"\n', { mode: 0o700 });
+  const filters = (leg: string) => {
+    const { status, stdout, stderr } = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', script], {
+      encoding: 'utf8',
+      env: { PATH: `${folder}:${process.env['PATH']}`, RUNNER_TEMP: folder, LEG: leg },
+    });
+    assert.equal(status, 0, stderr);
+    return stdout.match(/--filter-not-class \S+/gu);
+  };
+  assert.deepEqual(filters('pinned'), ['--filter-not-class *CloudPdp*']);
+  assert.deepEqual(filters('newest'), ['--filter-not-class *CloudPdp*']);
+  assert.deepEqual(filters('cloud'), ['--filter-not-class *ContainerPdp*']);
 });
 
 function tempDirectory(context: TestContext) {
@@ -125,11 +248,12 @@ esac
   assert.equal(scan('1 commits scanned.', 127), 2);
 });
 
-test('every runtime must run all offline tests and cover changed SDK lines', (context) => {
+test('both runtimes must run all offline tests and cover changed SDK lines', (context) => {
   const folder = tempDirectory(context);
   writeFileSync(
     join(folder, 'git'),
-    '#!/usr/bin/env bash\nset -euo pipefail\necho "+++ src/permit/Api.cs"\necho "@@ -0,0 +2 @@"\n',
+    '#!/usr/bin/env bash\nset -euo pipefail\n' +
+      'echo "+++ src/permit/Permit.cs"\necho "@@ -0,0 +2 @@"\n',
     { mode: 0o700 },
   );
   const run = () =>
@@ -140,7 +264,13 @@ test('every runtime must run all offline tests and cover changed SDK lines', (co
         COVERAGE_BASE: 'a'.repeat(40),
       },
     }).status;
-  const results = (runtime: string, total: number, passed: number) => {
+  const report = (
+    runtime: string,
+    total: number,
+    passed: number,
+    hits: number,
+    file = 'Permit.cs',
+  ) => {
     const directory = join(folder, runtime);
     mkdirSync(directory, { recursive: true });
     writeFileSync(
@@ -149,39 +279,63 @@ test('every runtime must run all offline tests and cover changed SDK lines', (co
         <Counters total="${total}" passed="${passed}"/>
       </ResultSummary></TestRun>`,
     );
-  };
-  const coverage = (runtime: string, hits: number) => {
     writeFileSync(
-      join(folder, runtime, 'coverage.cobertura.1.xml'),
-      `<coverage><packages><package><classes><class filename="Api.cs"><lines>
+      join(directory, 'coverage.cobertura.1.xml'),
+      `<coverage><packages><package><classes><class filename="${file}"><lines>
          <line number="1" hits="1"/>
          <line number="2" hits="${hits}"/>
        </lines></class></classes></package></packages></coverage>`,
     );
   };
-  const runtimes = ['net8.0', 'net9.0', 'net10.0', 'net11.0'];
-  for (const runtime of runtimes) {
-    assert.equal(run(), 1);
-    results(runtime, 2, 2);
-  }
-  coverage('net10.0', 1);
+  report('net10.0', 3, 3, 1);
   assert.equal(run(), 1);
-  coverage('net11.0', 0);
+  report('net11.0', 0, 0, 1);
   assert.equal(run(), 1);
-  coverage('net11.0', 1);
+  report('net11.0', 2, 1, 1);
+  assert.equal(run(), 1);
+  report('net11.0', 2, 2, 0);
+  assert.equal(run(), 1);
+  // The names of a build in CI.
+  report('net11.0', 2, 2, 0, 'home/runner/work/sdk/src/permit/Permit.cs');
+  assert.equal(run(), 1);
+  report('net11.0', 2, 2, 1, 'home/runner/work/sdk/src/permit/Permit.cs');
   assert.equal(run(), 0);
+  report('net11.0', 2, 2, 1, 'permit/Permit.cs');
+  assert.equal(run(), 1);
+  report('net11.0', 2, 2, 1);
+  assert.equal(run(), 0);
+});
 
-  for (const runtime of runtimes) {
-    for (const [total, passed] of [
-      [0, 0],
-      [2, 1],
-    ] as const) {
-      results(runtime, total, passed);
-      assert.equal(run(), 1);
-    }
-    results(runtime, 2, 2);
-    assert.equal(run(), 0);
-  }
+test('every workflow and the contributor guide name the same .NET 10 SDK', () => {
+  const folder = '.github/workflows';
+  const named = readdirSync(folder).flatMap((file) => {
+    const { jobs: all } = parse(readFileSync(join(folder, file), 'utf8')) as Workflow;
+    return Object.values(all)
+      .flatMap(({ steps = [] }) => steps)
+      .flatMap(({ with: inputs }) => inputs?.['dotnet-version'] ?? [])
+      .map((version) => ({ file, version }));
+  });
+  const guide = readFileSync('CONTRIBUTING.md', 'utf8');
+  const version = /\.NET SDK (?<version>10\.\d+\.\d+)/u.exec(guide)?.groups?.['version'];
+  assert.ok(version && named.length > 0);
+  assert.deepEqual(
+    named.filter((place) => place.version !== version),
+    [],
+    `CONTRIBUTING.md names ${version}`,
+  );
+});
+
+test('CI runs Gitleaks and zizmor in the versions of the Git hooks', () => {
+  // Dependabot raises only the hooks.
+  const hooks = readFileSync('.pre-commit-config.yaml', 'utf8');
+  const hook = (repo: string) =>
+    new RegExp(`/${repo}\\n +rev: \\S+ # frozen: v(\\S+)`, 'u').exec(hooks)?.[1];
+  const installer = readFileSync('.github/scripts/install-gitleaks.sh', 'utf8');
+  const zizmor = jobs['workflows']?.steps.find(({ uses }) => uses?.includes('zizmor-action'));
+
+  assert.ok(hook('gitleaks') && hook('zizmor-pre-commit'));
+  assert.equal(/^version=(\S+)$/mu.exec(installer)?.[1], hook('gitleaks'));
+  assert.equal(zizmor?.with?.['version'], hook('zizmor-pre-commit'));
 });
 
 test('Dependabot targets the private tooling package and respects the Node.js major', () => {
