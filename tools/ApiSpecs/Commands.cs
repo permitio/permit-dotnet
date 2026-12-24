@@ -19,6 +19,10 @@ internal sealed class Commands(TextWriter output, TextWriter error, Uri imageTag
           refresh SPEC               Pin the published version of control-plane, pdp-cloud or
                                      pdp-container
             --image IMAGE              Read pdp-container from permitio/pdp-v2:TAG@sha256:DIGEST
+          generate                   Write the models and routes of the SDK, and the samples
+                                     for tests
+          check-models               Compare the committed models and routes with the generated ones
+            --repository DIRECTORY     The repository, in place of the current directory
           compare                    Compare the pinned specs with the published ones
             --output FILE              Append the result for a workflow
             --summary FILE             Append the changes as Markdown
@@ -42,6 +46,7 @@ internal sealed class Commands(TextWriter output, TextWriter error, Uri imageTag
             return arguments.Command switch
             {
                 "check" => Check(arguments.Specs),
+                "generate" or "check-models" => Models(arguments),
                 "refresh" => await RefreshAsync(arguments, cancellationToken),
                 _ => await CompareAsync(arguments, cancellationToken),
             };
@@ -70,6 +75,30 @@ internal sealed class Commands(TextWriter output, TextWriter error, Uri imageTag
             return Done;
         }
         return Report(problems, specs);
+    }
+
+    private int Models(Arguments arguments)
+    {
+        var repository = arguments.Option("--repository") ?? ".";
+        var problems = new List<string>();
+        var files = ModelGenerator.Generate(arguments.Specs, problems);
+        if (problems.Count > 0)
+        {
+            return Report(problems, arguments.Specs);
+        }
+        if (arguments.Command == "generate")
+        {
+            ModelGenerator.Write(repository, files);
+            output.WriteLine($"Wrote {files.Count} files.");
+            return Done;
+        }
+        problems = ModelGenerator.Compare(repository, files);
+        if (problems.Count > 0)
+        {
+            return Report(problems, "the generated files");
+        }
+        output.WriteLine($"{files.Count} generated files are up to date.");
+        return Done;
     }
 
     private int Report(List<string> problems, string place)
@@ -147,6 +176,7 @@ internal sealed class Commands(TextWriter output, TextWriter error, Uri imageTag
             var (spec, known) = args switch
             {
                 ["check", ..] => (null, new[] { "--specs" }),
+                ["generate" or "check-models", ..] => (null, ["--specs", "--repository"]),
                 ["compare", ..] => (null, ["--specs", "--output", "--summary"]),
                 ["refresh", PinnedSpecs.PdpContainer, ..] => (
                     PinnedSpecs.PdpContainer,

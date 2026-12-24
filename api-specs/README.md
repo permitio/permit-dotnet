@@ -12,6 +12,7 @@ the NuGet package.
 | `operations.json` | The SDK's decision for each operation |
 | `methods.json` | The public methods of the SDK, and the operation that each one sends |
 | `behaviour.json` | What the API and the PDP do where a spec does not say, with the evidence |
+| `models.json` | The name of each model, and the fields that need a decision |
 
 Run the commands at the repository root.
 
@@ -30,7 +31,7 @@ It prints the number of operations and methods, or each problem, and then exits 
 - a nullable field of a request without a recorded behaviour
 - a spec that was edited by hand
 
-`check` does not stop at these changes of a spec. Look for them in the diff of a
+Neither `check` nor `generate` stops at these changes of a spec. Look for them in the diff of a
 refresh:
 
 - a parameter that becomes deprecated, or gets another default or limit
@@ -95,7 +96,7 @@ listed. The key `x-any-method` stands for a path that takes every HTTP method.
 | `reply` | The form of a successful reply, compared with the spec: `none`, `one`, `list` or `page`. `none` also when only some successful replies have a body, and `page` when the API returns a list or a page. Left out where the spec does not say, and on an excluded row. |
 | `pageLimit` | The largest `per_page`, compared with the spec. Left out when the operation has no pages, and on an excluded row. |
 | `requires` | The required parameters outside the path, compared with the spec, such as `header X-Request-ID`. For a route of both PDPs, those of either. Left out when there are none, and on an excluded row. |
-| `parameters` | Every parameter outside the path with the form of its value, compared with the spec. Left out when there are none, and on an excluded row. |
+| `parameters` | Every parameter outside the path with the form of its value, compared with the spec. `models.json` has the same forms. Left out when there are none, and on an excluded row. |
 | `sends`, `returns` | The form of the request body and of the body of a successful reply, compared with the spec. A body that is not JSON has its content type before it. Left out when there is none, and on an excluded row. |
 | `status` | `covered`: the SDK sends it. `excluded`: the SDK does not. |
 | `service`, `method` | The .NET method. `Users` and `ListAsync` mean `permit.Users.ListAsync(...)`. The service `Permit` means a method of the client itself. |
@@ -138,4 +139,93 @@ itself, such as `WithTimeout`. Every method with a route ends in `Async`.
 | `ignored` | It has the effect of leaving the field out |
 | `rejected` | The API answers 422, although the spec allows it |
 
-A model gets a way to send `null` only for `clears`.
+A model gets a way to send `null` only for `clears`, unless `models.json` says `no-clear`.
+
+## Generate the models and routes
+
+```sh
+dotnet run --project tools/ApiSpecs -- generate
+UPDATE_API=1 dotnet test --project tests/PermitTests/PermitTests.csproj -f net11.0
+```
+
+The first command writes a type to `src/permit/Api` for each schema that a covered operation of the
+control plane uses, with the code that reads and writes it. It deletes the types that no operation
+uses any more. It also writes the path, server and retry rule of every covered operation to
+`src/permit/Internal/Routes.g.cs`. The second one updates `api/Permit.txt`. Commit the result of
+both. CI runs `check-models`, which fails when a committed file is not the one that `generate`
+writes. A new type also goes into `tests/CustomerApp/ApiModels.cs`.
+
+`models.json` holds what must not change by itself:
+
+- `models`: one row per schema, with its `class`. A renamed or new schema has no row, so the
+  generator stops. If the API only renamed the schema, change `schema` and keep `class`. A class
+  name writes an acronym as a word: `ApiKeyRead` for the schema `APIKeyRead`. `as` replaces `class`
+  for a schema without a class, as the first table says.
+- `names`: the .NET name of a field whose JSON name is not clear. `env_id` applies to every model,
+  and `APIKeyRead.env` to one schema.
+- `notes`: what the documentation says before the text of the spec, for a schema or a field. A note
+  for a property such as `RoleUpdate.ClearGrantedTo` replaces its text, and is needed where the
+  spec has a default other than `{}`. A field that the spec calls deprecated needs a note that says
+  what to use.
+- `spelling`: what the documentation corrects in the descriptions of the spec: spelling mistakes,
+  internal names, and sentences that hold only for JSON
+- `fields`: one row per field that needs a decision, with `as`, and a `reason` where the second
+  table says
+
+| `as` of a model | Meaning |
+| --- | --- |
+| `page` | A page of a list. Only its items get a class. The generator stops when it has anything but the items and the counts. |
+| `empty` | A result without fields |
+| `list` | A request body with a single list. It gets a method in `ListBodies` that takes the list. |
+| `client` | The client writes or reads it by hand. Needs a `reason`, and its `fields` with the form of each. |
+| `same` | It shares the class of the schema in `of`. |
+| `omitted` | A query parameter or a map key that the SDK does not offer. Needs its `form` and a `reason`. |
+
+The generator stops when a schema with `same` and the one in `of` differ in a field, its type, or
+whether it is required. Descriptions can differ. `adds` lists the fields that only the schema with
+`same` has. They can be null in the class, and their documentation names the calls that return them.
+
+| `as` of a field | Meaning |
+| --- | --- |
+| `secret` | A credential. Its type is `Secret`, or `class`. It never shows in `ToString()`. Needs its `form`. |
+| `redacted` | It can hold a credential or personal data. The type stays, and `ToString()` shows `[REDACTED]`. |
+| `shown` | It looks like a credential or personal data, or can hold any content, and `ToString()` can show it. Needs its `form` and a `reason`. |
+| `omitted` | The model does not have the field. Needs its `form` and a `reason`. |
+| `object` | The model gives the value as a map. Needs a `reason`. |
+| `enum` | The spec lists the values without a name. `class` names them. Needs its `form`. |
+| `no-clear` | `null` clears the field, and the SDK offers no way to send it. Needs a `reason`. The row says nothing about credentials or personal data. |
+
+A `form` is a type or the name of a schema, `[string]` for a list, `{string}` for a map, `password`
+for what the spec marks as one, `any`, a value in quotes, or several with ` | ` between them, such
+as `string | null` or `'regex' | null`. The generator stops when a field or a schema has another
+form than its row says.
+
+These fields need a row:
+
+- A field that can hold a credential, by its name or because the spec marks it as a password or as
+  `writeOnly`. A boolean needs none.
+- A field that can hold any content: any value, a map of texts, or texts in nested lists and maps.
+- A field that can hold personal data, such as the name, the email address or the phone number of a
+  person. The names of tenants, roles and other things are not personal data, and neither are keys
+  and IDs.
+
+For the last two, `*.settings` stands for the field `settings` of every model, and can only be
+`redacted`. A field that differs gets a row of its own, such as `ConditionSetRead.conditions`, which
+comes first. The row for every model does not apply to a field of that name with a fixed form:
+`*.attributes` hides the attributes of a user, and not the definitions of the attributes of a
+resource.
+
+The generator also stops at a type or a form that it does not know, at a list of values that are not
+all texts, at a schema that is not an object with fixed fields, and at a request without a field
+that the API requires.
+
+Rules that the models follow:
+
+- A request has `required` properties for what the API requires. A property that is null is not
+  sent. A field that `null` clears, as `behaviour.json` says, also has a property such as
+  `ClearEmail`, unless its row says `no-clear`.
+- A reply has no `required` properties, so that a test can create one with the values it needs. The
+  SDK refuses a reply without a required field. A field that the spec calls optional can also be
+  null. Where the spec gives a default, a missing field has that value.
+- Enums keep values that this version does not know, and unknown fields are ignored.
+- A model is early access when only early-access operations use it.

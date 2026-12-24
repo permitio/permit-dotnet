@@ -45,6 +45,35 @@ public sealed class CommandsTests : IDisposable
         Assert.Empty(output.ToString());
     }
 
+    [Fact]
+    public async Task GenerateWritesTheFilesThatCheckModelsAccepts()
+    {
+        var repository = Directory.CreateTempSubdirectory("generated-").FullName;
+        try
+        {
+            string[] options = ["--specs", specs.Path, "--repository", repository];
+            Assert.Equal(0, await RunAsync(["generate", .. options]));
+            Assert.Equal(0, await RunAsync(["check-models", .. options]));
+            Assert.Matches(
+                @"^Wrote \d+ files\.\s+\d+ generated files are up to date\.\s$",
+                $"{output}"
+            );
+            Assert.Empty(error.ToString());
+
+            File.Delete(Path.Combine(repository, ModelGenerator.Models, "UserRead.g.cs"));
+            Assert.Equal(1, await RunAsync(["check-models", .. options]));
+            Assert.Contains("UserRead.g.cs is missing.", error.ToString());
+
+            specs.Edit("models.json", models => models["models"]!.AsArray().RemoveAt(0));
+            Assert.Equal(1, await RunAsync(["generate", .. options]));
+            Assert.Contains("has no row in models.json", error.ToString());
+        }
+        finally
+        {
+            Directory.Delete(repository, recursive: true);
+        }
+    }
+
     [Theory]
     [InlineData]
     [InlineData("verify")]
@@ -52,6 +81,7 @@ public sealed class CommandsTests : IDisposable
     [InlineData("check", "--spec", "x")]
     [InlineData("check", "--specs")]
     [InlineData("check", "--image", "x")]
+    [InlineData("generate", "models")]
     [InlineData("check", "--repository", "x")]
     [InlineData("refresh")]
     [InlineData("refresh", "control-plan")]
