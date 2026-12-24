@@ -14,6 +14,7 @@ const FOLDER = '.github/workflows';
 const POSTS = {
   'dotnet-sdk-publish.yml': ['notify', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
   'security.yml': ['notify', 'PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL'],
+  'spec-drift.yml': ['notify', 'PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL'],
   'tests.yml': ['alert', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
 } as const;
 
@@ -112,7 +113,7 @@ for (const file of Object.keys(POSTS) as (keyof typeof POSTS)[]) {
       RUN: 'https://github.com/example/sdk/actions/runs/123',
       TEXT: last.env?.['TEXT'] ?? '',
     };
-    const folder = fakeCurl(context);
+    const folder = stub(context, 'curl', 'cat >"$BODY"; cat "${@: -1}" >&2; exit "$CURL_EXIT"');
     const body = join(folder, 'body');
     const run = (code: string) => runStep(last, folder, { ...env, BODY: body, CURL_EXIT: code });
     assert.equal(run('0').status, 0);
@@ -125,16 +126,27 @@ for (const file of Object.keys(POSTS) as (keyof typeof POSTS)[]) {
   });
 }
 
-test('the CI alert reports every result of the gate on main that is not a success', () => {
-  const { job, needs, post } = postOf('tests.yml');
-  assert.deepEqual(needs, ['ci']);
-  assert.equal(
-    job.if,
-    "always() && github.ref == 'refs/heads/main' && needs.ci.result != 'success'",
-  );
-  assert.deepEqual(job.permissions, {});
-  assert.equal(post.with?.['if-no-webhook'], 'warn');
-});
+for (const [file, gate] of [['tests.yml', 'ci']] as const) {
+  test(`the alert of ${file} reports every result on main that is not a success`, () => {
+    const { job, needs, post } = postOf(file);
+    assert.deepEqual(needs, [gate]);
+    assert.equal(
+      job.if,
+      `always() && github.ref == 'refs/heads/main' && needs.${gate}.result != 'success'`,
+    );
+    assert.deepEqual(job.permissions, {});
+    assert.equal(post.with?.['if-no-webhook'], 'warn');
+  });
+}
+
+for (const file of ['spec-drift.yml'] as const) {
+  test(`${file} reports every run on main and gives the message no permission`, () => {
+    const { job, steps } = postOf(file);
+    assert.equal(job.if, "${{ always() && github.ref == 'refs/heads/main' }}");
+    assert.equal(steps.length, 2);
+    assert.deepEqual(job.permissions, {});
+  });
+}
 
 test('the security message covers every scan and each project of the solution', () => {
   const { job, needs, config } = postOf('security.yml');
@@ -152,23 +164,22 @@ test('the security message covers every scan and each project of the solution', 
 
 test('the release message lists every job of the release and runs no code of the tag', () => {
   const { job, needs, steps, config } = postOf('dotnet-sdk-publish.yml');
+  const listed = config['jobs'] as { job: string; advisory?: boolean }[];
   assert.deepEqual(
-    (config['jobs'] as { job: string }[]).map(({ job: name }) => name),
+    listed.map(({ job: name }) => name),
     needs,
   );
   assert.equal(steps.length, 2);
   assert.deepEqual(job.permissions, {});
 });
 
-/** A folder for PATH with a curl that saves the message and prints its config. */
-function fakeCurl(context: TestContext): string {
+/** A folder for PATH in which a command is replaced. */
+function stub(context: TestContext, command: string, body: string): string {
   const folder = mkdtempSync(join(tmpdir(), 'slack-messages-'));
   context.after(() => rmSync(folder, { recursive: true }));
-  writeFileSync(
-    join(folder, 'curl'),
-    '#!/usr/bin/env bash\nset -euo pipefail\ncat >"$BODY"\ncat "${@: -1}" >&2\nexit "$CURL_EXIT"\n',
-    { mode: 0o700 },
-  );
+  writeFileSync(join(folder, command), `#!/usr/bin/env bash\nset -euo pipefail\n${body}\n`, {
+    mode: 0o700,
+  });
   return folder;
 }
 
