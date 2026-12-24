@@ -418,7 +418,6 @@ ASALocalRun/
 *.tfstate*
 credentials*
 
-# Local build tools and generated notification previews
+# Local build tools
 .cache/
 .pnpm-store/
-slack-previews/
