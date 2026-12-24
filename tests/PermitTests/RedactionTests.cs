@@ -1,8 +1,10 @@
 using System.Buffers;
 using System.Net;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using PermitSDK;
 using PermitSDK.Internal;
 
 namespace PermitTests;
@@ -42,7 +44,9 @@ public class RedactionTests
     [MemberData(nameof(KeysThatNoHeaderCanHold))]
     public void Refuses_a_key_that_no_header_can_hold_without_quoting_it(string key)
     {
-        var error = Assert.Throws<ArgumentException>("options.ApiKey", () => new ApiKey(key));
+        var error = Assert.Throws<ArgumentException>("options.ApiKey", () =>
+            new Permit(new PermitClientOptions { ApiKey = key })
+        );
         Assert.Null(error.InnerException);
         Assert.DoesNotContain("canary", error.ToString(), StringComparison.Ordinal);
     }
@@ -238,6 +242,43 @@ public class RedactionTests
         Assert.Equal("[REDACTED]", $"{key}");
         Assert.Equal("{}", JsonSerializer.Serialize(key));
         Assert.Equal(Key, key.Reveal());
+    }
+
+    [Fact]
+    public void Options_never_show_the_key()
+    {
+        var options = new PermitClientOptions
+        {
+            ApiKey = Key,
+            PdpUrl = new Uri("http://pdp:7000"),
+            ConfigureHandler = handler => handler.UseProxy = false,
+        };
+        using var stream = new MemoryStream();
+        new DataContractSerializer(typeof(PermitClientOptions)).WriteObject(stream, options);
+        var xml = Encoding.UTF8.GetString(stream.ToArray());
+        Assert.DoesNotContain("canary", $"{options}", StringComparison.Ordinal);
+        Assert.DoesNotContain("canary", xml, StringComparison.Ordinal);
+        Assert.Equal(
+            [
+                "ApiUrl",
+                "PdpUrl",
+                "Timeout",
+                "ApiTimeout",
+                "PdpTimeout",
+                "MaxRetries",
+                "Project",
+                "Environment",
+            ],
+            JsonSerializer.SerializeToElement(options).EnumerateObject().Select(o => o.Name)
+        );
+    }
+
+    [Fact]
+    public void Options_can_be_read_from_json()
+    {
+        var json = $$"""{"ApiKey":"{{Key}}","PdpUrl":"http://pdp:7000"}""";
+        var options = JsonSerializer.Deserialize<PermitClientOptions>(json)!;
+        Assert.Equal((Key, new Uri("http://pdp:7000")), (options.ApiKey, options.PdpUrl));
     }
 
     [Theory]

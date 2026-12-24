@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using PermitSDK;
 using PermitSDK.Internal;
 
 namespace PermitTests;
@@ -47,6 +48,34 @@ internal static class Calls
             settings ?? NoWaits,
             logger ?? NullLogger.Instance
         );
+
+    /// <summary>
+    /// Returns a client for the project <c>p</c> and the environment <c>e</c>. One server is both
+    /// the API and the PDP.
+    /// </summary>
+    public static Permit ClientOf(RawServer server) => ClientOf(server, _ => { });
+
+    /// <summary>
+    /// Returns the same client after a change of its options. <c>CompletenessTests</c>
+    /// counts what it sends, unless the test wants the logs for itself.
+    /// </summary>
+    public static Permit ClientOf(
+        RawServer server,
+        Action<PermitClientOptions> change,
+        ILoggerFactory? logs = null
+    )
+    {
+        var options = new PermitClientOptions
+        {
+            ApiKey = Key.Reveal(),
+            ApiUrl = server.Url,
+            PdpUrl = server.Url,
+            Project = "p",
+            Environment = "e",
+        };
+        change(options);
+        return new Permit(options, logs ?? new SentCalls());
+    }
 
     /// <summary>Returns the JSON of a model with a value in each field, such as "text".</summary>
     public static string SampleOf(string model) => ModelSample.All[model].Json.ToJsonString();
