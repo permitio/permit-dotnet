@@ -10,6 +10,11 @@ namespace PermitSDK
         public const string DEFAULT_PDP_URL = "http://localhost:7766";
         public const string DEFAULT_API_URL = "https://api.permit.io";
 
+        // Each console logger factory keeps a thread, so all clients share one.
+        private static readonly ILoggerFactory ConsoleLoggers = LoggerFactory.Create(
+            builder => builder.AddConsole()
+        );
+
         public Config Config { get; private set; }
         public Enforcer Enforcer { get; private set; }
         public Api Api { get; private set; }
@@ -45,8 +50,7 @@ namespace PermitSDK
                 raiseErrors
             );
 
-            ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
-            ILogger logger = loggerFactory.CreateLogger<Permit>();
+            ILogger logger = ConsoleLoggers.CreateLogger<Permit>();
 
             this.Enforcer = new Enforcer(this.Config, this.Config.Pdp, logger);
 
@@ -69,7 +73,7 @@ namespace PermitSDK
             Dictionary<string, string> context = null
         )
         {
-            return await Enforcer.Check(user, action, resource, context);
+            return await Enforcer.Check(user, action, resource, context).ConfigureAwait(false);
         }
 
         public async Task<bool> Check(
@@ -79,7 +83,7 @@ namespace PermitSDK
             Dictionary<string, string> context = null
         )
         {
-            return await Enforcer.Check(user, action, resource, context);
+            return await Enforcer.Check(user, action, resource, context).ConfigureAwait(false);
         }
 
         public async Task<List<bool>> BulkCheck(
@@ -87,7 +91,7 @@ namespace PermitSDK
             Dictionary<string, string> context = null
         )
         {
-            return await Enforcer.BulkCheck(checks, context);
+            return await Enforcer.BulkCheck(checks, context).ConfigureAwait(false);
         }
 
         public async Task<List<bool>> BulkCheck(
@@ -95,7 +99,7 @@ namespace PermitSDK
             Dictionary<string, string> context = null
         )
         {
-            return await Enforcer.BulkCheck(checks, context);
+            return await Enforcer.BulkCheck(checks, context).ConfigureAwait(false);
         }
 
         public async Task<List<CheckQueryResult>> BulkCheckVerbose(
@@ -103,7 +107,7 @@ namespace PermitSDK
             Dictionary<string, string> context = null
         )
         {
-            return await Enforcer.BulkCheckVerbose(checks, context);
+            return await Enforcer.BulkCheckVerbose(checks, context).ConfigureAwait(false);
         }
     }
 }

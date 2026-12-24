@@ -11,8 +11,11 @@ also use its management API to sync users and assign roles.
 From your .NET project directory, install the [`Permit` package][package].
 
 ```sh
-dotnet add package Permit
+dotnet add package Permit --version "1.*"
 ```
+
+Version 1.9 runs on .NET 8, 9, 10 and 11. It is the last 1.x version, and 1.x gets no fixes after
+2.0 is out. Version 2.0 will need .NET 10 or later.
 
 Use `PermitSDK` for the client and `PermitSDK.Models` for typed users and resources.
 For a new project, run `dotnet new console -n PermitDemo` and `cd PermitDemo` before installing.
@@ -85,8 +88,9 @@ service.
 
 ## Run the SDK tests
 
-Install the SDK in [global.json][sdk] and the .NET 10 SDK. From the repository root, run
-the offline tests on .NET 10 and 11. They use local fixtures and require no Permit key.
+Install the SDK in [global.json][sdk] and the runtimes of .NET 8, 9 and 10. From the repository
+root, run the offline tests on all four versions. They use local fixtures and require no Permit
+key.
 
 ```sh
 dotnet restore Permit.sln --locked-mode

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 using PermitSDK.Models;
 using PermitSDK.OpenAPI;
 using PermitSDK.OpenAPI.Models;
@@ -17,6 +17,7 @@ public class PermitClientTests : IAsyncLifetime
     private string url;
     private int status = StatusCodes.Status200OK;
     private string response = "{}";
+    private readonly Queue<string> pages = new();
     private string path;
     private IQueryCollection query;
     private string method;
@@ -25,8 +26,9 @@ public class PermitClientTests : IAsyncLifetime
 
     public PermitClientTests()
     {
-        var builder = WebApplication.CreateSlimBuilder();
-        builder.Logging.ClearProviders();
+        // The other builders watch settings files, which can block each test for seconds on macOS.
+        var builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions());
+        builder.WebHost.UseKestrelCore();
         server = builder.Build();
         server.Urls.Add("http://127.0.0.1:0");
         server.Run(async context =>
@@ -37,6 +39,10 @@ public class PermitClientTests : IAsyncLifetime
             authorization = context.Request.Headers.Authorization;
             using var reader = new StreamReader(context.Request.Body);
             body = await reader.ReadToEndAsync(context.RequestAborted);
+            if (pages.TryDequeue(out var page))
+            {
+                response = page;
+            }
             context.Response.StatusCode = status;
             if (status != StatusCodes.Status204NoContent)
             {
@@ -404,6 +410,106 @@ public class PermitClientTests : IAsyncLifetime
                 "alice", "Bearer test-only", null!, cancel
             ));
         Assert.Null(path);
+    }
+
+    [Theory]
+    [InlineData("role", "editor")]
+    [InlineData("tenant", "office")]
+    [InlineData("resource", "document")]
+    [InlineData("resource_instance", "document:notes")]
+    public async Task RoleAssignmentListsSendEachFilter(string filter, string value)
+    {
+        response = """{"data":[],"total_count":0}""";
+        var permit = new Permit("test-only", apiUrl: url, projectId: "project", envId: "env");
+        string ValueOf(string name) => name == filter ? value : null;
+        void AssertOnlyThisFilterWasSent()
+        {
+            Assert.Equal("/gateway/v2/facts/project/env/role_assignments", path);
+            Assert.Equal("alice", query["user"].ToString());
+            foreach (var name in new[] { "role", "tenant", "resource", "resource_instance" })
+            {
+                Assert.Equal(ValueOf(name) ?? "", query[name].ToString());
+            }
+        }
+
+        await permit.Api.ListAssignedRoles(
+            "alice", ValueOf("role"), ValueOf("tenant"), ValueOf("resource"),
+            ValueOf("resource_instance")
+        );
+        AssertOnlyThisFilterWasSent();
+
+        query = null;
+        await permit.Api.GetAssignedRoles(
+            "alice", ValueOf("tenant"), ValueOf("role"), ValueOf("resource"),
+            ValueOf("resource_instance")
+        );
+        AssertOnlyThisFilterWasSent();
+    }
+
+    [Fact]
+    public async Task ListAssignedRolesReturnsEveryPage()
+    {
+        pages.Enqueue("""{"data":[{"role":"viewer"}],"total_count":2,"page_count":2}""");
+        pages.Enqueue("""{"data":[{"role":"editor"}],"total_count":2,"page_count":2}""");
+        var permit = new Permit("test-only", apiUrl: url, projectId: "project", envId: "env");
+
+        var assignments = await permit.Api.ListAssignedRoles("alice", tenantId: "office");
+
+        Assert.Equal(["viewer", "editor"], assignments.Data.Select(item => item.Role));
+        Assert.Equal(2, assignments.Total_count);
+        Assert.Equal(1, assignments.Page_count);
+        Assert.Equal("2", query["page"].ToString());
+        Assert.Equal("office", query["tenant"].ToString());
+    }
+
+    [Fact]
+    public async Task ListAssignedRolesEndsWhenAssignmentsDisappearMeanwhile()
+    {
+        pages.Enqueue("""{"data":[{"role":"viewer"}],"total_count":2,"page_count":2}""");
+        pages.Enqueue("""{"data":[],"total_count":1,"page_count":1}""");
+        var permit = new Permit("test-only", apiUrl: url, projectId: "project", envId: "env");
+
+        var assignments = await permit.Api.ListAssignedRoles("alice");
+
+        Assert.Equal("viewer", Assert.Single(assignments.Data).Role);
+        Assert.Equal("2", query["page"].ToString());
+    }
+
+    [Fact]
+    public async Task GetAssignedRolesReturnsTheRequestedPageOnly()
+    {
+        response = """{"data":[{"role":"editor"}],"total_count":5,"page_count":5}""";
+        var permit = new Permit("test-only", apiUrl: url, projectId: "project", envId: "env");
+
+        var assignments = await permit.Api.GetAssignedRoles("alice", page: 3, perPage: 1);
+
+        Assert.Single(assignments.Data);
+        Assert.Equal(5, assignments.Page_count);
+        Assert.Equal("3", query["page"].ToString());
+        Assert.Equal("1", query["per_page"].ToString());
+    }
+
+    [Fact]
+    public async Task RelationshipTuplesCanLackTheIdOfTheirObject()
+    {
+        const string tuple = """
+            {"subject":"team:docs","relation":"owner","object":"document:notes","object_id":null}
+            """;
+        var permit = new Permit("test-only", apiUrl: url, projectId: "project", envId: "env");
+
+        response = tuple;
+        var created = await permit.Api.CreateRelationshipTuple(new RelationshipTupleCreate
+        {
+            Subject = "team:docs",
+            Relation = "owner",
+            Object = "document:notes"
+        });
+        Assert.Equal("document:notes", created.Object);
+        Assert.Equal(Guid.Empty, created.Object_id);
+
+        response = $$"""{"data":[{{tuple}}],"total_count":1}""";
+        var listed = await permit.Api.ListRelationshipTuples();
+        Assert.Equal("document:notes", Assert.Single(listed.Data).Object);
     }
 
     [Fact]

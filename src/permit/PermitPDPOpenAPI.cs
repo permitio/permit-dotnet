@@ -83,7 +83,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Trigger_policy_update_policy_updater_trigger_post()
         {
-            return System.Threading.Tasks.Task.Run(async () => await Trigger_policy_update_policy_updater_trigger_postAsync(System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Trigger_policy_update_policy_updater_trigger_postAsync(System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -116,7 +116,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -168,7 +168,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Trigger_policy_data_update_data_updater_trigger_post()
         {
-            return System.Threading.Tasks.Task.Run(async () => await Trigger_policy_data_update_data_updater_trigger_postAsync(System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Trigger_policy_data_update_data_updater_trigger_postAsync(System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -201,7 +201,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -254,7 +254,7 @@ namespace PermitSDK.PDP.OpenAPI
         [System.Obsolete]
         public virtual PolicyStoreDetails Get_policy_store_details_policy_store_config_get(string? authorization = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Get_policy_store_details_policy_store_config_getAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Get_policy_store_details_policy_store_config_getAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -290,7 +290,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -355,7 +355,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual System.Collections.Generic.ICollection<CallbackEntry> List_callbacks_callbacks_get(string? authorization = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await List_callbacks_callbacks_getAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await List_callbacks_callbacks_getAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -393,7 +393,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -459,7 +459,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual CallbackEntry Register_callback_callbacks_post(CallbackEntry body, string? authorization = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Register_callback_callbacks_postAsync(body, authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Register_callback_callbacks_postAsync(body, authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -505,7 +505,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -571,7 +571,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual CallbackEntry Get_callback_by_key_callbacks__key__get(string key, string? authorization = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Get_callback_by_key_callbacks__key__getAsync(key, authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Get_callback_by_key_callbacks__key__getAsync(key, authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -614,7 +614,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -680,7 +680,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual void Get_callback_by_key_callbacks__key__delete(string key, string? authorization = null)
         {
-            System.Threading.Tasks.Task.Run(async () => await Get_callback_by_key_callbacks__key__deleteAsync(key, authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            System.Threading.Tasks.Task.Run(async () => await Get_callback_by_key_callbacks__key__deleteAsync(key, authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -722,7 +722,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -779,7 +779,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual AuthorizedUsersResult Authorized_users_authorized_users_post(string authorization, AuthorizedUsersAuthorizationQuery body)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Authorized_users_authorized_users_postAsync(authorization, body, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Authorized_users_authorized_users_postAsync(authorization, body, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -822,7 +822,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -884,7 +884,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual AuthorizationResult Is_allowed_url_allowed_url_post(string authorization, UrlAuthorizationQuery body, string? x_permit_sdk_language = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_url_allowed_url_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_url_allowed_url_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -930,7 +930,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -992,7 +992,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual System.Collections.Generic.IDictionary<string, _UserPermissionsResult> Get_User_Permissions_user_permissions_post(string authorization, UserPermissionsQuery body, string? x_permit_sdk_language = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Get_User_Permissions_user_permissions_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Get_User_Permissions_user_permissions_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1038,7 +1038,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1100,7 +1100,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual System.Collections.Generic.ICollection<_TenantDetails> Get_User_Tenants_user_tenants_post(string authorization, UserTenantsQuery body, string? x_permit_sdk_language = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Get_User_Tenants_user_tenants_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Get_User_Tenants_user_tenants_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1146,7 +1146,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1208,7 +1208,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual AllTenantsAuthorizationResult Is_allowed_all_tenants_allowed_all_tenants_post(string authorization, AuthorizationQuery body, string? x_permit_sdk_language = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_all_tenants_allowed_all_tenants_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_all_tenants_allowed_all_tenants_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1254,7 +1254,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1316,7 +1316,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual BulkAuthorizationResult Is_allowed_bulk_allowed_bulk_post(string authorization, System.Collections.Generic.IEnumerable<AuthorizationQuery> body, string? x_permit_sdk_language = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_bulk_allowed_bulk_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_bulk_allowed_bulk_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1362,7 +1362,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1424,7 +1424,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual AuthorizationResult Is_allowed_allowed_post(string authorization, Query body, string? x_permit_sdk_language = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_allowed_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_allowed_postAsync(authorization, body, x_permit_sdk_language, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1470,7 +1470,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1532,7 +1532,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual AuthorizationResult Is_allowed_nginx_nginx_allowed_post(string authorization, string? permit_user_key = null, string? permit_tenant_id = null, string? permit_action = null, string? permit_resource_type = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_nginx_nginx_allowed_postAsync(authorization, permit_user_key, permit_tenant_id, permit_action, permit_resource_type, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_nginx_nginx_allowed_postAsync(authorization, permit_user_key, permit_tenant_id, permit_action, permit_resource_type, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1581,7 +1581,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1643,7 +1643,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual KongAuthorizationResult Is_allowed_kong_kong_post(KongAuthorizationQuery body)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_kong_kong_postAsync(body, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Is_allowed_kong_kong_postAsync(body, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1682,7 +1682,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1756,7 +1756,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual System.Collections.Generic.ICollection<RoleAssignment> List_role_assignments_local_role_assignments_get(string authorization, string? user = null, string? role = null, string? tenant = null, string? resource = null, string? resource_instance = null, int? page = null, int? per_page = null)
         {
-            return System.Threading.Tasks.Task.Run(async () => await List_role_assignments_local_role_assignments_getAsync(authorization, user, role, tenant, resource, resource_instance, page, per_page, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await List_role_assignments_local_role_assignments_getAsync(authorization, user, role, tenant, resource, resource_instance, page, per_page, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1834,7 +1834,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1896,7 +1896,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Ready_opa_healthcheck_healthchecks_opa_ready_get(string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Ready_opa_healthcheck_healthchecks_opa_ready_getAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Ready_opa_healthcheck_healthchecks_opa_ready_getAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -1932,7 +1932,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -1994,7 +1994,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Health_opa_healthcheck_healthchecks_opa_healthy_get(string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Health_opa_healthcheck_healthchecks_opa_healthy_getAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Health_opa_healthcheck_healthchecks_opa_healthy_getAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2030,7 +2030,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2092,7 +2092,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object System_opa_healthcheck_healthchecks_opa_system_get(string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await System_opa_healthcheck_healthchecks_opa_system_getAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await System_opa_healthcheck_healthchecks_opa_system_getAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2128,7 +2128,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2190,7 +2190,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Create_user_facts_users_post(string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Create_user_facts_users_postAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Create_user_facts_users_postAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2227,7 +2227,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2289,7 +2289,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Create_tenant_facts_tenants_post(string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Create_tenant_facts_tenants_postAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Create_tenant_facts_tenants_postAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2326,7 +2326,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2388,7 +2388,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Sync_user_facts_users__user_id__put(string user_id, string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Sync_user_facts_users__user_id__putAsync(user_id, authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Sync_user_facts_users__user_id__putAsync(user_id, authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2429,7 +2429,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2491,7 +2491,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Update_user_facts_users__user_id__patch(string user_id, string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Update_user_facts_users__user_id__patchAsync(user_id, authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Update_user_facts_users__user_id__patchAsync(user_id, authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2532,7 +2532,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2594,7 +2594,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Assign_user_role_facts_users__user_id__roles_post(string user_id, string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Assign_user_role_facts_users__user_id__roles_postAsync(user_id, authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Assign_user_role_facts_users__user_id__roles_postAsync(user_id, authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2636,7 +2636,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2698,7 +2698,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual void Unassign_user_role_facts_users__user_id__roles_delete(string user_id, string authorization, UserRoleRemove body)
         {
-            System.Threading.Tasks.Task.Run(async () => await Unassign_user_role_facts_users__user_id__roles_deleteAsync(user_id, authorization, body, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            System.Threading.Tasks.Task.Run(async () => await Unassign_user_role_facts_users__user_id__roles_deleteAsync(user_id, authorization, body, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2745,7 +2745,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2807,7 +2807,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Create_role_assignment_facts_role_assignments_post(string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Create_role_assignment_facts_role_assignments_postAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Create_role_assignment_facts_role_assignments_postAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2844,7 +2844,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -2906,7 +2906,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual void Delete_role_assignment_facts_role_assignments_delete(string authorization, RoleAssignmentRemove body)
         {
-            System.Threading.Tasks.Task.Run(async () => await Delete_role_assignment_facts_role_assignments_deleteAsync(authorization, body, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            System.Threading.Tasks.Task.Run(async () => await Delete_role_assignment_facts_role_assignments_deleteAsync(authorization, body, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -2948,7 +2948,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -3010,7 +3010,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Create_resource_instance_facts_resource_instances_post(string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Create_resource_instance_facts_resource_instances_postAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Create_resource_instance_facts_resource_instances_postAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -3047,7 +3047,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -3109,7 +3109,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Update_resource_instance_facts_resource_instances__instance_id__patch(string instance_id, string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Update_resource_instance_facts_resource_instances__instance_id__patchAsync(instance_id, authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Update_resource_instance_facts_resource_instances__instance_id__patchAsync(instance_id, authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -3150,7 +3150,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {
@@ -3212,7 +3212,7 @@ namespace PermitSDK.PDP.OpenAPI
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public virtual object Create_relationship_tuple_facts_relationship_tuples_post(string authorization)
         {
-            return System.Threading.Tasks.Task.Run(async () => await Create_relationship_tuple_facts_relationship_tuples_postAsync(authorization, System.Threading.CancellationToken.None)).GetAwaiter().GetResult();
+            return System.Threading.Tasks.Task.Run(async () => await Create_relationship_tuple_facts_relationship_tuples_postAsync(authorization, System.Threading.CancellationToken.None).ConfigureAwait(false)).GetAwaiter().GetResult();
         }
 
         /// <param name="cancellationToken">A cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
@@ -3249,7 +3249,7 @@ namespace PermitSDK.PDP.OpenAPI
 
                     PrepareRequest(client_, request_, url_);
 
-                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+                    var response_ = await client_.SendAsync(request_, System.Net.Http.HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
                     var disposeResponse_ = true;
                     try
                     {

@@ -157,7 +157,7 @@ namespace PermitSDK
         {
             var resourceObject = ResourceInput.ResourceFromString(resource);
             var userKey = new UserKey(user);
-            return await Check(userKey, action, resourceObject, context);
+            return await Check(userKey, action, resourceObject, context).ConfigureAwait(false);
         }
 
         public Dictionary<string, object> BuildCheckInput(
@@ -196,7 +196,7 @@ namespace PermitSDK
                 );
                 inputs.Add(input);
             }
-            return await BulkCheck(inputs, context);
+            return await BulkCheck(inputs, context).ConfigureAwait(false);
         }
 
         // returns each check result with its query
@@ -206,7 +206,7 @@ namespace PermitSDK
         )
         {
             var results = new List<CheckQueryResult>();
-            var decisions = await BulkCheck(checks, context);
+            var decisions = await BulkCheck(checks, context).ConfigureAwait(false);
             if (checks.Count != decisions.Count)
             {
                 throw new InvalidOperationException(
@@ -319,7 +319,7 @@ namespace PermitSDK
                     "Bearer " + this.Config.Token,
                     input,
                     null
-                );
+                ).ConfigureAwait(false);
             }
             catch (PermitApiException error) when (!Config.RaiseErrors)
             {
@@ -336,7 +336,8 @@ namespace PermitSDK
         )
         {
             var userKey = new PermitSDK.PDP.OpenAPI.User() { Key = user };
-            return await GetUserPermissions(userKey, tenants, resources, resourceTypes);
+            return await GetUserPermissions(userKey, tenants, resources, resourceTypes)
+                .ConfigureAwait(false);
         }
     }
 }

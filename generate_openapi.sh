@@ -26,3 +26,8 @@ for client in src/permit/PermitOpenAPI.cs src/permit/PermitPDPOpenAPI.cs; do
   sed -f update_status_check.sed "$client" >"$client.tmp"
   mv "$client.tmp" "$client"
 done
+
+# Accept relationship tuples without an object ID. A nullable property would break callers.
+models=src/permit/PermitOpenAPIModels.cs
+sed '/"object_id"/s/Required\.DisallowNull/Required.Default/' "$models" >"$models.tmp"
+mv "$models.tmp" "$models"
