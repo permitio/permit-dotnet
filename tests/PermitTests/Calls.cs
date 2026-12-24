@@ -68,7 +68,7 @@ internal static class Calls
         });
 
     /// <summary>
-    /// Returns the same client after a change of its options. <c>CompletenessTests</c>
+    /// Returns the same client after a change of its options. <see cref="CompletenessTests"/>
     /// counts what it sends, unless the test wants the logs for itself.
     /// </summary>
     public static Permit ClientOf(

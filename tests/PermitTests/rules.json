@@ -1,0 +1,497 @@
+[
+  {
+    "id": "B1",
+    "rule": "Only true and false in the field allow are decisions. Anything else throws.",
+    "tests": [
+      "DecisionTests.A_check_reads_only_the_field_allow",
+      "DecisionTests.A_reply_without_a_decision_throws",
+      "DecisionTests.One_wrong_decision_makes_a_bulk_check_throw",
+      "AuthZenServiceTests.A_reply_without_a_decision_throws"
+    ]
+  },
+  {
+    "id": "B2",
+    "rule": "A failed question throws. It never returns false, an empty list or an empty map.",
+    "tests": [
+      "DecisionTests.An_error_status_throws_even_if_its_body_allows",
+      "DecisionTests.A_body_that_is_no_reply_throws_for_every_question",
+      "ConnectionTests.A_reply_that_ends_early_throws_even_if_its_json_is_complete",
+      "DecisionTests.Nothing_can_follow_a_complete_reply",
+      "DecisionTests.Another_reply_for_all_tenants_throws",
+      "DecisionTests.Another_reply_for_the_tenants_of_a_user_throws",
+      "DecisionTests.Another_reply_for_the_permissions_of_a_user_throws",
+      "DecisionTests.Another_reply_for_the_authorized_users_throws",
+      "AuthZenServiceTests.Another_reply_to_a_search_throws"
+    ]
+  },
+  {
+    "id": "B3",
+    "rule": "A bulk reply needs one answer for each check. The error for none names the PDP.",
+    "tests": [
+      "DecisionTests.A_bulk_reply_that_does_not_match_the_checks_throws",
+      "DecisionTests.An_empty_bulk_reply_names_the_version_that_sends_it",
+      "AuthZenServiceTests.Decisions_that_do_not_match_the_questions_throw"
+    ]
+  },
+  {
+    "id": "B4",
+    "rule": "A bulk check without checks returns an empty list and sends nothing.",
+    "tests": [
+      "DecisionTests.No_checks_need_no_request",
+      "AuthZenServiceTests.No_evaluations_need_no_request"
+    ]
+  },
+  {
+    "id": "B5",
+    "rule": "The context of a check wins over that of the call, and that over the client's.",
+    "tests": [
+      "QuestionTests.The_context_of_a_call_wins_over_that_of_the_client",
+      "QuestionTests.A_bulk_check_sends_each_check_with_its_own_context"
+    ]
+  },
+  {
+    "id": "B6",
+    "rule": "A bulk check sends the context of each check.",
+    "tests": [
+      "QuestionTests.A_bulk_check_sends_each_check_with_its_own_context",
+      "QuestionTests.A_bulk_check_leaves_the_contexts_of_the_caller_as_they_are"
+    ]
+  },
+  {
+    "id": "B7",
+    "rule": "The names of a user are first_name and last_name. What is not set is not sent.",
+    "tests": [
+      "QuestionTests.Sends_everything_that_is_set",
+      "QuestionTests.Leaves_out_what_is_empty"
+    ]
+  },
+  {
+    "id": "B8",
+    "rule": "A check has its tenant in the resource and its context. One for all has none.",
+    "tests": [
+      "QuestionTests.Every_question_has_the_context_and_the_tenant_of_the_client",
+      "QuestionTests.A_check_in_all_tenants_adds_no_tenant"
+    ]
+  },
+  {
+    "id": "B9",
+    "rule": "Without a default tenant, a check needs a resource that names one.",
+    "tests": ["QuestionTests.Without_a_default_tenant_the_resource_must_name_one"]
+  },
+  {
+    "id": "B10",
+    "rule": "A text such as type:key ends its type at the first colon. No type has a colon.",
+    "tests": [
+      "QuestionTests.A_text_names_the_type_and_the_object",
+      "QuestionTests.Refuses_a_type_that_is_an_object",
+      "QuestionTests.Refuses_a_blank_key"
+    ]
+  },
+  {
+    "id": "B11",
+    "rule": "A check and a check of a URL name their tenant in X-Tenant-ID.",
+    "tests": ["QuestionTests.Names_the_tenant_in_a_header_if_one_can_hold_it"]
+  },
+  {
+    "id": "B12",
+    "rule": "FilterObjectsAsync sends one bulk check and returns the objects in their order.",
+    "tests": [
+      "QuestionTests.Filtering_asks_for_each_object_in_one_bulk_check",
+      "DecisionTests.A_bulk_check_returns_the_decisions_in_order",
+      "DecisionTests.Filtering_keeps_the_objects_that_it_asked_for"
+    ]
+  },
+  {
+    "id": "B13",
+    "rule": "The error of a call that only the PDP container serves says so.",
+    "tests": ["ErrorTests.Says_that_the_cloud_pdp_does_not_serve_a_call"]
+  },
+  {
+    "id": "B14",
+    "rule": "Null is sent as null. A value that JSON does not have is refused. A write refuses a number outside -2^63 to 2^64, and conditions with the same name twice in an object.",
+    "tests": [
+      "QuestionTests.Sends_everything_that_is_set",
+      "QuestionTests.Refuses_a_value_that_json_does_not_have",
+      "JsonWritingTests.A_value_that_json_cannot_hold_is_refused_without_quoting_it",
+      "JsonWritingTests.A_node_has_no_value_that_is_refused_outside_of_it",
+      "JsonWritingTests.A_collection_that_would_lose_its_keys_is_refused_also_when_it_is_empty",
+      "ConditionSetsServiceTests.Refuses_conditions_with_the_same_name_twice_in_an_object",
+      "JsonWritingTests.A_write_refuses_a_number_beyond_the_limits",
+      "GeneratedModelTests.A_write_refuses_a_number_of_2_to_the_64",
+      "QuestionTests.Sends_a_large_number_in_each_place_of_a_question"
+    ]
+  },
+  {
+    "id": "B15",
+    "rule": "Each filter reaches the query under the name in the spec. A list repeats the name.",
+    "tests": [
+      "ServiceTests.Sends_each_filter_under_a_name_of_its_own_in_the_spec",
+      "LocalRoleAssignmentTests.Reads_a_page_with_filters",
+      "PagingTests.Sends_the_filters_with_every_page"
+    ]
+  },
+  {
+    "id": "B16",
+    "rule": "A key that is blank, a dot or two dots, or that no path can hold, is refused.",
+    "tests": [
+      "PathTests.Refuses_a_key_that_means_another_path",
+      "PathTests.Refuses_more_keys_for_the_pdp",
+      "PathTests.No_generated_key_changes_the_route_of_the_api",
+      "PathTests.No_generated_key_changes_the_route_of_the_pdp",
+      "RouteTests.Only_the_table_makes_routes"
+    ]
+  },
+  {
+    "id": "B17",
+    "rule": "The first page is 1. The API limits the size of a page. A bulk call has items.",
+    "tests": [
+      "PagingTests.Refuses_a_wrong_page_at_the_call",
+      "CallTests.A_bulk_call_needs_an_item"
+    ]
+  },
+  {
+    "id": "B18",
+    "rule": "Every request names the SDK and its version.",
+    "tests": ["ConnectionTests.Every_request_names_the_sdk_and_has_no_other_headers"]
+  },
+  {
+    "id": "B19",
+    "rule": "An update leaves out what is null or not set. Only a clear sends null.",
+    "tests": [
+      "GeneratedModelTests.A_request_leaves_out_what_is_not_set",
+      "GeneratedModelTests.A_request_can_clear_a_value",
+      "JsonWritingTests.Left_out_null_and_a_value_are_three_different_requests"
+    ]
+  },
+  {
+    "id": "B20",
+    "rule": "A key's scope is read once, or again after 5 s. A key without environment is named.",
+    "tests": [
+      "CallerTests.Twenty_first_calls_send_one_request_for_the_scope",
+      "CallerTests.A_call_asks_for_the_scope_again_after_five_seconds_without_a_reply",
+      "CallerTests.The_scope_of_an_older_request_ends_the_wait_for_a_younger_one",
+      "ScopeTests.A_late_success_ends_the_wait_for_a_younger_read",
+      "ScopeTests.A_late_failure_ends_only_the_calls_that_wait_for_it",
+      "ScopeTests.Many_threads_start_one_read_in_five_seconds",
+      "CallerTests.The_key_of_a_project_or_an_organization_has_no_environment"
+    ]
+  },
+  {
+    "id": "B21",
+    "rule": "The API key goes only to the API and the PDP. No redirect is followed.",
+    "tests": [
+      "ConnectionTests.A_redirect_is_not_followed",
+      "ConnectionTests.Other_credentials_never_replace_the_api_key"
+    ]
+  },
+  {
+    "id": "B22",
+    "rule": "3 retries wait up to 200 ms, doubled to 5 s, or up to 60 s as Retry-After says.",
+    "tests": [
+      "RetryTests.Each_wait_is_twice_as_long_up_to_five_seconds",
+      "RetryTests.A_wait_is_random_up_to_the_longest",
+      "RetryTests.A_wait_is_the_one_that_the_server_asks_for",
+      "RetryTests.A_wait_that_is_too_long_ends_the_call_at_once",
+      "RetryTests.A_server_gets_each_kind_of_call_as_often_as_its_rule_says"
+    ]
+  },
+  {
+    "id": "B23",
+    "rule": "Every call but the rotation of an API key is sent again after status 429.",
+    "tests": [
+      "FailureBehaviourTests.The_behaviour_is_the_reviewed_one",
+      "ApiKeysServiceTests.Sends_a_rotation_once_whatever_the_status",
+      "ApiKeysServiceTests.Sends_a_rotation_once_if_the_connection_ends"
+    ]
+  },
+  {
+    "id": "B24",
+    "rule": "A call that can run twice is sent again after a server error or a lost connection.",
+    "tests": [
+      "FailureBehaviourTests.The_behaviour_is_the_reviewed_one",
+      "RetryTests.A_server_gets_each_kind_of_call_as_often_as_its_rule_says",
+      "DecisionTests.A_question_is_asked_again_after_a_failure_that_can_pass"
+    ]
+  },
+  {
+    "id": "B25",
+    "rule": "An assignment that also adds to a tenant is sent again only after status 429.",
+    "tests": [
+      "RoleAssignmentsServiceTests.Assigns_a_role_again_after_a_failure_but_adds_to_a_tenant_once",
+      "UsersServiceTests.Assigns_a_role_again_after_a_failure_but_adds_to_a_tenant_once"
+    ]
+  },
+  {
+    "id": "B26",
+    "rule": "To approve, deny, cancel or join a group is sent again only after status 429.",
+    "tests": ["FailureBehaviourTests.The_behaviour_is_the_reviewed_one"]
+  },
+  {
+    "id": "B27",
+    "rule": "Creates and updates are sent again only after status 429.",
+    "tests": [
+      "FailureBehaviourTests.The_behaviour_is_the_reviewed_one",
+      "RetryTests.Net_itself_repeats_only_a_get"
+    ]
+  },
+  {
+    "id": "B28",
+    "rule": "A sync is sent again after a conflict, another write only after its own attempt.",
+    "tests": [
+      "FailureBehaviourTests.The_behaviour_is_the_reviewed_one",
+      "RetryTests.A_conflict_with_the_own_attempt_is_sent_again",
+      "RetryTests.A_conflict_after_a_refusal_is_one_with_another_request"
+    ]
+  },
+  {
+    "id": "B29",
+    "rule": "One time limit of 30 s covers all attempts, the waits and the body of a call.",
+    "tests": [
+      "TimeLimitTests.A_call_ends_at_its_limit",
+      "TimeLimitTests.The_limit_covers_all_attempts",
+      "TimeLimitTests.The_api_and_the_pdp_have_their_own_limits"
+    ]
+  },
+  {
+    "id": "B30",
+    "rule": "The caller can cancel at any time, and that is not the exception of a time limit.",
+    "tests": [
+      "TimeLimitTests.The_caller_can_cancel_a_call_at_any_time",
+      "TimeLimitTests.A_cancelled_call_sends_nothing",
+      "TimeLimitTests.A_call_ends_at_its_limit"
+    ]
+  },
+  {
+    "id": "B31",
+    "rule": "A delete of a missing object throws, unless its own attempt can have deleted it.",
+    "tests": [
+      "RetryTests.Only_an_own_earlier_attempt_makes_a_missing_object_a_deleted_one",
+      "RetryTests.An_attempt_without_a_connection_deleted_nothing",
+      "RetryTests.An_attempt_that_did_not_connect_in_time_deleted_nothing",
+      "RetryTests.A_failure_of_the_credentials_for_a_proxy_deleted_nothing",
+      "RetryTests.A_login_to_a_proxy_that_breaks_is_repeated_and_deleted_nothing",
+      "RetryTests.A_login_that_fails_can_have_deleted_the_object_only_after_a_reply",
+      "RetryTests.A_delete_takes_an_error_with_half_a_body_like_a_whole_one",
+      "ServiceTests.Says_whether_it_throws_after_an_own_attempt_deleted_the_object"
+    ]
+  },
+  {
+    "id": "B32",
+    "rule": "The status decides the type of the exception. It has the details of the error.",
+    "tests": [
+      "ErrorTests.The_status_decides_the_type",
+      "ErrorTests.Reads_the_error_of_the_api",
+      "ConnectionTests.An_error_names_its_request",
+      "ConnectionTests.An_error_with_half_a_body_keeps_its_status"
+    ]
+  },
+  {
+    "id": "B33",
+    "rule": "An error of a field has its place, message and type. A 429 has the wait.",
+    "tests": ["ErrorTests.Keeps_the_text_of_a_422", "ErrorTests.A_429_has_the_wait"]
+  },
+  {
+    "id": "B34",
+    "rule": "A new enum value keeps its text, a new field is ignored, a missing one is named.",
+    "tests": [
+      "GeneratedModelTests.An_enum_value_that_is_not_known_yet_keeps_its_text",
+      "GeneratedModelTests.A_field_that_is_not_known_yet_is_ignored",
+      "GeneratedModelTests.A_reply_without_a_required_field_is_refused"
+    ]
+  },
+  {
+    "id": "B35",
+    "rule": "An integer of 64 bits keeps every digit. A time without an offset is in UTC.",
+    "tests": [
+      "JsonReadingTests.An_integer_keeps_every_digit",
+      "JsonWritingTests.A_number_keeps_every_digit",
+      "JsonWritingTests.A_write_takes_a_number_up_to_the_limits",
+      "JsonReadingTests.A_time_is_in_utc_also_without_an_offset",
+      "JsonReadingTests.The_first_and_the_last_time_do_not_depend_on_the_zone_of_the_machine"
+    ]
+  },
+  {
+    "id": "B36",
+    "rule": "No exception, log line or ToString() shows a key, a token or a secret.",
+    "tests": [
+      "ErrorTests.No_exception_holds_the_key",
+      "ConnectionTests.Each_attempt_is_logged_without_keys_or_bodies",
+      "ConnectionTests.No_exception_or_log_line_shows_the_login_of_a_proxy",
+      "CallTests.A_secret_of_a_call_is_in_none_of_its_exceptions",
+      "RedactionTests.Hides_a_secret_in_each_form_that_a_server_writes",
+      "ElementsConfigsServiceTests.Hides_the_path_of_the_webhook_that_an_error_repeats",
+      "ProxyConfigsServiceTests.Hides_the_url_of_a_rule",
+      "EnvironmentsServiceTests.The_text_of_a_jwks_has_no_key_and_no_url",
+      "EnvironmentsServiceTests.Hides_a_setting_that_an_error_repeats",
+      "ProjectsServiceTests.Hides_a_setting_that_an_error_repeats",
+      "ElementsConfigsServiceTests.Hides_a_setting_that_an_error_repeats",
+      "QuestionTests.An_error_does_not_show_the_url_of_a_check",
+      "GeneratedModelTests.The_text_of_a_model_has_no_credential",
+      "SecretTests.A_secret_shows_only_when_asked",
+      "ClientTests.A_client_logs_its_addresses_and_never_its_api_key"
+    ]
+  },
+  {
+    "id": "B37",
+    "rule": "A good status with another body than the expected JSON throws.",
+    "tests": [
+      "ConnectionTests.A_reply_that_cannot_be_read_is_unexpected",
+      "CallerTests.Refuses_a_reply_that_is_no_page"
+    ]
+  },
+  {
+    "id": "B38",
+    "rule": "A list of all pages sends nothing before the loop, and then page by page.",
+    "tests": ["PagingTests.Sends_nothing_before_the_loop_and_no_page_too_many"]
+  },
+  {
+    "id": "B39",
+    "rule": "It reads until a page is empty, whatever the counts say.",
+    "tests": [
+      "PagingTests.Reads_pages_until_one_is_empty",
+      "PagingTests.Does_not_trust_the_count_of_the_api"
+    ]
+  },
+  {
+    "id": "B40",
+    "rule": "After a break or a cancellation, it sends no other request.",
+    "tests": [
+      "PagingTests.Sends_nothing_before_the_loop_and_no_page_too_many",
+      "PagingTests.Cancelling_ends_the_loop_without_another_request",
+      "AuditLogsServiceTests.A_token_for_the_loop_ends_it_without_another_request"
+    ]
+  },
+  {
+    "id": "B41",
+    "rule": "With FactsViaPdp, the 11 writes that the PDP has go through it, and nothing else.",
+    "tests": [
+      "FactsTests.Are_those_that_the_spec_of_the_pdp_has",
+      "FactsTests.Go_through_the_pdp",
+      "FactsTests.Are_the_only_calls_that_leave_the_api",
+      "FailureBehaviourTests.The_behaviour_is_the_reviewed_one"
+    ]
+  },
+  {
+    "id": "B42",
+    "rule": "The wait comes on top of the time limit. With SyncPolicy.Fail, a late change throws.",
+    "tests": [
+      "FactsTests.Have_the_time_limit_of_the_api_and_the_wait_on_top",
+      "FactsTests.Throw_when_the_change_does_not_arrive_in_time"
+    ]
+  },
+  {
+    "id": "B43",
+    "rule": "WaitForSync needs FactsViaPdp. A wait that names no policy has that of the options.",
+    "tests": [
+      "SettingsTests.Refuse_a_wait_that_nothing_would_do",
+      "FactsTests.Send_the_policy_of_the_client_also_in_a_view_of_a_waiting_view",
+      "ServiceTests.Waits_with_the_policy_of_the_options_unless_its_view_has_one"
+    ]
+  },
+  {
+    "id": "B44",
+    "rule": "Facts of another environment never go through the PDP. The cloud PDP gets a warning.",
+    "tests": [
+      "FactsTests.Refuse_another_scope_and_leave_its_other_calls_alone",
+      "FactsTests.Warn_about_the_cloud_pdp"
+    ]
+  },
+  {
+    "id": "B45",
+    "rule": "An option wins over its environment variable. A client without a key is refused.",
+    "tests": [
+      "SettingsTests.Prefer_an_option_to_its_variable",
+      "SettingsTests.Come_from_the_environment_when_no_option_is_set",
+      "SettingsTests.Have_defaults",
+      "SettingsTests.Ignore_an_empty_variable",
+      "ClientTests.A_client_needs_an_api_key"
+    ]
+  },
+  {
+    "id": "B46",
+    "rule": "A later change of the options, a map or a list has no effect.",
+    "tests": [
+      "SettingsTests.Do_not_change_with_the_options",
+      "QuestionTests.A_later_change_has_no_effect_on_a_question",
+      "PagingTests.A_list_that_changes_after_the_call_changes_no_filter"
+    ]
+  },
+  {
+    "id": "B47",
+    "rule": "The API and the PDP have connections of their own. A changed address is seen.",
+    "tests": [
+      "ConnectionTests.Calls_share_connections_but_the_api_and_the_pdp_do_not",
+      "ConnectionTests.A_changed_dns_name_is_seen"
+    ]
+  },
+  {
+    "id": "B48",
+    "rule": "ConfigureHandler can change connections, but not redirects, cookies or Credentials.",
+    "tests": [
+      "ConnectionTests.A_redirect_is_not_followed",
+      "ConnectionTests.A_cookie_is_not_sent_back",
+      "ConnectionTests.Other_credentials_never_replace_the_api_key",
+      "ConnectionTests.A_proxy_gets_its_own_login_and_the_server_the_api_key",
+      "ConnectionTests.A_changed_dns_name_is_seen"
+    ]
+  },
+  {
+    "id": "B49",
+    "rule": "Views share the connections of their client. Disposing a view leaves the client open.",
+    "tests": [
+      "ViewTests.A_view_uses_the_connections_of_its_origin_and_leaves_them_open",
+      "ClientTests.Disposing_a_view_leaves_the_client_open"
+    ]
+  },
+  {
+    "id": "B50",
+    "rule": "A call of a disposed client throws ObjectDisposedException.",
+    "tests": [
+      "TimeLimitTests.A_disposed_client_sends_nothing",
+      "ClientTests.Disposing_a_client_ends_its_calls_and_those_of_its_views"
+    ]
+  },
+  {
+    "id": "B51",
+    "rule": "An approval with a role, and a secret of another auth mechanism, are refused.",
+    "tests": [
+      "AccessRequestsServiceTests.Refuses_an_approval_with_a_role",
+      "ElementsRequestsTests.Refuses_an_approval_with_a_role",
+      "SecretTests.A_secret_with_another_auth_mechanism_is_refused"
+    ]
+  },
+  {
+    "id": "B52",
+    "rule": "200 checks can run at once, and a caller can block its synchronization context.",
+    "tests": [
+      "DecisionTests.Each_of_many_checks_gets_its_own_answer",
+      "ConnectionTests.A_caller_can_block_its_synchronization_context"
+    ]
+  },
+  {
+    "id": "B53",
+    "rule": "Only status 200 answers a question. Facts and the API can have 200 to 299.",
+    "tests": [
+      "DecisionTests.Another_success_status_throws_even_if_its_body_allows",
+      "ConnectionTests.Only_a_question_to_the_pdp_needs_status_200",
+      "UsersServiceTests.Syncs_a_user_and_tells_whether_it_is_new"
+    ]
+  },
+  {
+    "id": "B54",
+    "rule": "A loop gives no audit log twice. Repeats end it only with 3 equal replies in a row.",
+    "tests": [
+      "AuditLogsServiceTests.Returns_no_audit_log_twice_and_reads_on_after_repeated_pages",
+      "PagingTests.Stops_when_a_route_ignores_the_page_number"
+    ]
+  },
+  {
+    "id": "B55",
+    "rule": "Whatever .NET throws for a request or its reply, the call throws a PermitException.",
+    "tests": [
+      "ConnectionTests.A_body_that_cannot_be_decompressed_is_a_lost_one",
+      "ConnectionTests.A_proxy_with_an_unknown_scheme_fails_at_once",
+      "ConnectionTests.An_exception_of_the_credentials_for_a_proxy_is_the_cause"
+    ]
+  }
+]
