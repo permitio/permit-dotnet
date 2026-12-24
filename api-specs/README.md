@@ -1,7 +1,8 @@
 # Pinned API specs
 
 This folder holds the published specs of the Permit API and the PDP, and what the SDK decides about
-each of their operations. It is not part of the NuGet package.
+each of their operations. The tool in `tools/ApiSpecs` checks that they agree. Neither is part of
+the NuGet package.
 
 | File | Contents |
 | --- | --- |
@@ -11,6 +12,60 @@ each of their operations. It is not part of the NuGet package.
 | `operations.json` | The SDK's decision for each operation |
 | `methods.json` | The public methods of the SDK, and the operation that each one sends |
 | `behaviour.json` | What the API and the PDP do where a spec does not say, with the evidence |
+
+Run the commands at the repository root.
+
+## Check the files
+
+```sh
+dotnet run --project tools/ApiSpecs -- check
+```
+
+It prints the number of operations and methods, or each problem, and then exits with 1. It finds:
+
+- an operation of a spec without a row, a row without an operation, and a row without a status
+- a row that differs from the spec, or names a method that is not in `methods.json`
+- a method that sends an operation without a covered row
+- a correction that the spec no longer needs
+- a nullable field of a request without a recorded behaviour
+- a spec that was edited by hand
+
+`check` does not stop at these changes of a spec. Look for them in the diff of a
+refresh:
+
+- a parameter that becomes deprecated, or gets another default or limit
+- a request body that becomes optional
+- a field with a note that becomes deprecated
+- a new default inside a form of `anyOf`, or of a field whose `Clear` property has a note
+- whether a field is required, for an omitted field and for a schema that is a `page` or `client`
+- the type of the items of a `page`, while something else uses the old type
+- a request body that only one of the two PDP specs drops
+
+## Refresh a spec
+
+```sh
+dotnet run --project tools/ApiSpecs -- refresh control-plane
+dotnet run --project tools/ApiSpecs -- refresh pdp-cloud
+dotnet run --project tools/ApiSpecs -- refresh pdp-container \
+  --image permitio/pdp-v2:TAG@sha256:DIGEST
+dotnet run --project tools/ApiSpecs -- check
+```
+
+No refresh needs an API key. The container PDP publishes its spec only from its image, so that
+refresh runs the image with Docker, without a network. Without `--image` it uses the recorded
+image.
+
+Normal form sorts the keys and leaves out `example` and `examples`, because the API invents new IDs
+for its examples each time a server starts. When nothing else changed, a refresh changes no file.
+
+## See what changed
+
+```sh
+dotnet run --project tools/ApiSpecs -- compare
+```
+
+This compares the two published specs with the pinned ones, and the pinned PDP image with the tag
+`latest` on Docker Hub. It changes no file. It fails only if it could not compare one.
 
 ## Correct a spec
 

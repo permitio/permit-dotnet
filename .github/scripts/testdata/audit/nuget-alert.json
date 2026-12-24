@@ -25,6 +25,12 @@
           ]
         }
       ]
+    },
+    {
+      "path": "tools/ApiSpecs/ApiSpecs.csproj"
+    },
+    {
+      "path": "tests/ApiSpecs.Tests/ApiSpecs.Tests.csproj"
     }
   ]
 }

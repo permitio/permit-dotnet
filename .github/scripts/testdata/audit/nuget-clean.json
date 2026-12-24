@@ -8,6 +8,12 @@
     },
     {
       "path": "src/permit/PermitSDK.csproj"
+    },
+    {
+      "path": "tools/ApiSpecs/ApiSpecs.csproj"
+    },
+    {
+      "path": "tests/ApiSpecs.Tests/ApiSpecs.Tests.csproj"
     }
   ]
 }
