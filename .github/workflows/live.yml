@@ -1,0 +1,93 @@
+name: Live tests
+
+# Runs the live scenarios against Permit in an environment of their own. See CONTRIBUTING.md.
+on:
+  workflow_call:
+    inputs:
+      leg:
+        description: Names the environment. pinned, newest or cloud.
+        type: string
+        required: true
+      pdp:
+        description: Image of the PDP container, or the https URL of a PDP.
+        type: string
+        required: true
+    secrets:
+      PERMITIO_SDK_CI_PROJECT_API_KEY:
+        description: Project-level API key of the CI project.
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+env:
+  PERMIT_LIVE_API_URL: https://api.permit.io
+
+jobs:
+  test:
+    name: Test against Permit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Get the package of the build job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget
+          path: ${{ runner.temp }}/nuget
+      - name: Build the scenarios before the environment exists
+        run: bash scripts/live-tests.sh "$RUNNER_TEMP"/nuget/Permit.*.nupkg --list-tests
+      - name: Create a scratch environment
+        env:
+          PERMIT_LIVE_PROJECT_KEY: ${{ secrets.PERMITIO_SDK_CI_PROJECT_API_KEY }}
+          LEG: ${{ inputs.leg }}
+        run: node .github/scripts/scratch-env.ts create "$LEG"
+      - name: Start the PDP
+        if: ${{ !startsWith(inputs.pdp, 'https://') }}
+        env:
+          PDP_IMAGE: ${{ inputs.pdp }}
+        run: bash .github/scripts/pdp.sh up
+      - name: Run the live scenarios
+        timeout-minutes: 25
+        env:
+          PERMIT_LIVE_PROJECT_KEY: ${{ secrets.PERMITIO_SDK_CI_PROJECT_API_KEY }}
+          PERMIT_LIVE_PDP_URL: ${{ startsWith(inputs.pdp, 'https://') && inputs.pdp ||
+            'http://127.0.0.1:7766' }}
+          LEG: ${{ inputs.leg }}
+        run: |
+          if [[ $LEG == cloud ]]; then other=ContainerPdp; else other=CloudPdp; fi
+          bash scripts/live-tests.sh "$RUNNER_TEMP"/nuget/Permit.*.nupkg \
+            --filter-not-class "*$other*" --results-directory "$RUNNER_TEMP/live" \
+            --report-trx --report-trx-filename live.trx
+      - name: Check that every scenario ran
+        env:
+          LEG: ${{ inputs.leg }}
+        run: bash .github/scripts/check-live-tests.sh "$LEG" "$RUNNER_TEMP/live/live.trx"
+      - name: Print the log of the PDP
+        if: ${{ failure() && !startsWith(inputs.pdp, 'https://') }}
+        run: bash .github/scripts/pdp.sh logs
+      - name: Remove the PDP
+        if: ${{ always() && !startsWith(inputs.pdp, 'https://') }}
+        run: bash .github/scripts/pdp.sh down
+      - name: Delete the scratch environment
+        # The daily sweep reports an environment that stays, so it does not fail the tests.
+        if: ${{ always() }}
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          PERMIT_LIVE_PROJECT_KEY: ${{ secrets.PERMITIO_SDK_CI_PROJECT_API_KEY }}
+        run: node .github/scripts/scratch-env.ts delete

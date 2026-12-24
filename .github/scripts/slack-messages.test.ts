@@ -13,6 +13,7 @@ const FOLDER = '.github/workflows';
 /** The workflows that post to Slack, with the job and the secret that names the channel. */
 const POSTS = {
   'dotnet-sdk-publish.yml': ['notify', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
+  'scratch-env-sweep.yml': ['notify', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
   'security.yml': ['notify', 'PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL'],
   'spec-drift.yml': ['notify', 'PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL'],
   'tests.yml': ['alert', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
@@ -139,7 +140,7 @@ for (const [file, gate] of [['tests.yml', 'ci']] as const) {
   });
 }
 
-for (const file of ['spec-drift.yml'] as const) {
+for (const file of ['scratch-env-sweep.yml', 'spec-drift.yml'] as const) {
   test(`${file} reports every run on main and gives the message no permission`, () => {
     const { job, steps } = postOf(file);
     assert.equal(job.if, "${{ always() && github.ref == 'refs/heads/main' }}");
@@ -147,6 +148,19 @@ for (const file of ['spec-drift.yml'] as const) {
     assert.deepEqual(job.permissions, {});
   });
 }
+
+test('the sweep hands over its exit code, without which each day would be an alert', (context) => {
+  const step = postOf('scratch-env-sweep.yml').jobs['sweep']?.steps?.find(
+    ({ id }) => id === 'sweep',
+  );
+  assert.ok(step);
+  for (const code of [0, 1]) {
+    const folder = stub(context, 'node', `echo "found=2" >>"$GITHUB_OUTPUT"; exit ${code}`);
+    const output = join(folder, 'output');
+    assert.equal(runStep(step, folder, { GITHUB_OUTPUT: output }).status, code);
+    assert.equal(readFileSync(output, 'utf8'), `found=2\nexit-code=${code}\n`);
+  }
+});
 
 test('the security message covers every scan and each project of the solution', () => {
   const { job, needs, config } = postOf('security.yml');
