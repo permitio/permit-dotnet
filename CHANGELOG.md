@@ -4,6 +4,47 @@ See [NuGet](https://www.nuget.org/packages/Permit#versions-body-tab) for the com
 package history and [GitHub releases](https://github.com/permitio/permit-dotnet/releases)
 for release notes.
 
+## [2.0.0](https://github.com/permitio/permit-dotnet/compare/1.9.0...2.0.0)
+
+Version 2.0 is a new client. The [migration guide](MIGRATION.md) lists each change with an ID, and
+starts with those that the compiler does not find. The package contains the guide, and a skill with
+which a coding agent can apply it.
+
+Version 1.x is deprecated and gets no more fixes.
+
+### Breaking changes
+
+- The package needs .NET 10 or later.
+- A call that fails throws a `PermitException`. `CheckAsync` returns only a decision of the PDP, and
+  never `false` for a failure. The setting `raiseErrors` is gone.
+- The client is `new Permit(PermitClientOptions)` or `Permit.FromEnvironment()`. It reads
+  `PERMIT_API_KEY`, `PERMIT_API_URL` and `PERMIT_PDP_URL`, and is `IDisposable`.
+- The methods end in `Async` and take a `CancellationToken`. `permit.Api` has become a service for
+  each part of the API, such as `permit.Users`.
+- The generated clients in `PermitSDK.OpenAPI`, `PermitSDK.PDP.OpenAPI` and `PermitSDK.NewAPI` are
+  gone. The services have their operations, and [a table](docs/generated-clients.md) names the new
+  method for each old one.
+- Lists take their filters as named options. `ListAsync` returns one page, and `ListAllAsync` reads
+  page after page.
+- A call can take 30 seconds with all of its attempts. In 1.x, one request can take 100 seconds.
+- `Newtonsoft.Json` no longer arrives with the package. The models have no attributes for a JSON
+  serializer.
+
+### Added
+
+- `FilterObjectsAsync`, `CheckInAllTenantsAsync`, `CheckUrlAsync`, `GetUserTenantsAsync` and
+  `GetAuthorizedUsersAsync`, and the AuthZEN API of the PDP as `permit.AuthZen`.
+- Services for more of the Permit API, for example for groups, condition sets, projects,
+  environments, API keys, audit logs and the configurations of PDPs.
+- The client sends a request again after a failure, if that is safe.
+- `FactsViaPdp` and `WaitForSync`, for a check that needs a change right after the write.
+- `WithScope` for another project or environment, and `WithTimeout` for another time limit, on the
+  same connections.
+- Logs in the `ILoggerFactory` of the application, without keys, headers or bodies.
+- Support for trimming and Native AOT.
+- Constructors for test doubles of the client and its services.
+- A [reference](https://permitio.github.io/permit-dotnet/) of all types and methods.
+
 ## [1.9.0](https://github.com/permitio/permit-dotnet/compare/1.8.0...1.9.0)
 
 Version 1.9 is the last 1.x version. It adds .NET 10 and 11 and keeps .NET 8 and 9. Version 2.0
