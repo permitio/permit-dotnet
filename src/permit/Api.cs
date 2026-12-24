@@ -169,6 +169,7 @@ namespace PermitSDK
                 user: new List<string> { userKey },
                 tenant: tenantKey != null ? new List<string> { tenantKey } : null,
                 role: roleKey != null ? new List<string> { roleKey } : null,
+                resource: resourceKey,
                 resource_instance: instanceKey,
                 page: page,
                 per_page: perPage,
@@ -915,7 +916,7 @@ namespace PermitSDK
         /// <param name="tenantId">optional tenant filter, will only return role assignments granted in that tenant.</param>
         /// <param name="resourceId">optional resource **type** filter, will only return role assignments granted on that resource type.</param>
         /// <param name="instanceId">optional resource instance filter, will only return role assignments granted on that resource instance.</param>
-        /// <returns>Successful Response</returns>
+        /// <returns>The role assignments of all pages, as one page</returns>
         /// <exception cref="PermitApiException">A server side error occurred.</exception>
         public async Task<PaginatedResult_RoleAssignmentRead_> ListAssignedRoles(
             string userId,
@@ -925,13 +926,32 @@ namespace PermitSDK
             string instanceId = null
         )
         {
-            await EnsureScopeInitializedAsync().ConfigureAwait(false);
-            return await _api_client.List_role_assignmentsAsync(
-                proj_id: _projectId,
-                env_id: _environmentId,
-                user: new List<string> { userId },
-                include_total_count: true
-            ).ConfigureAwait(false);
+            Task<PaginatedResult_RoleAssignmentRead_> ReadPage(int page) => GetAssignedRoles(
+                userKey: userId,
+                tenantKey: tenantId,
+                roleKey: roleId,
+                resourceKey: resourceId,
+                instanceKey: instanceId,
+                page: page,
+                perPage: 100
+            );
+
+            var assignments = await ReadPage(1).ConfigureAwait(false);
+            var latest = assignments;
+            for (
+                int page = 2;
+                latest.Data.Count > 0 && assignments.Data.Count < assignments.Total_count;
+                page++
+            )
+            {
+                latest = await ReadPage(page).ConfigureAwait(false);
+                foreach (var assignment in latest.Data)
+                {
+                    assignments.Data.Add(assignment);
+                }
+                assignments.Page_count = 1;
+            }
+            return assignments;
         }
 
         /// <summary>

@@ -213,7 +213,7 @@ namespace PermitSDK.Tests
             var assignedRoles = await permitClient.Api.ListAssignedRoles(getUser.Key);
             var assignedRoles2 = await permitClient.Api.ListAssignedRoles(
                 getUser.Key,
-                getTenant.Key
+                tenantId: getTenant.Key
             );
             Assert.Equal(assignedRoles2.Total_count, assignedRoles.Total_count);
 

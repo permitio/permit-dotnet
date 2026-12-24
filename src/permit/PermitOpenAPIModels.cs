@@ -7124,7 +7124,7 @@ namespace PermitSDK.OpenAPI.Models
         /// <summary>
         /// Unique id of the object
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("object_id", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("object_id", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Guid Object_id { get; set; } = default!;
 
         /// <summary>
@@ -7262,7 +7262,7 @@ namespace PermitSDK.OpenAPI.Models
         /// <summary>
         /// Unique id of the object
         /// </summary>
-        [Newtonsoft.Json.JsonProperty("object_id", Required = Newtonsoft.Json.Required.DisallowNull, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+        [Newtonsoft.Json.JsonProperty("object_id", Required = Newtonsoft.Json.Required.Default, NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
         public System.Guid Object_id { get; set; } = default!;
 
         /// <summary>
