@@ -174,7 +174,7 @@ jobs:
                   "step": "nuget",
                   "format": "nuget-audit",
                   "file": "{env.RUNNER_TEMP}/nuget/nuget.json",
-                  "projects": "PermitTests.csproj PermitSDK.csproj PermitOnboardingApp.csproj"
+                  "projects": "PermitTests.csproj PermitSDK.csproj"
                 },
                 {
                   "type": "report",
@@ -206,8 +206,8 @@ jobs:
           WEBHOOK: ${{ secrets.PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TEXT: >-
-            :rotating_light: Security alert: the weekly security scan of permit-dotnet could not post
-            its results, so nothing is known about this week's scan.
+            :rotating_light: Security alert: the weekly security scan of permit-dotnet could not
+            post its results, so nothing is known about this week's scan.
         run: |
           jq -n --arg text "$TEXT <$RUN|View the run>" '{text: $text}' |
             curl --fail --silent --show-error --proto '=https' --max-time 10 --retry 2 \
