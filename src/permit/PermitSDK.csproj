@@ -3,9 +3,10 @@
     <RootNamespace>PermitSDK</RootNamespace>
     <AssemblyName>Permit</AssemblyName>
     <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
-    <VersionPrefix>1.4.1</VersionPrefix>
+    <VersionPrefix>1.9.0</VersionPrefix>
     <Authors>Permit.io</Authors>
     <Description>Permit.io .NET SDK for authorization checks and policy management.</Description>
+    <PackageTags>permit authorization permissions access-control rbac abac rebac</PackageTags>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/permitio/permit-dotnet</RepositoryUrl>

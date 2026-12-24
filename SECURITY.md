@@ -18,9 +18,10 @@ Security fixes target `main` and ship in the current stable line of the
 [Permit package](https://www.nuget.org/packages/Permit). Reproduce the problem with the
 latest stable version when you can. Include older affected versions in your report.
 
-The maintainers confirm impact with you privately, prepare and test a fix, then coordinate
-a disclosure date with you. Please keep the details private until the fix is available and
-the agreed disclosure date has passed.
+The maintainers answer a report within 7 days. They confirm the impact with you privately, and
+release a fix or publish an advisory within 90 days of the report. They coordinate the disclosure
+date with you. Please keep the details private until the fix is available and the agreed disclosure
+date has passed.
 
 ## Protecting authorization checks
 
