@@ -97,6 +97,10 @@ jobs:
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: bash .github/scripts/pack.sh
+      # A release does this in a job of its own, after it has recorded the hashes of the files.
+      - name: Install the package in new projects
+        if: inputs.version == ''
+        run: bash .github/scripts/consumer.sh "$RUNNER_TEMP/nuget"
       - name: Save the checked release package
         if: inputs.version != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

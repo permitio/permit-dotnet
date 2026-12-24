@@ -153,51 +153,6 @@ esac
   assert.equal(scan('1 commits scanned.', 127), 2);
 });
 
-test('release tags agree with main, package version and prerelease status', (context) => {
-  const folder = tempDirectory(context);
-  const sha = 'b'.repeat(40);
-  writeFileSync(
-    join(folder, 'git'),
-    `#!/usr/bin/env bash
-set -euo pipefail
-case "$1" in
-  rev-parse) echo "$GITHUB_SHA" ;;
-  merge-base) test "$ANCESTOR" = true ;;
-  *) exit 2 ;;
-esac
-`,
-    { mode: 0o700 },
-  );
-  writeFileSync(
-    join(folder, 'dotnet'),
-    '#!/usr/bin/env bash\nset -euo pipefail\necho "$VERSION"\n',
-    {
-      mode: 0o700,
-    },
-  );
-  const run = (tag: string, prerelease: boolean, version = tag, ancestor = true) =>
-    spawnSync('bash', ['.github/scripts/check-release.sh'], {
-      env: {
-        PATH: `${folder}:${process.env['PATH']}`,
-        GITHUB_SHA: sha,
-        GITHUB_REF: `refs/tags/${tag}`,
-        RELEASE_TAG: tag,
-        RELEASE_PRERELEASE: String(prerelease),
-        ANCESTOR: String(ancestor),
-        VERSION: version,
-      },
-    }).status;
-  assert.equal(run('1.2.3', false), 0);
-  assert.equal(run('1.2.3-rc.1', true), 0);
-  assert.equal(run('1.2.3-rc.1', false), 1);
-  assert.equal(run('1.2.3', true), 1);
-  assert.equal(run('1.2.3', false, '1.2.2'), 1);
-  assert.equal(run('1.2.3', false, '1.2.3', false), 1);
-  for (const tag of ['1.2', 'v1.2.3', '01.2.3', '1.2.3/../abc']) {
-    assert.equal(run(tag, false), 1);
-  }
-});
-
 test('every runtime must run all offline tests and cover changed SDK lines', (context) => {
   const folder = tempDirectory(context);
   writeFileSync(
@@ -254,59 +209,6 @@ test('every runtime must run all offline tests and cover changed SDK lines', (co
     }
     results(runtime, 2, 2);
     assert.equal(run(), 0);
-  }
-});
-
-test('only the verified release artifact can use NuGet trusted publishing', (context) => {
-  const release = parse(readFileSync('.github/workflows/dotnet-sdk-publish.yml', 'utf8')) as {
-    on: { release: { types: string[] } };
-    jobs: {
-      build: { uses: string };
-      publish: {
-        needs: string;
-        environment: string;
-        permissions: Record<string, string>;
-        steps: { uses?: string; run?: string }[];
-      };
-    };
-  };
-  const { publish } = release.jobs;
-  assert.deepEqual(release.on, { release: { types: ['published'] } });
-  assert.equal(release.jobs.build.uses, './.github/workflows/build.yml');
-  assert.equal(publish.needs, 'build');
-  assert.equal(publish.environment, 'release');
-  assert.equal(publish.permissions['id-token'], 'write');
-  assert.ok(!publish.steps.some((step) => step.uses?.startsWith('actions/checkout@')));
-  assert.ok(publish.steps.some((step) => step.uses?.startsWith('NuGet/login@')));
-  assert.doesNotMatch(JSON.stringify(publish), /secrets\./u);
-  const push = publish.steps.at(-1)?.run;
-  assert.ok(push);
-  const folder = tempDirectory(context);
-  writeFileSync(
-    join(folder, 'curl'),
-    `#!/usr/bin/env bash
-set -euo pipefail
-[[ $* != *"$NUGET_API_KEY"* ]]
-[[ $(cat) == "X-NuGet-ApiKey: $NUGET_API_KEY" ]]
-printf '%s' "$STATUS"
-`,
-    { mode: 0o700 },
-  );
-  const run = (status: string, key = 'fixture') =>
-    spawnSync('bash', ['-euo', 'pipefail', '-c', push], {
-      env: {
-        PATH: `${folder}:${process.env['PATH']}`,
-        NUGET_API_KEY: key,
-        NUGET_PUSH: 'https://example.invalid',
-        RELEASE_TAG: '1.2.3',
-        STATUS: status,
-      },
-    }).status;
-  assert.equal(run('201'), 0);
-  assert.equal(run('202'), 0);
-  assert.equal(run('201', ''), 1);
-  for (const status of ['302', '401', '409', '500']) {
-    assert.equal(run(status), 1);
   }
 });
 

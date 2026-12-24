@@ -97,19 +97,6 @@ vulnerability reports.
 
 ## Publishing to NuGet
 
-Merging to `main` runs checks. A published GitHub release triggers
-[the publishing workflow](.github/workflows/dotnet-sdk-publish.yml).
-
-Before publishing, the package owner must configure a NuGet trusted publishing policy for
-`permitio/permit-dotnet`, workflow `dotnet-sdk-publish.yml` and environment `release`.
-Set the GitHub Actions variable `NUGET_USER` to the associated NuGet username. The publish
-job uses GitHub OIDC to obtain a short-lived credential.
-
-A release tag must reference a commit on `main` and match `PackageVersion` in
-`src/permit/PermitSDK.csproj` (`VersionPrefix` and any `VersionSuffix`). Use a numeric
-version such as `1.2.3` or mark a tag such as `1.2.3-rc.1` as a prerelease. Keep the
-[changelog](CHANGELOG.md) aligned with published versions.
-
-The workflow builds and tests the SDK, attests the package, publishes it and verifies
-the NuGet signature and package contents. If publishing or verification fails, check
-[the registry](https://www.nuget.org/packages/Permit) before retrying.
+Merging to `main` runs checks and publishes nothing. A published GitHub release starts the release
+workflow, and a person approves it. [Publishing the .NET SDK](PUBLISHING.md) describes how to
+prepare, rehearse, release and rerun, and what to check afterwards.

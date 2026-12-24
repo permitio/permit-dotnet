@@ -1,0 +1,46 @@
+// Uses the installed package with a local stand-in for the PDP, so that the SDK and its
+// dependencies load and run on this .NET version.
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Text.Json;
+using PermitSDK;
+
+string expected = args[0];
+string runtime = args[1];
+TimeSpan limit = TimeSpan.FromSeconds(30);
+
+string? version = typeof(Permit)
+    .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+    ?.InformationalVersion.Split('+')[0];
+if (version != expected || Environment.Version.Major.ToString() != runtime)
+{
+    Console.Error.WriteLine($"Loaded Permit {version} on .NET {Environment.Version}.");
+    return 1;
+}
+
+using var probe = new TcpListener(IPAddress.Loopback, 0);
+probe.Start();
+int port = ((IPEndPoint)probe.LocalEndpoint).Port;
+probe.Stop();
+
+using var pdp = new HttpListener();
+pdp.Prefixes.Add($"http://localhost:{port}/");
+pdp.Start();
+
+var permit = new Permit("placeholder", $"http://localhost:{port}", raiseErrors: true);
+foreach (bool allow in new[] { true, false })
+{
+    Task<bool> check = permit.Check("alice", "read", "document");
+    HttpListenerContext call = await pdp.GetContextAsync().WaitAsync(limit);
+    call.Response.ContentType = "application/json";
+    call.Response.Close(JsonSerializer.SerializeToUtf8Bytes(new { allow }), willBlock: true);
+    if (await check.WaitAsync(limit) != allow)
+    {
+        Console.Error.WriteLine($"The check did not return {allow}.");
+        return 1;
+    }
+}
+
+Console.WriteLine($"Permit {version} checked permissions on .NET {Environment.Version}");
+return 0;
