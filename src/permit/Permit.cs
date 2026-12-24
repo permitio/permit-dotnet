@@ -55,6 +55,9 @@ public class Permit : IDisposable
     /// </summary>
     public virtual AuthZenService AuthZen => new(caller, decisions.Defaults);
 
+    /// <summary>The permissions of user sets on resource sets.</summary>
+    public virtual ConditionSetRulesService ConditionSetRules => new(caller);
+
     /// <summary>The user sets and resource sets of an environment.</summary>
     public virtual ConditionSetsService ConditionSets => new(caller);
 
@@ -70,8 +73,14 @@ public class Permit : IDisposable
     /// <summary>The relations of a resource to other resources.</summary>
     public virtual ResourceRelationsService ResourceRelations => new(caller);
 
+    /// <summary>The roles of a resource, and their derivations.</summary>
+    public virtual ResourceRolesService ResourceRoles => new(caller);
+
     /// <summary>The resources of an environment, which are types of objects to protect.</summary>
     public virtual ResourcesService Resources => new(caller);
+
+    /// <summary>The tenant roles of an environment.</summary>
+    public virtual RolesService Roles => new(caller);
 
     /// <summary>
     /// Creates a client with the settings of the environment variables <c>PERMIT_API_KEY</c>,

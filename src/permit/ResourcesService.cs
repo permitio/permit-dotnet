@@ -89,7 +89,7 @@ public class ResourcesService
     /// <returns>The resource as the API stored it.</returns>
     /// <exception cref="PermitConflictException">
     /// There is already a resource or a tenant role with this key, or a resource with this URN. Or
-    /// <c>RolesService.BulkReplaceAsync</c> has used the key for a role of a resource.
+    /// <see cref="RolesService.BulkReplaceAsync"/> has used the key for a role of a resource.
     /// </exception>
     /// <exception cref="PermitNotFoundException">
     /// The resource names another resource, a role or a permission that does not exist.
@@ -177,7 +177,7 @@ public class ResourcesService
     /// <see cref="ResourceActionsService.DeleteAsync"/>,
     /// <see cref="ResourceAttributesService.DeleteAsync"/>,
     /// <see cref="ResourceRelationsService.DeleteAsync"/> and
-    /// <c>ResourceRolesService.DeleteAsync</c>. Users can lose access.
+    /// <see cref="ResourceRolesService.DeleteAsync"/>. Users can lose access.
     /// </para>
     /// <para>
     /// One that stays keeps the fields that its new definition leaves out. For the
