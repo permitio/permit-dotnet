@@ -76,6 +76,12 @@ public class Permit : IDisposable
     /// <summary>The configurations of the PDPs of an environment.</summary>
     public virtual PdpsService Pdps => new(caller);
 
+    /// <summary>The permissions that an organization sets and locks in several projects.</summary>
+    /// <remarks>
+    /// Early access: the API may change, and this service with it, also in a minor release.
+    /// </remarks>
+    public virtual PolicyGuardsService PolicyGuards => new(caller);
+
     /// <summary>The projects of the organization.</summary>
     public virtual ProjectsService Projects => new(caller);
 

@@ -149,7 +149,7 @@ public class EnvironmentsService
     /// </exception>
     /// <exception cref="PermitForbiddenException">
     /// The API key cannot change the environment, or a
-    /// policy guard protects it.
+    /// <see cref="PolicyGuardsService">policy guard</see> protects it.
     /// </exception>
     /// <exception cref="PermitNotFoundException">There is no such environment.</exception>
     /// <exception cref="PermitConflictException">
@@ -188,7 +188,7 @@ public class EnvironmentsService
     /// </exception>
     /// <exception cref="PermitForbiddenException">
     /// The API key cannot delete the environment, or a
-    /// policy guard protects it.
+    /// <see cref="PolicyGuardsService">policy guard</see> protects it.
     /// </exception>
     /// <exception cref="PermitNotFoundException">
     /// There is no such environment, unless an earlier attempt of this call may have deleted it.
@@ -284,7 +284,7 @@ public class EnvironmentsService
     /// </exception>
     /// <exception cref="PermitForbiddenException">
     /// The API key cannot copy or cannot delete the condition sets, or a
-    /// policy guard protects an object that the copy would
+    /// <see cref="PolicyGuardsService">policy guard</see> protects an object that the copy would
     /// change.
     /// </exception>
     /// <exception cref="PermitNotFoundException">There is no such environment.</exception>

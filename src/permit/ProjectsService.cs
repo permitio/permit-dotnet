@@ -146,7 +146,7 @@ public class ProjectsService
     /// </exception>
     /// <exception cref="PermitForbiddenException">
     /// The API key cannot change the project, or a
-    /// policy guard protects one of its environments and the
+    /// <see cref="PolicyGuardsService">policy guard</see> protects one of its environments and the
     /// update changes the policy repository.
     /// </exception>
     /// <exception cref="PermitNotFoundException">There is no such project.</exception>
@@ -173,8 +173,8 @@ public class ProjectsService
     /// The key cannot be one part of a path, such as a blank one, <c>..</c> or one with a slash.
     /// </exception>
     /// <exception cref="PermitForbiddenException">
-    /// The API key cannot delete the project, or a policy
-    /// guard protects one of its environments. Nothing was deleted.
+    /// The API key cannot delete the project, or a <see cref="PolicyGuardsService">policy
+    /// guard</see> protects one of its environments. Nothing was deleted.
     /// </exception>
     /// <exception cref="PermitNotFoundException">
     /// There is no such project, unless an earlier attempt of this call may have deleted it.
