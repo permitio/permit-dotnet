@@ -1,0 +1,2810 @@
+namespace PermitSDK
+{
+    public sealed class AccessRequestListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.AccessRequestListOptions>
+    {
+        public AccessRequestListOptions() { }
+        public string? Resource { get; init; }
+        public string? ResourceInstance { get; init; }
+        public string? Role { get; init; }
+        public PermitSDK.Api.RequestStatus? Status { get; init; }
+    }
+    public class AccessRequestsService
+    {
+        protected AccessRequestsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> ApproveAsync(string config, string user, string tenant, string request, PermitSDK.Api.AccessRequestReview review, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> CancelAsync(string config, string user, string tenant, string request, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> CreateAsync(string config, string user, string tenant, PermitSDK.Api.AccessRequestUserCreate request, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> DenyAsync(string config, string user, string tenant, string request, PermitSDK.Api.AccessRequestReviewDeny review, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> GetAsync(string config, string user, string tenant, string request, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.AccessRequestListItem> ListAllAsync(string config, string user, string tenant, PermitSDK.AccessRequestListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.AccessRequestListItem>> ListAsync(string config, string user, string tenant, PermitSDK.AccessRequestListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> UpdateReviewerAsync(string config, string user, string tenant, string request, PermitSDK.Api.AccessRequestReview review, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class ApiKeyListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.ApiKeyListOptions>
+    {
+        public ApiKeyListOptions() { }
+        public PermitSDK.Api.ApiKeyObjectType? ObjectType { get; init; }
+        public string? ProjectId { get; init; }
+    }
+    public class ApiKeysService
+    {
+        protected ApiKeysService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ApiKeyRead> CreateAsync(PermitSDK.Api.ApiKeyCreate apiKey, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string apiKeyId, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ApiKeyRead> GetAsync(string apiKeyId, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ApiKeyRead> GetEnvironmentKeyAsync(string project, string environment, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ApiKeyRead> ListAllAsync(PermitSDK.ApiKeyListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ApiKeyRead>> ListAsync(PermitSDK.ApiKeyListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ApiKeyRead> RotateSecretAsync(string apiKeyId, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class AuditLogListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.AuditLogListOptions>
+    {
+        public AuditLogListOptions() { }
+        public string? Action { get; init; }
+        public bool? Decision { get; init; }
+        public System.DateTimeOffset? From { get; init; }
+        public string? PdpId { get; init; }
+        public PermitSDK.Api.AuditLogQueryType? QueryType { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Resources { get; init; }
+        public string? Tenant { get; init; }
+        public System.DateTimeOffset? To { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Users { get; init; }
+        public override string ToString() { }
+    }
+    public class AuditLogsService
+    {
+        protected AuditLogsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AuditLogDetailedRead> GetAsync(string auditLogId, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.AuditLogRead> ListAllAsync(PermitSDK.AuditLogListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.AuditLogRead>> ListAsync(PermitSDK.AuditLogListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class AuthZenDecision : System.IEquatable<PermitSDK.AuthZenDecision>
+    {
+        public AuthZenDecision() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement> Context { get; init; }
+        public bool Decision { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuthZenEvaluation : System.IEquatable<PermitSDK.AuthZenEvaluation>
+    {
+        public AuthZenEvaluation(PermitSDK.AuthZenSubject subject, string action, PermitSDK.AuthZenResource resource) { }
+        public string Action { get; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Context { get; init; }
+        public PermitSDK.AuthZenResource Resource { get; }
+        public PermitSDK.AuthZenSubject Subject { get; }
+        public override string ToString() { }
+    }
+    public sealed class AuthZenMetadata : System.IEquatable<PermitSDK.AuthZenMetadata>
+    {
+        public AuthZenMetadata() { }
+        public string AccessEvaluationEndpoint { get; init; }
+        public string AccessEvaluationsEndpoint { get; init; }
+        public string PolicyDecisionPoint { get; init; }
+        public string SearchActionEndpoint { get; init; }
+        public string SearchResourceEndpoint { get; init; }
+        public string SearchSubjectEndpoint { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuthZenResource : System.IEquatable<PermitSDK.AuthZenResource>
+    {
+        public AuthZenResource(string type) { }
+        public string? Id { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?> Properties { get; init; }
+        public string? Tenant { get; init; }
+        public string Type { get; }
+        public override string ToString() { }
+    }
+    public class AuthZenService
+    {
+        protected AuthZenService() { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.AuthZenDecision>> BulkEvaluateAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.AuthZenEvaluation> evaluations, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.AuthZenDecision> EvaluateAsync(PermitSDK.AuthZenEvaluation evaluation, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.AuthZenMetadata> GetMetadataAsync(System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<string>> SearchActionsAsync(PermitSDK.AuthZenSubject subject, PermitSDK.AuthZenResource resource, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.AuthZenResource>> SearchResourcesAsync(PermitSDK.AuthZenSubject subject, string action, string resourceType, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.AuthZenSubject>> SearchSubjectsAsync(string subjectType, string action, PermitSDK.AuthZenResource resource, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class AuthZenSubject : System.IEquatable<PermitSDK.AuthZenSubject>
+    {
+        public AuthZenSubject(string type, string id) { }
+        public string Id { get; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?> Properties { get; init; }
+        public string Type { get; }
+        public override string ToString() { }
+    }
+    public sealed class AuthorizedUserAssignment : System.IEquatable<PermitSDK.AuthorizedUserAssignment>
+    {
+        public AuthorizedUserAssignment() { }
+        public string Resource { get; init; }
+        public string Role { get; init; }
+        public string Tenant { get; init; }
+        public string User { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuthorizedUsers : System.IEquatable<PermitSDK.AuthorizedUsers>
+    {
+        public AuthorizedUsers() { }
+        public string Resource { get; init; }
+        public string Tenant { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IReadOnlyList<PermitSDK.AuthorizedUserAssignment>> Users { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class CheckRequest : System.IEquatable<PermitSDK.CheckRequest>
+    {
+        public CheckRequest(PermitSDK.User user, string action, PermitSDK.Resource resource) { }
+        public string Action { get; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Context { get; init; }
+        public PermitSDK.Resource Resource { get; }
+        public PermitSDK.User User { get; }
+        public override string ToString() { }
+    }
+    public sealed class ConditionSetListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.ConditionSetListOptions>
+    {
+        public ConditionSetListOptions() { }
+        public bool IncludeTotalCount { get; init; }
+        public string? Search { get; init; }
+        public PermitSDK.Api.ConditionSetType? Type { get; init; }
+    }
+    public sealed class ConditionSetRuleListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.ConditionSetRuleListOptions>
+    {
+        public ConditionSetRuleListOptions() { }
+        public string? Permission { get; init; }
+        public string? ResourceSet { get; init; }
+        public string? UserSet { get; init; }
+    }
+    public class ConditionSetRulesService
+    {
+        protected ConditionSetRulesService() { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.Api.ConditionSetRuleRead>> CreateAsync(PermitSDK.Api.ConditionSetRuleCreate rule, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(PermitSDK.Api.ConditionSetRuleRemove rule, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ConditionSetRuleRead> ListAllAsync(PermitSDK.ConditionSetRuleListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ConditionSetRuleRead>> ListAsync(PermitSDK.ConditionSetRuleListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class ConditionSetsService
+    {
+        protected ConditionSetsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ConditionSetRead> CreateAsync(PermitSDK.Api.ConditionSetCreate conditionSet, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string conditionSet, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.Api.ConditionSetRead>> GetAncestorsAsync(string conditionSet, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ConditionSetRead> GetAsync(string conditionSet, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.Api.ConditionSetRead>> GetDescendantsAsync(string conditionSet, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ConditionSetRead> ListAllAsync(PermitSDK.ConditionSetListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ConditionSetRead>> ListAsync(PermitSDK.ConditionSetListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ConditionSetRead> UpdateAsync(string conditionSet, PermitSDK.Api.ConditionSetUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class ElementsAccessRequestListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.ElementsAccessRequestListOptions>
+    {
+        public ElementsAccessRequestListOptions() { }
+        public string? Resource { get; init; }
+        public string? ResourceInstance { get; init; }
+        public string? Role { get; init; }
+        public PermitSDK.Api.RequestStatus? Status { get; init; }
+        public string? Tenant { get; init; }
+    }
+    public class ElementsConfigsService
+    {
+        protected ElementsConfigsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ElementsConfigRead> CreateAsync(PermitSDK.Api.ElementsConfigCreate config, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string config, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ElementsConfigRead> GetAsync(string config, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ElementsConfigRead> ListAllAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ElementsConfigRead>> ListAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ElementsConfigRead> UpdateAsync(string config, PermitSDK.Api.ElementsConfigUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class ElementsService
+    {
+        protected ElementsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> ApproveAccessRequestAsync(string config, PermitSDK.Api.Secret elementsToken, string request, PermitSDK.Api.AccessRequestReview review, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.OperationApprovalRead> ApproveOperationApprovalAsync(string config, PermitSDK.Api.Secret elementsToken, string approval, PermitSDK.Api.OperationApprovalReview review, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> CancelAccessRequestAsync(string config, PermitSDK.Api.Secret elementsToken, string request, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.OperationApprovalRead> CancelOperationApprovalAsync(string config, PermitSDK.Api.Secret elementsToken, string approval, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> CreateAccessRequestAsync(string config, PermitSDK.Api.Secret elementsToken, PermitSDK.Api.AccessRequestUserCreate request, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.OperationApprovalRead> CreateOperationApprovalAsync(string config, PermitSDK.Api.Secret elementsToken, PermitSDK.Api.OperationApprovalUserCreate approval, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> DenyAccessRequestAsync(string config, PermitSDK.Api.Secret elementsToken, string request, PermitSDK.Api.AccessRequestReviewDeny review, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.OperationApprovalRead> DenyOperationApprovalAsync(string config, PermitSDK.Api.Secret elementsToken, string approval, PermitSDK.Api.OperationApprovalReview review, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> GetAccessRequestAsync(string config, PermitSDK.Api.Secret elementsToken, string request, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.OperationApprovalRead> GetOperationApprovalAsync(string config, PermitSDK.Api.Secret elementsToken, string approval, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.AccessRequestListItem>> ListAccessRequestsAsync(string config, PermitSDK.Api.Secret elementsToken, PermitSDK.ElementsAccessRequestListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.AccessRequestListItem> ListAllAccessRequestsAsync(string config, PermitSDK.Api.Secret elementsToken, PermitSDK.ElementsAccessRequestListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.OperationApprovalListItem> ListAllOperationApprovalsAsync(string config, PermitSDK.Api.Secret elementsToken, PermitSDK.OperationApprovalListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.OperationApprovalListItem>> ListOperationApprovalsAsync(string config, PermitSDK.Api.Secret elementsToken, PermitSDK.OperationApprovalListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ElementsLogin> LoginAsUserAsync(string user, string tenant, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.AccessRequestRead> UpdateAccessRequestReviewerAsync(string config, PermitSDK.Api.Secret elementsToken, string request, PermitSDK.Api.AccessRequestReview review, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.OperationApprovalRead> UpdateOperationApprovalReviewerAsync(string config, PermitSDK.Api.Secret elementsToken, string approval, PermitSDK.Api.OperationApprovalReview review, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class EnvironmentsService
+    {
+        protected EnvironmentsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.EnvironmentRead> CopyAsync(string project, string environment, PermitSDK.Api.EnvironmentCopy copy, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.EnvironmentRead> CreateAsync(string project, PermitSDK.Api.EnvironmentCreate environment, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string project, string environment, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.EnvironmentRead> GetAsync(string project, string environment, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.TaskResultEnvironmentRead> GetCopyResultAsync(string project, string environment, string taskId, System.TimeSpan wait = default, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.EnvironmentWithStatistics> GetStatsAsync(string project, string environment, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.EnvironmentRead> ListAllAsync(string project, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.EnvironmentRead>> ListAsync(string project, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.TaskResultEnvironmentRead> StartCopyAsync(string project, string environment, PermitSDK.Api.EnvironmentCopy copy, System.TimeSpan wait = default, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.EnvironmentRead> UpdateAsync(string project, string environment, PermitSDK.Api.EnvironmentUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class GroupListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.GroupListOptions>
+    {
+        public GroupListOptions() { }
+        public string? Resource { get; init; }
+        public string? Search { get; init; }
+        public string? Tenant { get; init; }
+    }
+    public class GroupsService
+    {
+        protected GroupsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.GroupWithMembers> AssignRoleToGroupAsync(string group, PermitSDK.Api.GroupAddRole role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.GroupWithMembers> AssignUserToGroupAsync(string user, string group, PermitSDK.Api.GroupAssignUser assignment, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.GroupWithMembers> CreateAsync(PermitSDK.Api.GroupCreate group, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string group, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.GroupRead> GetAsync(string group, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.GroupWithMembers> JoinGroupAsync(string member, PermitSDK.Api.GroupAssignment group, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task LeaveGroupAsync(string member, PermitSDK.Api.GroupAssignment group, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.GroupRead> ListAllAsync(PermitSDK.GroupListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.GroupRead> ListAllChildrenAsync(string group, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.GroupRead> ListAllParentsAsync(string group, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.GroupRoleRead> ListAllRolesAsync(string group, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.GroupUserRead> ListAllUsersAsync(string group, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.GroupRead>> ListAsync(PermitSDK.GroupListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.GroupRead>> ListChildrenAsync(string group, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.GroupRead>> ListParentsAsync(string group, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.GroupRoleRead>> ListRolesAsync(string group, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.GroupUserRead>> ListUsersAsync(string group, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task RemoveRoleFromGroupAsync(string group, PermitSDK.Api.GroupAddRole role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task RemoveUserFromGroupAsync(string user, string group, PermitSDK.Api.GroupAssignUser assignment, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class ListOptions : System.IEquatable<PermitSDK.ListOptions>
+    {
+        public ListOptions() { }
+        public int Page { get; init; }
+        public int? PerPage { get; init; }
+    }
+    public sealed class LocalRoleAssignment : System.IEquatable<PermitSDK.LocalRoleAssignment>
+    {
+        public LocalRoleAssignment() { }
+        public string? ResourceInstance { get; init; }
+        public string Role { get; init; }
+        public string Tenant { get; init; }
+        public string User { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class LocalRoleAssignmentListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.LocalRoleAssignmentListOptions>
+    {
+        public LocalRoleAssignmentListOptions() { }
+        public string? Resource { get; init; }
+        public string? ResourceInstance { get; init; }
+        public string? Role { get; init; }
+        public string? Tenant { get; init; }
+        public string? User { get; init; }
+    }
+    public sealed class ObjectPermissions : System.IEquatable<PermitSDK.ObjectPermissions>
+    {
+        public ObjectPermissions() { }
+        public System.Collections.Generic.IReadOnlyList<string> Permissions { get; init; }
+        public PermitSDK.ResourceDetails? Resource { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string> Roles { get; init; }
+        public PermitSDK.TenantDetails? Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class OperationApprovalListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.OperationApprovalListOptions>
+    {
+        public OperationApprovalListOptions() { }
+        public string? Resource { get; init; }
+        public string? ResourceInstance { get; init; }
+        public PermitSDK.Api.RequestStatus? Status { get; init; }
+    }
+    public sealed class Page<T>
+    {
+        public Page() { }
+        public System.Collections.Generic.IReadOnlyList<T> Items { get; init; }
+        public int Number { get; init; }
+        public long? TotalCount { get; init; }
+        public override string ToString() { }
+    }
+    public class PdpsService
+    {
+        protected PdpsService() { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.PdpConfigRead> ListAllAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.PdpConfigRead>> ListAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.PdpDataRefreshResponse> RefreshAllAsync(PermitSDK.Api.PdpDataRefreshRequest request, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.PdpDataRefreshResponse> RefreshAsync(string pdpId, PermitSDK.Api.PdpDataRefreshRequest request, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class Permit : System.IDisposable
+    {
+        protected Permit() { }
+        public Permit(PermitSDK.PermitClientOptions options, Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) { }
+        public virtual PermitSDK.AccessRequestsService AccessRequests { get; }
+        public virtual PermitSDK.ApiKeysService ApiKeys { get; }
+        public virtual PermitSDK.AuditLogsService AuditLogs { get; }
+        public virtual PermitSDK.AuthZenService AuthZen { get; }
+        public virtual PermitSDK.ConditionSetRulesService ConditionSetRules { get; }
+        public virtual PermitSDK.ConditionSetsService ConditionSets { get; }
+        public virtual PermitSDK.ElementsService Elements { get; }
+        public virtual PermitSDK.ElementsConfigsService ElementsConfigs { get; }
+        public virtual PermitSDK.EnvironmentsService Environments { get; }
+        public virtual PermitSDK.GroupsService Groups { get; }
+        public virtual PermitSDK.PdpsService Pdps { get; }
+        public virtual PermitSDK.PolicyGuardsService PolicyGuards { get; }
+        public virtual PermitSDK.ProjectsService Projects { get; }
+        public virtual PermitSDK.ProxyConfigsService ProxyConfigs { get; }
+        public virtual PermitSDK.RelationshipTuplesService RelationshipTuples { get; }
+        public virtual PermitSDK.ResourceActionGroupsService ResourceActionGroups { get; }
+        public virtual PermitSDK.ResourceActionsService ResourceActions { get; }
+        public virtual PermitSDK.ResourceAttributesService ResourceAttributes { get; }
+        public virtual PermitSDK.ResourceInstancesService ResourceInstances { get; }
+        public virtual PermitSDK.ResourceRelationsService ResourceRelations { get; }
+        public virtual PermitSDK.ResourceRolesService ResourceRoles { get; }
+        public virtual PermitSDK.ResourcesService Resources { get; }
+        public virtual PermitSDK.RoleAssignmentsService RoleAssignments { get; }
+        public virtual PermitSDK.RolesService Roles { get; }
+        public virtual PermitSDK.TenantsService Tenants { get; }
+        public virtual PermitSDK.UserAttributesService UserAttributes { get; }
+        public virtual PermitSDK.UserInvitesService UserInvites { get; }
+        public virtual PermitSDK.UsersService Users { get; }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<bool>> BulkCheckAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.CheckRequest> checks, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<bool> CheckAsync(PermitSDK.User user, string action, PermitSDK.Resource resource, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.TenantDetails>> CheckInAllTenantsAsync(PermitSDK.User user, string action, PermitSDK.Resource resource, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<bool> CheckUrlAsync(PermitSDK.User user, string httpMethod, string url, string tenant, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public void Dispose() { }
+        protected virtual void Dispose(bool disposing) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<T>> FilterObjectsAsync<T>(PermitSDK.User user, string action, System.Collections.Generic.IReadOnlyList<T> objects, System.Func<T, PermitSDK.Resource> resourceOf, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.AuthorizedUsers> GetAuthorizedUsersAsync(string action, PermitSDK.Resource resource, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Scope> GetScopeAsync(System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.ObjectPermissions>> GetUserPermissionsAsync(PermitSDK.UserPermissionsQuery query, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.TenantDetails>> GetUserTenantsAsync(PermitSDK.User user, System.Collections.Generic.IReadOnlyDictionary<string, object?>? context = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.LocalRoleAssignment> ListAllLocalRoleAssignmentsAsync(PermitSDK.LocalRoleAssignmentListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.LocalRoleAssignment>> ListLocalRoleAssignmentsAsync(PermitSDK.LocalRoleAssignmentListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual PermitSDK.Permit WithScope(string project, string environment) { }
+        public virtual PermitSDK.Permit WithTimeout(System.TimeSpan timeout) { }
+        public static PermitSDK.Permit FromEnvironment(Microsoft.Extensions.Logging.ILoggerFactory? loggerFactory = null) { }
+    }
+    public class PermitApiException : PermitSDK.PermitException
+    {
+        public PermitApiException(string operation, int statusCode) { }
+        public System.Text.Json.JsonElement? AdditionalInfo { get; init; }
+        public string? Code { get; init; }
+        public string? Detail { get; init; }
+        public override string Message { get; }
+        public string? RequestId { get; init; }
+        public int StatusCode { get; }
+    }
+    public sealed class PermitClientOptions
+    {
+        public PermitClientOptions() { }
+        [System.Runtime.Serialization.IgnoreDataMember]
+        [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWriting)]
+        public string? ApiKey { get; set; }
+        public System.TimeSpan? ApiTimeout { get; set; }
+        public System.Uri? ApiUrl { get; set; }
+        [System.Runtime.Serialization.IgnoreDataMember]
+        [System.Text.Json.Serialization.JsonIgnore]
+        public System.Action<System.Net.Http.SocketsHttpHandler>? ConfigureHandler { get; set; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Context { get; set; }
+        public string? DefaultTenant { get; set; }
+        public string? Environment { get; set; }
+        public bool FactsViaPdp { get; set; }
+        public int MaxRetries { get; set; }
+        public System.TimeSpan? PdpTimeout { get; set; }
+        public System.Uri? PdpUrl { get; set; }
+        public string? Project { get; set; }
+        public PermitSDK.SyncPolicy? SyncPolicy { get; set; }
+        public System.TimeSpan Timeout { get; set; }
+        public System.TimeSpan? WaitForSync { get; set; }
+    }
+    public sealed class PermitConflictException : PermitSDK.PermitApiException
+    {
+        public PermitConflictException(string operation) { }
+    }
+    public class PermitConnectionException : PermitSDK.PermitException
+    {
+        public PermitConnectionException(string operation, string message, System.Exception? innerException = null) { }
+    }
+    public abstract class PermitException : System.Exception
+    {
+        public string Operation { get; }
+    }
+    public sealed class PermitFieldError
+    {
+        public PermitFieldError(string location, string message) { }
+        public string Location { get; }
+        public string Message { get; }
+        public string? Type { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PermitForbiddenException : PermitSDK.PermitApiException
+    {
+        public PermitForbiddenException(string operation) { }
+    }
+    public sealed class PermitNotFoundException : PermitSDK.PermitApiException
+    {
+        public PermitNotFoundException(string operation) { }
+    }
+    public sealed class PermitRateLimitedException : PermitSDK.PermitApiException
+    {
+        public PermitRateLimitedException(string operation) { }
+        public System.TimeSpan? RetryAfter { get; init; }
+    }
+    public sealed class PermitServerException : PermitSDK.PermitApiException
+    {
+        public PermitServerException(string operation, int statusCode = 500) { }
+    }
+    public sealed class PermitTimeoutException : PermitSDK.PermitConnectionException
+    {
+        public PermitTimeoutException(string operation, string message) { }
+    }
+    public sealed class PermitUnauthorizedException : PermitSDK.PermitApiException
+    {
+        public PermitUnauthorizedException(string operation) { }
+    }
+    public sealed class PermitUnexpectedResponseException : PermitSDK.PermitException
+    {
+        public PermitUnexpectedResponseException(string operation, string message, int statusCode) { }
+        public string? RequestId { get; init; }
+        public int StatusCode { get; }
+    }
+    public sealed class PermitValidationException : PermitSDK.PermitApiException
+    {
+        public PermitValidationException(string operation) { }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.PermitFieldError> Errors { get; init; }
+    }
+    public class PolicyGuardsService
+    {
+        protected PolicyGuardsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.TaskResultPolicyGuardScopeRead> AssociateProjectAsync(string scope, PermitSDK.Api.PolicyGuardScopeAssociate project, System.TimeSpan wait, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.TaskResultPolicyGuardScopeRead> CreateRuleAsync(string scope, PermitSDK.Api.PolicyGuardRuleCreate rule, System.TimeSpan wait, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.PolicyGuardScopeRead> CreateScopeAsync(PermitSDK.Api.PolicyGuardScopeCreate scope, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteRuleAsync(string scope, PermitSDK.Api.PolicyGuardRuleItem rule, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteScopeAsync(string scope, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DisassociateProjectAsync(string scope, PermitSDK.Api.PolicyGuardScopeAssociate project, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.PolicyGuardScopeRead> GetScopeAsync(string scope, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.PolicyGuardRuleRead> ListAllRulesAsync(string scope, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.PolicyGuardScopeRead> ListAllScopesAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.PolicyGuardRuleRead>> ListRulesAsync(string scope, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.PolicyGuardScopeRead>> ListScopesAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class ProjectsService
+    {
+        protected ProjectsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ProjectRead> CreateAsync(PermitSDK.Api.ProjectCreate project, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string project, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ProjectRead> GetAsync(string project, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ProjectRead> ListAllAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ProjectRead>> ListAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ProjectRead> UpdateAsync(string project, PermitSDK.Api.ProjectUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class ProxyConfigsService
+    {
+        protected ProxyConfigsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ProxyConfigRead> CreateAsync(PermitSDK.Api.ProxyConfigCreate proxyConfig, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string proxyConfig, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ProxyConfigRead> GetAsync(string proxyConfig, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ProxyConfigRead> ListAllAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ProxyConfigRead>> ListAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ProxyConfigRead> UpdateAsync(string proxyConfig, PermitSDK.Api.ProxyConfigUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class RelationshipTupleListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.RelationshipTupleListOptions>
+    {
+        public RelationshipTupleListOptions() { }
+        public bool IncludeTotalCount { get; init; }
+        public string? ObjectKey { get; init; }
+        public string? ObjectType { get; init; }
+        public string? Relation { get; init; }
+        public string? Subject { get; init; }
+        public string? SubjectType { get; init; }
+        public string? Tenant { get; init; }
+    }
+    public class RelationshipTuplesService
+    {
+        protected RelationshipTuplesService() { }
+        public virtual System.Threading.Tasks.Task BulkCreateAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.RelationshipTupleCreate> tuples, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task BulkDeleteAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.RelationshipTupleDelete> tuples, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RelationshipTupleRead> CreateAsync(PermitSDK.Api.RelationshipTupleCreate tuple, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(PermitSDK.Api.RelationshipTupleDelete tuple, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.RelationshipTupleRead> ListAllAsync(PermitSDK.RelationshipTupleListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.RelationshipTupleDetailedRead> ListAllDetailedAsync(PermitSDK.RelationshipTupleListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.RelationshipTupleRead>> ListAsync(PermitSDK.RelationshipTupleListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.RelationshipTupleDetailedRead>> ListDetailedAsync(PermitSDK.RelationshipTupleListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual PermitSDK.RelationshipTuplesService WithWaitForSync(System.TimeSpan timeout, PermitSDK.SyncPolicy? policy = default) { }
+    }
+    public sealed class Resource : System.IEquatable<PermitSDK.Resource>
+    {
+        public Resource(string type) { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Context { get; init; }
+        public string? Key { get; init; }
+        public string? Tenant { get; init; }
+        public string Type { get; }
+        public override string ToString() { }
+        public static PermitSDK.Resource FromString(string text) { }
+        public static PermitSDK.Resource op_Implicit(string text) { }
+    }
+    public sealed class ResourceActionGroupListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.ResourceActionGroupListOptions>
+    {
+        public ResourceActionGroupListOptions() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public override string ToString() { }
+    }
+    public class ResourceActionGroupsService
+    {
+        protected ResourceActionGroupsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceActionGroupRead> CreateAsync(string resource, PermitSDK.Api.ResourceActionGroupCreate actionGroup, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string resource, string actionGroup, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceActionGroupRead> GetAsync(string resource, string actionGroup, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ResourceActionGroupRead> ListAllAsync(string resource, PermitSDK.ResourceActionGroupListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ResourceActionGroupRead>> ListAsync(string resource, PermitSDK.ResourceActionGroupListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceActionGroupRead> UpdateAsync(string resource, string actionGroup, PermitSDK.Api.ResourceActionGroupUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class ResourceActionListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.ResourceActionListOptions>
+    {
+        public ResourceActionListOptions() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public override string ToString() { }
+    }
+    public class ResourceActionsService
+    {
+        protected ResourceActionsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceActionRead> CreateAsync(string resource, PermitSDK.Api.ResourceActionCreate action, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string resource, string action, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceActionRead> GetAsync(string resource, string action, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ResourceActionRead> ListAllAsync(string resource, PermitSDK.ResourceActionListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ResourceActionRead>> ListAsync(string resource, PermitSDK.ResourceActionListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceActionRead> UpdateAsync(string resource, string action, PermitSDK.Api.ResourceActionUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class ResourceAttributesService
+    {
+        protected ResourceAttributesService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceAttributeRead> CreateAsync(string resource, PermitSDK.Api.ResourceAttributeCreate attribute, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string resource, string attribute, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceAttributeRead> GetAsync(string resource, string attribute, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ResourceAttributeRead> ListAllAsync(string resource, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ResourceAttributeRead>> ListAsync(string resource, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceAttributeRead> UpdateAsync(string resource, string attribute, PermitSDK.Api.ResourceAttributeUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class ResourceDetails : System.IEquatable<PermitSDK.ResourceDetails>
+    {
+        public ResourceDetails() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement> Attributes { get; init; }
+        public string Key { get; init; }
+        public string Type { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceInstanceListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.ResourceInstanceListOptions>
+    {
+        public ResourceInstanceListOptions() { }
+        public bool IncludeTotalCount { get; init; }
+        public string? Resource { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Search { get; init; }
+        public string? Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public class ResourceInstancesService
+    {
+        protected ResourceInstancesService() { }
+        public virtual System.Threading.Tasks.Task BulkDeleteAsync(System.Collections.Generic.IReadOnlyList<string> instances, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task BulkReplaceAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.ResourceInstanceCreate> instances, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceInstanceRead> CreateAsync(PermitSDK.Api.ResourceInstanceCreate instance, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string instance, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceInstanceRead> GetAsync(string instance, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ResourceInstanceRead> ListAllAsync(PermitSDK.ResourceInstanceListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ResourceInstanceDetailedRead> ListAllDetailedAsync(PermitSDK.ResourceInstanceListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ResourceInstanceRead>> ListAsync(PermitSDK.ResourceInstanceListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ResourceInstanceDetailedRead>> ListDetailedAsync(PermitSDK.ResourceInstanceListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceInstanceRead> UpdateAsync(string instance, PermitSDK.Api.ResourceInstanceUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual PermitSDK.ResourceInstancesService WithWaitForSync(System.TimeSpan timeout, PermitSDK.SyncPolicy? policy = default) { }
+    }
+    public sealed class ResourceListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.ResourceListOptions>
+    {
+        public ResourceListOptions() { }
+        public bool IncludeBuiltIn { get; init; }
+        public bool IncludeTotalCount { get; init; }
+        public string? Search { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? TypeAttributes { get; init; }
+        public override string ToString() { }
+    }
+    public class ResourceRelationsService
+    {
+        protected ResourceRelationsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RelationRead> CreateAsync(string resource, PermitSDK.Api.RelationCreate relation, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string resource, string relation, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RelationRead> GetAsync(string resource, string relation, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.RelationRead> ListAllAsync(string resource, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.RelationRead>> ListAsync(string resource, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class ResourceRolesService
+    {
+        protected ResourceRolesService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRoleRead> AssignPermissionsAsync(string resource, string role, System.Collections.Generic.IReadOnlyList<string> permissions, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRoleRead> CreateAsync(string resource, PermitSDK.Api.ResourceRoleCreate role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.DerivedRoleRuleRead> CreateRoleDerivationAsync(string resource, string role, PermitSDK.Api.DerivedRoleRuleCreate rule, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string resource, string role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteRoleDerivationAsync(string resource, string role, PermitSDK.Api.DerivedRoleRuleDelete rule, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.Api.ResourceRoleRead>> GetAncestorsAsync(string resource, string role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRoleRead> GetAsync(string resource, string role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.Api.ResourceRoleRead>> GetDescendantsAsync(string resource, string role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ResourceRoleRead> ListAllAsync(string resource, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ResourceRoleRead>> ListAsync(string resource, PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRoleRead> RemovePermissionsAsync(string resource, string role, System.Collections.Generic.IReadOnlyList<string> permissions, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRoleRead> UpdateAsync(string resource, string role, PermitSDK.Api.ResourceRoleUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleDerivationSettings> UpdateRoleDerivationConditionsAsync(string resource, string role, PermitSDK.Api.RoleDerivationSettings conditions, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public class ResourcesService
+    {
+        protected ResourcesService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRead> CreateAsync(PermitSDK.Api.ResourceCreate resource, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string resource, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRead> GetAsync(string resource, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ResourceRead> ListAllAsync(PermitSDK.ResourceListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ResourceRead>> ListAsync(PermitSDK.ResourceListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRead> ReplaceAsync(string resource, PermitSDK.Api.ResourceReplace replacement, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceRead> UpdateAsync(string resource, PermitSDK.Api.ResourceUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class RoleAssignmentListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.RoleAssignmentListOptions>
+    {
+        public RoleAssignmentListOptions() { }
+        public bool IncludeTotalCount { get; init; }
+        public string? Resource { get; init; }
+        public string? ResourceInstance { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Roles { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Tenants { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Users { get; init; }
+        public override string ToString() { }
+    }
+    public class RoleAssignmentsService
+    {
+        protected RoleAssignmentsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleAssignmentRead> AssignAsync(PermitSDK.Api.RoleAssignmentCreate assignment, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.BulkRoleAssignmentReport> BulkAssignAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.RoleAssignmentCreate> assignments, PermitSDK.Api.MissingUserPolicy? missingUsers = default, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.BulkRoleUnassignmentReport> BulkUnassignAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.RoleAssignmentRemove> assignments, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.RoleAssignmentRead> ListAllAsync(PermitSDK.RoleAssignmentListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.RoleAssignmentDetailedRead> ListAllDetailedAsync(PermitSDK.RoleAssignmentListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.RoleAssignmentRead>> ListAsync(PermitSDK.RoleAssignmentListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.RoleAssignmentDetailedRead>> ListDetailedAsync(PermitSDK.RoleAssignmentListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task UnassignAsync(PermitSDK.Api.RoleAssignmentRemove assignment, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual PermitSDK.RoleAssignmentsService WithWaitForSync(System.TimeSpan timeout, PermitSDK.SyncPolicy? policy = default) { }
+    }
+    public sealed class RoleListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.RoleListOptions>
+    {
+        public RoleListOptions() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool IncludeTotalCount { get; init; }
+        public string? Search { get; init; }
+        public override string ToString() { }
+    }
+    public class RolesService
+    {
+        protected RolesService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleRead> AssignPermissionsAsync(string role, System.Collections.Generic.IReadOnlyList<string> permissions, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleCreateBulkOperationResult> BulkReplaceAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.RoleCreateBulk> roles, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleRead> CreateAsync(PermitSDK.Api.RoleCreate role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.Api.RoleRead>> GetAncestorsAsync(string role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleRead> GetAsync(string role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<PermitSDK.Api.RoleRead>> GetDescendantsAsync(string role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.RoleRead> ListAllAsync(PermitSDK.RoleListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.RoleRead>> ListAsync(PermitSDK.RoleListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleRead> RemovePermissionsAsync(string role, System.Collections.Generic.IReadOnlyList<string> permissions, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleRead> UpdateAsync(string role, PermitSDK.Api.RoleUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class Scope : System.IEquatable<PermitSDK.Scope>
+    {
+        public Scope() { }
+        public string? Environment { get; init; }
+        public string? Project { get; init; }
+    }
+    public enum SyncPolicy
+    {
+        Ignore = 0,
+        Fail = 1,
+    }
+    public sealed class TenantDetails : System.IEquatable<PermitSDK.TenantDetails>
+    {
+        public TenantDetails() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement> Attributes { get; init; }
+        public string Key { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class TenantListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.TenantListOptions>
+    {
+        public TenantListOptions() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool IncludeTotalCount { get; init; }
+        public string? Search { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class TenantUserListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.TenantUserListOptions>
+    {
+        public TenantUserListOptions() { }
+        public bool IncludeResourceInstanceRoles { get; init; }
+        public string? Role { get; init; }
+        public string? Search { get; init; }
+        public override string ToString() { }
+    }
+    public class TenantsService
+    {
+        protected TenantsService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.UserRead> AddUserAsync(string tenant, PermitSDK.Api.UserCreate user, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task BulkCreateAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.TenantCreate> tenants, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task BulkDeleteAsync(System.Collections.Generic.IReadOnlyList<string> tenants, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.TenantRead> CreateAsync(PermitSDK.Api.TenantCreate tenant, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string tenant, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.TenantRead> GetAsync(string tenant, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.TenantRead> ListAllAsync(PermitSDK.TenantListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.UserRead> ListAllTenantUsersAsync(string tenant, PermitSDK.TenantUserListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.TenantRead>> ListAsync(PermitSDK.TenantListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.UserRead>> ListTenantUsersAsync(string tenant, PermitSDK.TenantUserListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task RemoveUserAsync(string tenant, string user, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.TenantRead> UpdateAsync(string tenant, PermitSDK.Api.TenantUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual PermitSDK.TenantsService WithWaitForSync(System.TimeSpan timeout, PermitSDK.SyncPolicy? policy = default) { }
+    }
+    public sealed class User : System.IEquatable<PermitSDK.User>
+    {
+        public User(string key) { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public string? Email { get; init; }
+        public string? FirstName { get; init; }
+        public string Key { get; }
+        public string? LastName { get; init; }
+        public override string ToString() { }
+        public static PermitSDK.User FromString(string key) { }
+        public static PermitSDK.User op_Implicit(string key) { }
+    }
+    public class UserAttributesService
+    {
+        protected UserAttributesService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceAttributeRead> CreateAsync(PermitSDK.Api.ResourceAttributeCreate attribute, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string attribute, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceAttributeRead> GetAsync(string attribute, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.ResourceAttributeRead> ListAllAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.ResourceAttributeRead>> ListAsync(PermitSDK.ListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.ResourceAttributeRead> UpdateAsync(string attribute, PermitSDK.Api.ResourceAttributeUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class UserInviteListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.UserInviteListOptions>
+    {
+        public UserInviteListOptions() { }
+        public string? Role { get; init; }
+        public string? Search { get; init; }
+        public string? Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public class UserInvitesService
+    {
+        protected UserInvitesService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.UserRead> ApproveAsync(string invite, PermitSDK.Api.UserInviteApprove approval, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.UserInviteRead> CreateAsync(PermitSDK.Api.UserInviteCreate invite, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string invite, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.UserInviteRead> GetAsync(string invite, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.UserInviteRead> ListAllAsync(PermitSDK.UserInviteListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.UserInviteRead>> ListAsync(PermitSDK.UserInviteListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.UserInviteRead> UpdateAsync(string invite, PermitSDK.Api.UserInviteUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+    }
+    public sealed class UserListOptions : PermitSDK.ListOptions, System.IEquatable<PermitSDK.UserListOptions>
+    {
+        public UserListOptions() { }
+        public bool IncludeResourceInstanceRoles { get; init; }
+        public string? Role { get; init; }
+        public string? Search { get; init; }
+        public PermitSDK.Api.SearchOperator? SearchOperator { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserPermissionsQuery : System.IEquatable<PermitSDK.UserPermissionsQuery>
+    {
+        public UserPermissionsQuery(PermitSDK.User user) { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Context { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ResourceTypes { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Resources { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Tenants { get; init; }
+        public PermitSDK.User User { get; }
+        public override string ToString() { }
+    }
+    public sealed class UserSyncResult : System.IEquatable<PermitSDK.UserSyncResult>
+    {
+        public UserSyncResult() { }
+        public required bool Created { get; init; }
+        public required PermitSDK.Api.UserRead User { get; init; }
+    }
+    public class UsersService
+    {
+        protected UsersService() { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.RoleAssignmentRead> AssignRoleAsync(string user, PermitSDK.Api.UserRoleCreate role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task BulkCreateAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.UserCreate> users, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task BulkDeleteAsync(System.Collections.Generic.IReadOnlyList<string> users, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task BulkReplaceAsync(System.Collections.Generic.IReadOnlyList<PermitSDK.Api.UserCreate> users, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.UserRead> CreateAsync(PermitSDK.Api.UserCreate user, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task DeleteAsync(string user, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.UserRead> GetAsync(string user, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.RoleAssignmentRead> ListAllAssignedRolesAsync(string user, string? tenant = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Collections.Generic.IAsyncEnumerable<PermitSDK.Api.UserRead> ListAllAsync(PermitSDK.UserListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Page<PermitSDK.Api.UserRead>> ListAsync(PermitSDK.UserListOptions? options = null, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.UserSyncResult> SyncAsync(PermitSDK.Api.UserCreate user, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task UnassignRoleAsync(string user, PermitSDK.Api.UserRoleRemove role, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual System.Threading.Tasks.Task<PermitSDK.Api.UserRead> UpdateAsync(string user, PermitSDK.Api.UserUpdate update, System.Threading.CancellationToken cancellationToken = default) { }
+        public virtual PermitSDK.UsersService WithWaitForSync(System.TimeSpan timeout, PermitSDK.SyncPolicy? policy = default) { }
+    }
+}
+namespace PermitSDK.Api
+{
+    public sealed class AccessRequestCreateDetails : System.IEquatable<PermitSDK.Api.AccessRequestCreateDetails>
+    {
+        public AccessRequestCreateDetails() { }
+        public string? Resource { get; init; }
+        public string? ResourceInstance { get; init; }
+        public required string Role { get; init; }
+        public required string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AccessRequestDetails : System.IEquatable<PermitSDK.Api.AccessRequestDetails>
+    {
+        public AccessRequestDetails() { }
+        public string? ElementsConfigId { get; init; }
+        public string Resource { get; init; }
+        public string? ResourceInstance { get; init; }
+        public string Role { get; init; }
+        public string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AccessRequestListItem : System.IEquatable<PermitSDK.Api.AccessRequestListItem>
+    {
+        public AccessRequestListItem() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public PermitSDK.Api.AccessRequestDetails Details { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string? Reason { get; init; }
+        public string? RequestingUserEmail { get; init; }
+        public string? RequestingUserFirstName { get; init; }
+        public string? RequestingUserId { get; init; }
+        public string? RequestingUserLastName { get; init; }
+        public System.DateTimeOffset? ReviewedAt { get; init; }
+        public string? ReviewerComment { get; init; }
+        public string? ReviewerUserId { get; init; }
+        public PermitSDK.Api.RequestStatus Status { get; init; }
+        public PermitSDK.Api.RequestType Type { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AccessRequestRead : System.IEquatable<PermitSDK.Api.AccessRequestRead>
+    {
+        public AccessRequestRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public PermitSDK.Api.AccessRequestDetails Details { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string? Reason { get; init; }
+        public string? RequestingUserId { get; init; }
+        public System.DateTimeOffset? ReviewedAt { get; init; }
+        public string? ReviewerComment { get; init; }
+        public string? ReviewerUserId { get; init; }
+        public PermitSDK.Api.RequestStatus Status { get; init; }
+        public PermitSDK.Api.RequestType Type { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AccessRequestReview : System.IEquatable<PermitSDK.Api.AccessRequestReview>
+    {
+        public AccessRequestReview() { }
+        public string? ReviewerComment { get; init; }
+        public string? Role { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AccessRequestReviewDeny : System.IEquatable<PermitSDK.Api.AccessRequestReviewDeny>
+    {
+        public AccessRequestReviewDeny() { }
+        public string? ReviewerComment { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AccessRequestUserCreate : System.IEquatable<PermitSDK.Api.AccessRequestUserCreate>
+    {
+        public AccessRequestUserCreate() { }
+        public required PermitSDK.Api.AccessRequestCreateDetails Details { get; init; }
+        public string? Reason { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ActionBlockEditable : System.IEquatable<PermitSDK.Api.ActionBlockEditable>
+    {
+        public ActionBlockEditable() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public string? Description { get; init; }
+        public string? Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ActionBlockRead : System.IEquatable<PermitSDK.Api.ActionBlockRead>
+    {
+        public ActionBlockRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public string Id { get; init; }
+        public string? Key { get; init; }
+        public string? Name { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct ApiErrorCode : System.IEquatable<PermitSDK.Api.ApiErrorCode>
+    {
+        public ApiErrorCode(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.ApiErrorCode AttributeUsedByFlags { get; }
+        public static PermitSDK.Api.ApiErrorCode ConcurrentOperationDisallowed { get; }
+        public static PermitSDK.Api.ApiErrorCode ConditionSetOverDepth { get; }
+        public static PermitSDK.Api.ApiErrorCode DuplicateEntity { get; }
+        public static PermitSDK.Api.ApiErrorCode EmptyDecisionLogs { get; }
+        public static PermitSDK.Api.ApiErrorCode FlagsDecideUse { get; }
+        public static PermitSDK.Api.ApiErrorCode FlagsExist { get; }
+        public static PermitSDK.Api.ApiErrorCode FlagsNotCopied { get; }
+        public static PermitSDK.Api.ApiErrorCode ForbiddenAccess { get; }
+        public static PermitSDK.Api.ApiErrorCode InvalidInput { get; }
+        public static PermitSDK.Api.ApiErrorCode InvalidJwksConfiguration { get; }
+        public static PermitSDK.Api.ApiErrorCode InvalidPermissionFormat { get; }
+        public static PermitSDK.Api.ApiErrorCode InvalidPolicyRepoStatus { get; }
+        public static PermitSDK.Api.ApiErrorCode InvalidSmtpConfiguration { get; }
+        public static PermitSDK.Api.ApiErrorCode KeyScope { get; }
+        public static PermitSDK.Api.ApiErrorCode MismatchAttributesTypes { get; }
+        public static PermitSDK.Api.ApiErrorCode MismatchRelationType { get; }
+        public static PermitSDK.Api.ApiErrorCode MismatchResourceInstancesTenants { get; }
+        public static PermitSDK.Api.ApiErrorCode MissingPermissions { get; }
+        public static PermitSDK.Api.ApiErrorCode MissingRequestAttribute { get; }
+        public static PermitSDK.Api.ApiErrorCode MissingResourceAttribute { get; }
+        public static PermitSDK.Api.ApiErrorCode NotFound { get; }
+        public static PermitSDK.Api.ApiErrorCode NotProvisioned { get; }
+        public static PermitSDK.Api.ApiErrorCode PaginationSizeOverreached { get; }
+        public static PermitSDK.Api.ApiErrorCode PolicyBuildNotRecorded { get; }
+        public static PermitSDK.Api.ApiErrorCode PolicyGuardProtected { get; }
+        public static PermitSDK.Api.ApiErrorCode Unauthorized { get; }
+        public static PermitSDK.Api.ApiErrorCode UnexpectedError { get; }
+        public static PermitSDK.Api.ApiErrorCode UnsupportedAttributeType { get; }
+        public static PermitSDK.Api.ApiErrorCode UseTheFlagsApi { get; }
+        public override string ToString() { }
+    }
+    public sealed class ApiKeyCreate : System.IEquatable<PermitSDK.Api.ApiKeyCreate>
+    {
+        public ApiKeyCreate() { }
+        public PermitSDK.Api.MemberAccessLevel? AccessLevel { get; init; }
+        public string? EnvironmentId { get; init; }
+        public string? Name { get; init; }
+        public PermitSDK.Api.ApiKeyObjectType? ObjectType { get; init; }
+        public required string OrganizationId { get; init; }
+        public PermitSDK.Api.ApiKeyOwnerType? OwnerType { get; init; }
+        public string? ProjectId { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct ApiKeyObjectType : System.IEquatable<PermitSDK.Api.ApiKeyObjectType>
+    {
+        public ApiKeyObjectType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.ApiKeyObjectType Env { get; }
+        public static PermitSDK.Api.ApiKeyObjectType Org { get; }
+        public static PermitSDK.Api.ApiKeyObjectType Project { get; }
+        public override string ToString() { }
+    }
+    public readonly struct ApiKeyOwnerType : System.IEquatable<PermitSDK.Api.ApiKeyOwnerType>
+    {
+        public ApiKeyOwnerType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.ApiKeyOwnerType Elements { get; }
+        public static PermitSDK.Api.ApiKeyOwnerType Member { get; }
+        public static PermitSDK.Api.ApiKeyOwnerType NatsPdpConfig { get; }
+        public static PermitSDK.Api.ApiKeyOwnerType PdpConfig { get; }
+        public override string ToString() { }
+    }
+    public sealed class ApiKeyRead : System.IEquatable<PermitSDK.Api.ApiKeyRead>
+    {
+        public ApiKeyRead() { }
+        public PermitSDK.Api.MemberAccessLevel AccessLevel { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public PermitSDK.Api.EnvironmentRead? Environment { get; init; }
+        public string? EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public System.DateTimeOffset? LastUsedAt { get; init; }
+        public string? Name { get; init; }
+        public PermitSDK.Api.ApiKeyObjectType ObjectType { get; init; }
+        public string OrganizationId { get; init; }
+        public PermitSDK.Api.ApiKeyOwnerType OwnerType { get; init; }
+        public PermitSDK.Api.ProjectRead? Project { get; init; }
+        public string? ProjectId { get; init; }
+        public PermitSDK.Api.Secret? Secret { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AttributeBlockEditable : System.IEquatable<PermitSDK.Api.AttributeBlockEditable>
+    {
+        public AttributeBlockEditable() { }
+        public bool ClearDescription { get; init; }
+        public string? Description { get; init; }
+        public required PermitSDK.Api.AttributeType Type { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AttributeBlockRead : System.IEquatable<PermitSDK.Api.AttributeBlockRead>
+    {
+        public AttributeBlockRead() { }
+        public string? Description { get; init; }
+        public string Id { get; init; }
+        public string? Key { get; init; }
+        public PermitSDK.Api.AttributeType Type { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct AttributeType : System.IEquatable<PermitSDK.Api.AttributeType>
+    {
+        public AttributeType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.AttributeType Array { get; }
+        public static PermitSDK.Api.AttributeType Bool { get; }
+        public static PermitSDK.Api.AttributeType Json { get; }
+        public static PermitSDK.Api.AttributeType Number { get; }
+        public static PermitSDK.Api.AttributeType Object { get; }
+        public static PermitSDK.Api.AttributeType ObjectArray { get; }
+        public static PermitSDK.Api.AttributeType String { get; }
+        public static PermitSDK.Api.AttributeType Time { get; }
+        public override string ToString() { }
+    }
+    public sealed class AuditLogAction : System.IEquatable<PermitSDK.Api.AuditLogAction>
+    {
+        public AuditLogAction() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string? Name { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuditLogDetailedRead : System.IEquatable<PermitSDK.Api.AuditLogDetailedRead>
+    {
+        public AuditLogDetailedRead() { }
+        public string? Action { get; init; }
+        public System.Text.Json.JsonElement? Context { get; init; }
+        public bool? Decision { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public System.Text.Json.JsonElement? Input { get; init; }
+        public PermitSDK.Api.AuditLogObjects? Objects { get; init; }
+        public string OrganizationId { get; init; }
+        public string? PdpConfigId { get; init; }
+        public string ProjectId { get; init; }
+        public string? Query { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement> RawData { get; init; }
+        public string? ResourceType { get; init; }
+        public System.Text.Json.JsonElement? Result { get; init; }
+        public string? Tenant { get; init; }
+        public System.DateTimeOffset Timestamp { get; init; }
+        public string? UserEmail { get; init; }
+        public string? UserKey { get; init; }
+        public string? UserName { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuditLogObjects : System.IEquatable<PermitSDK.Api.AuditLogObjects>
+    {
+        public AuditLogObjects() { }
+        public PermitSDK.Api.AuditLogAction? ActionObject { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? EnvironmentObject { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? OrganizationObject { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? PdpConfigObject { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? ProjectObject { get; init; }
+        public PermitSDK.Api.AuditLogResource? ResourceTypeObject { get; init; }
+        public PermitSDK.Api.AuditLogTenant? TenantObject { get; init; }
+        public PermitSDK.Api.AuditLogUser? UserObject { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct AuditLogQueryType : System.IEquatable<PermitSDK.Api.AuditLogQueryType>
+    {
+        public AuditLogQueryType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.AuditLogQueryType Check { get; }
+        public static PermitSDK.Api.AuditLogQueryType GetAuthorizedUsers { get; }
+        public static PermitSDK.Api.AuditLogQueryType GetUserPermissions { get; }
+        public static PermitSDK.Api.AuditLogQueryType None { get; }
+        public override string ToString() { }
+    }
+    public sealed class AuditLogRead : System.IEquatable<PermitSDK.Api.AuditLogRead>
+    {
+        public AuditLogRead() { }
+        public string? Action { get; init; }
+        public System.Text.Json.JsonElement? Context { get; init; }
+        public bool? Decision { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public System.Text.Json.JsonElement? Input { get; init; }
+        public string OrganizationId { get; init; }
+        public string? PdpConfigId { get; init; }
+        public string ProjectId { get; init; }
+        public string? Query { get; init; }
+        public string? ResourceType { get; init; }
+        public System.Text.Json.JsonElement? Result { get; init; }
+        public string? Tenant { get; init; }
+        public System.DateTimeOffset Timestamp { get; init; }
+        public string? UserEmail { get; init; }
+        public string? UserKey { get; init; }
+        public string? UserName { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuditLogResource : System.IEquatable<PermitSDK.Api.AuditLogResource>
+    {
+        public AuditLogResource() { }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.AuditLogResourceAttribute>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string? Name { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuditLogResourceAttribute : System.IEquatable<PermitSDK.Api.AuditLogResourceAttribute>
+    {
+        public AuditLogResourceAttribute() { }
+        public string Key { get; init; }
+        public PermitSDK.Api.AttributeType Type { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuditLogTenant : System.IEquatable<PermitSDK.Api.AuditLogTenant>
+    {
+        public AuditLogTenant() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string? Name { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class AuditLogUser : System.IEquatable<PermitSDK.Api.AuditLogUser>
+    {
+        public AuditLogUser() { }
+        public System.Collections.Generic.IReadOnlyList<string>? AssignedRoles { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Email { get; init; }
+        public string? FirstName { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string? LastName { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct AuthMechanism : System.IEquatable<PermitSDK.Api.AuthMechanism>
+    {
+        public AuthMechanism(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.AuthMechanism Basic { get; }
+        public static PermitSDK.Api.AuthMechanism Bearer { get; }
+        public static PermitSDK.Api.AuthMechanism Headers { get; }
+        public override string ToString() { }
+    }
+    public sealed class BulkRoleAssignmentReport : System.IEquatable<PermitSDK.Api.BulkRoleAssignmentReport>
+    {
+        public BulkRoleAssignmentReport() { }
+        public long AssignmentsCreated { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class BulkRoleUnassignmentReport : System.IEquatable<PermitSDK.Api.BulkRoleUnassignmentReport>
+    {
+        public BulkRoleUnassignmentReport() { }
+        public long AssignmentsRemoved { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ConditionSetCreate : System.IEquatable<PermitSDK.Api.ConditionSetCreate>
+    {
+        public ConditionSetCreate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Conditions { get; init; }
+        public string? Description { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public string? ParentId { get; init; }
+        public string? ResourceId { get; init; }
+        public PermitSDK.Api.ConditionSetType? Type { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ConditionSetRead : System.IEquatable<PermitSDK.Api.ConditionSetRead>
+    {
+        public ConditionSetRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement> Conditions { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public string? ParentId { get; init; }
+        public string ProjectId { get; init; }
+        public PermitSDK.Api.ConditionSetRenderIssueRead? RenderIssue { get; init; }
+        public PermitSDK.Api.ResourceRead? Resource { get; init; }
+        public string? ResourceId { get; init; }
+        public PermitSDK.Api.ConditionSetType Type { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ConditionSetRenderIssueRead : System.IEquatable<PermitSDK.Api.ConditionSetRenderIssueRead>
+    {
+        public ConditionSetRenderIssueRead() { }
+        public PermitSDK.Api.RenderIssueCode Code { get; init; }
+        public string Message { get; init; }
+        public System.DateTimeOffset Since { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ConditionSetRuleCreate : System.IEquatable<PermitSDK.Api.ConditionSetRuleCreate>
+    {
+        public ConditionSetRuleCreate() { }
+        public bool? IsResource { get; init; }
+        public bool? IsRole { get; init; }
+        public required string Permission { get; init; }
+        public required string ResourceSet { get; init; }
+        public required string UserSet { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ConditionSetRuleRead : System.IEquatable<PermitSDK.Api.ConditionSetRuleRead>
+    {
+        public ConditionSetRuleRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string OrganizationId { get; init; }
+        public string Permission { get; init; }
+        public string ProjectId { get; init; }
+        public string ResourceSet { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public string UserSet { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ConditionSetRuleRemove : System.IEquatable<PermitSDK.Api.ConditionSetRuleRemove>
+    {
+        public ConditionSetRuleRemove() { }
+        public bool? IsResource { get; init; }
+        public bool? IsRole { get; init; }
+        public required string Permission { get; init; }
+        public required string ResourceSet { get; init; }
+        public required string UserSet { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct ConditionSetType : System.IEquatable<PermitSDK.Api.ConditionSetType>
+    {
+        public ConditionSetType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.ConditionSetType Resourceset { get; }
+        public static PermitSDK.Api.ConditionSetType Userset { get; }
+        public override string ToString() { }
+    }
+    public sealed class ConditionSetUpdate : System.IEquatable<PermitSDK.Api.ConditionSetUpdate>
+    {
+        public ConditionSetUpdate() { }
+        public bool ClearDescription { get; init; }
+        public bool ClearParentId { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Conditions { get; init; }
+        public string? Description { get; init; }
+        public string? Name { get; init; }
+        public string? ParentId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class DerivedRoleBlockEdit : System.IEquatable<PermitSDK.Api.DerivedRoleBlockEdit>
+    {
+        public DerivedRoleBlockEdit() { }
+        public PermitSDK.Api.RoleDerivationSettings? Settings { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.DerivedRoleRuleCreate>? UsersWithRole { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class DerivedRoleBlockRead : System.IEquatable<PermitSDK.Api.DerivedRoleBlockRead>
+    {
+        public DerivedRoleBlockRead() { }
+        public string Id { get; init; }
+        public PermitSDK.Api.RoleDerivationSettings? Settings { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.DerivedRoleRuleRead> UsersWithRole { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class DerivedRoleRuleCreate : System.IEquatable<PermitSDK.Api.DerivedRoleRuleCreate>
+    {
+        public DerivedRoleRuleCreate() { }
+        public required string LinkedByRelation { get; init; }
+        public required string OnResource { get; init; }
+        public required string Role { get; init; }
+        public PermitSDK.Api.RoleDerivationSettings? Settings { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class DerivedRoleRuleDelete : System.IEquatable<PermitSDK.Api.DerivedRoleRuleDelete>
+    {
+        public DerivedRoleRuleDelete() { }
+        public required string LinkedByRelation { get; init; }
+        public required string OnResource { get; init; }
+        public required string Role { get; init; }
+        public PermitSDK.Api.RoleDerivationSettings? Settings { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class DerivedRoleRuleRead : System.IEquatable<PermitSDK.Api.DerivedRoleRuleRead>
+    {
+        public DerivedRoleRuleRead() { }
+        public string LinkedByRelation { get; init; }
+        public string OnResource { get; init; }
+        public string RelationId { get; init; }
+        public string ResourceId { get; init; }
+        public string Role { get; init; }
+        public string RoleId { get; init; }
+        public PermitSDK.Api.RoleDerivationSettings? Settings { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ElementsConfigCreate : System.IEquatable<PermitSDK.Api.ElementsConfigCreate>
+    {
+        public ElementsConfigCreate() { }
+        public required PermitSDK.Api.ElementsType ElementsType { get; init; }
+        public bool? EmailNotifications { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public required System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IReadOnlyList<string>> RolesToLevels { get; init; }
+        public required System.Collections.Generic.IReadOnlyDictionary<string, object?> Settings { get; init; }
+        public PermitSDK.Api.WebhookCreateWithElements? Webhook { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ElementsConfigRead : System.IEquatable<PermitSDK.Api.ElementsConfigRead>
+    {
+        public ElementsConfigRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public PermitSDK.Api.ElementsType ElementsType { get; init; }
+        public bool EmailNotifications { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public bool IsActive { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IReadOnlyList<PermitSDK.Api.PermissionLevelRoleRead>> RolesToLevels { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement> Settings { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public PermitSDK.Api.WebhookRead? Webhook { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ElementsConfigUpdate : System.IEquatable<PermitSDK.Api.ElementsConfigUpdate>
+    {
+        public ElementsConfigUpdate() { }
+        public PermitSDK.Api.ElementsType? ElementsType { get; init; }
+        public bool? EmailNotifications { get; init; }
+        public string? Name { get; init; }
+        public required System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IReadOnlyList<string>> RolesToLevels { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Settings { get; init; }
+        public PermitSDK.Api.WebhookUpdate? Webhook { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ElementsLogin : System.IEquatable<PermitSDK.Api.ElementsLogin>
+    {
+        public ElementsLogin() { }
+        public PermitSDK.Api.Secret? ElementsToken { get; init; }
+        public string? Error { get; init; }
+        public long? ErrorCode { get; init; }
+        public string? Extra { get; init; }
+        public PermitSDK.Api.Secret RedirectUrl { get; init; }
+        public PermitSDK.Api.Secret? Token { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct ElementsType : System.IEquatable<PermitSDK.Api.ElementsType>
+    {
+        public ElementsType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.ElementsType ApprovalFlow { get; }
+        public static PermitSDK.Api.ElementsType ApprovalManagement { get; }
+        public static PermitSDK.Api.ElementsType AuditLog { get; }
+        public static PermitSDK.Api.ElementsType OperationApproval { get; }
+        public static PermitSDK.Api.ElementsType UserManagement { get; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentCopy : System.IEquatable<PermitSDK.Api.EnvironmentCopy>
+    {
+        public EnvironmentCopy() { }
+        public PermitSDK.Api.EnvironmentCopyConflictStrategy? ConflictStrategy { get; init; }
+        public bool? DeleteTargetOnlyConditionSets { get; init; }
+        public PermitSDK.Api.EnvironmentCopyScope? Scope { get; init; }
+        public required PermitSDK.Api.EnvironmentCopyTarget TargetEnvironment { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct EnvironmentCopyConflictStrategy : System.IEquatable<PermitSDK.Api.EnvironmentCopyConflictStrategy>
+    {
+        public EnvironmentCopyConflictStrategy(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.EnvironmentCopyConflictStrategy Fail { get; }
+        public static PermitSDK.Api.EnvironmentCopyConflictStrategy Overwrite { get; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentCopyScope : System.IEquatable<PermitSDK.Api.EnvironmentCopyScope>
+    {
+        public EnvironmentCopyScope() { }
+        public PermitSDK.Api.EnvironmentCopyScopeFilters? CustomPolicies { get; init; }
+        public PermitSDK.Api.EnvironmentCopyScopeFilters? ResourceSets { get; init; }
+        public PermitSDK.Api.EnvironmentCopyScopeFilters? Resources { get; init; }
+        public PermitSDK.Api.EnvironmentCopyScopeFilters? Roles { get; init; }
+        public PermitSDK.Api.EnvironmentCopyScopeFilters? UserSets { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentCopyScopeFilters : System.IEquatable<PermitSDK.Api.EnvironmentCopyScopeFilters>
+    {
+        public EnvironmentCopyScopeFilters() { }
+        public System.Collections.Generic.IReadOnlyList<string>? Exclude { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Include { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentCopyTarget : System.IEquatable<PermitSDK.Api.EnvironmentCopyTarget>
+    {
+        public EnvironmentCopyTarget() { }
+        public string? Existing { get; init; }
+        public PermitSDK.Api.EnvironmentCreate? NewEnvironment { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentCreate : System.IEquatable<PermitSDK.Api.EnvironmentCreate>
+    {
+        public EnvironmentCreate() { }
+        public string? CustomBranchName { get; init; }
+        public string? Description { get; init; }
+        public PermitSDK.Api.JwksConfig? Jwks { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Settings { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentRead : System.IEquatable<PermitSDK.Api.EnvironmentRead>
+    {
+        public EnvironmentRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? CustomBranchName { get; init; }
+        public string? Description { get; init; }
+        public string? EmailConfiguration { get; init; }
+        public string Id { get; init; }
+        public PermitSDK.Api.JwksConfig? Jwks { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? JwksUnpinned { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Settings { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentStatistics : System.IEquatable<PermitSDK.Api.EnvironmentStatistics>
+    {
+        public EnvironmentStatistics() { }
+        public bool HasDecisionLogs { get; init; }
+        public long Mau { get; init; }
+        public long Policies { get; init; }
+        public long Resources { get; init; }
+        public long Roles { get; init; }
+        public long Tenants { get; init; }
+        public long Users { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentUpdate : System.IEquatable<PermitSDK.Api.EnvironmentUpdate>
+    {
+        public EnvironmentUpdate() { }
+        public bool ClearCustomBranchName { get; init; }
+        public bool ClearDescription { get; init; }
+        public bool ClearJwks { get; init; }
+        public bool ClearSettings { get; init; }
+        public string? CustomBranchName { get; init; }
+        public string? Description { get; init; }
+        public PermitSDK.Api.JwksConfig? Jwks { get; init; }
+        public string? Name { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Settings { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class EnvironmentWithStatistics : System.IEquatable<PermitSDK.Api.EnvironmentWithStatistics>
+    {
+        public EnvironmentWithStatistics() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? CustomBranchName { get; init; }
+        public string? Description { get; init; }
+        public string Id { get; init; }
+        public PermitSDK.Api.JwksConfig? Jwks { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? JwksUnpinned { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.PdpConfigRead> PdpConfigs { get; init; }
+        public string ProjectId { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Settings { get; init; }
+        public PermitSDK.Api.EnvironmentStatistics Stats { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ErrorDetails : System.IEquatable<PermitSDK.Api.ErrorDetails>
+    {
+        public ErrorDetails() { }
+        public System.Text.Json.JsonElement? AdditionalInfo { get; init; }
+        public PermitSDK.Api.ApiErrorCode ErrorCode { get; init; }
+        public string Id { get; init; }
+        public string Message { get; init; }
+        public string? SupportLink { get; init; }
+        public string Title { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupAddRole : System.IEquatable<PermitSDK.Api.GroupAddRole>
+    {
+        public GroupAddRole() { }
+        public required string Resource { get; init; }
+        public required string ResourceInstance { get; init; }
+        public required string Role { get; init; }
+        public required string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupAssignUser : System.IEquatable<PermitSDK.Api.GroupAssignUser>
+    {
+        public GroupAssignUser() { }
+        public required string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupAssignment : System.IEquatable<PermitSDK.Api.GroupAssignment>
+    {
+        public GroupAssignment() { }
+        public required string GroupInstanceKey { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupCreate : System.IEquatable<PermitSDK.Api.GroupCreate>
+    {
+        public GroupCreate() { }
+        public required string GroupInstanceKey { get; init; }
+        public string? GroupResourceTypeKey { get; init; }
+        public required string GroupTenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupRead : System.IEquatable<PermitSDK.Api.GroupRead>
+    {
+        public GroupRead() { }
+        public string GroupInstanceKey { get; init; }
+        public string? GroupResourceTypeKey { get; init; }
+        public string GroupTenant { get; init; }
+        public string Id { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupRoleRead : System.IEquatable<PermitSDK.Api.GroupRoleRead>
+    {
+        public GroupRoleRead() { }
+        public string Key { get; init; }
+        public PermitSDK.Api.GroupRoleResource Resource { get; init; }
+        public PermitSDK.Api.GroupRoleResource ResourceInstance { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupRoleResource : System.IEquatable<PermitSDK.Api.GroupRoleResource>
+    {
+        public GroupRoleResource() { }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupUserRead : System.IEquatable<PermitSDK.Api.GroupUserRead>
+    {
+        public GroupUserRead() { }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class GroupWithMembers : System.IEquatable<PermitSDK.Api.GroupWithMembers>
+    {
+        public GroupWithMembers() { }
+        public System.Collections.Generic.IReadOnlyList<string>? AssignedRoles { get; init; }
+        public string GroupInstanceKey { get; init; }
+        public string? GroupResourceTypeKey { get; init; }
+        public string GroupTenant { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Users { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class Jwks : System.IEquatable<PermitSDK.Api.Jwks>
+    {
+        public Jwks() { }
+        public required System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyDictionary<string, object?>> Keys { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class JwksConfig : System.IEquatable<PermitSDK.Api.JwksConfig>
+    {
+        public JwksConfig() { }
+        public System.Collections.Generic.IReadOnlyList<string>? Audience { get; init; }
+        public bool ClearAudience { get; init; }
+        public bool ClearIssuer { get; init; }
+        public bool ClearUserKeyClaim { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Issuer { get; init; }
+        public PermitSDK.Api.Jwks? Jwks { get; init; }
+        public long? Ttl { get; init; }
+        public string? Url { get; init; }
+        public string? UserKeyClaim { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class MappingRule : System.IEquatable<PermitSDK.Api.MappingRule>
+    {
+        public MappingRule() { }
+        public string? Action { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+        public required PermitSDK.Api.MappingRuleHttpMethod HttpMethod { get; init; }
+        public long? Priority { get; init; }
+        public required string Resource { get; init; }
+        public required string Url { get; init; }
+        public PermitSDK.Api.MappingRuleUrlType? UrlType { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct MappingRuleHttpMethod : System.IEquatable<PermitSDK.Api.MappingRuleHttpMethod>
+    {
+        public MappingRuleHttpMethod(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.MappingRuleHttpMethod Delete { get; }
+        public static PermitSDK.Api.MappingRuleHttpMethod Get { get; }
+        public static PermitSDK.Api.MappingRuleHttpMethod Head { get; }
+        public static PermitSDK.Api.MappingRuleHttpMethod Options { get; }
+        public static PermitSDK.Api.MappingRuleHttpMethod Patch { get; }
+        public static PermitSDK.Api.MappingRuleHttpMethod Post { get; }
+        public static PermitSDK.Api.MappingRuleHttpMethod Put { get; }
+        public override string ToString() { }
+    }
+    public sealed class MappingRuleUpdate : System.IEquatable<PermitSDK.Api.MappingRuleUpdate>
+    {
+        public MappingRuleUpdate() { }
+        public string? Action { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, string>? Headers { get; init; }
+        public required PermitSDK.Api.MappingRuleHttpMethod HttpMethod { get; init; }
+        public long? Priority { get; init; }
+        public required string Resource { get; init; }
+        public bool? ShouldDelete { get; init; }
+        public required string Url { get; init; }
+        public PermitSDK.Api.MappingRuleUrlType? UrlType { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct MappingRuleUrlType : System.IEquatable<PermitSDK.Api.MappingRuleUrlType>
+    {
+        public MappingRuleUrlType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.MappingRuleUrlType Regex { get; }
+        public override string ToString() { }
+    }
+    public readonly struct MemberAccessLevel : System.IEquatable<PermitSDK.Api.MemberAccessLevel>
+    {
+        public MemberAccessLevel(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.MemberAccessLevel Admin { get; }
+        public static PermitSDK.Api.MemberAccessLevel NoAccess { get; }
+        public static PermitSDK.Api.MemberAccessLevel Read { get; }
+        public static PermitSDK.Api.MemberAccessLevel Write { get; }
+        public override string ToString() { }
+    }
+    public readonly struct MissingUserPolicy : System.IEquatable<PermitSDK.Api.MissingUserPolicy>
+    {
+        public MissingUserPolicy(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.MissingUserPolicy Create { get; }
+        public static PermitSDK.Api.MissingUserPolicy Fail { get; }
+        public static PermitSDK.Api.MissingUserPolicy Ignore { get; }
+        public override string ToString() { }
+    }
+    public sealed class OperationApprovalCreateDetails : System.IEquatable<PermitSDK.Api.OperationApprovalCreateDetails>
+    {
+        public OperationApprovalCreateDetails() { }
+        public required string Resource { get; init; }
+        public string? ResourceInstance { get; init; }
+        public required string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class OperationApprovalDetails : System.IEquatable<PermitSDK.Api.OperationApprovalDetails>
+    {
+        public OperationApprovalDetails() { }
+        public string? ElementsConfigId { get; init; }
+        public string Resource { get; init; }
+        public string ResourceInstance { get; init; }
+        public string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class OperationApprovalListItem : System.IEquatable<PermitSDK.Api.OperationApprovalListItem>
+    {
+        public OperationApprovalListItem() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public PermitSDK.Api.OperationApprovalDetails Details { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string? Reason { get; init; }
+        public string? RequestingUserEmail { get; init; }
+        public string? RequestingUserFirstName { get; init; }
+        public string RequestingUserId { get; init; }
+        public string? RequestingUserLastName { get; init; }
+        public string? ResourceInstanceKey { get; init; }
+        public string? ResourceKey { get; init; }
+        public System.DateTimeOffset? ReviewedAt { get; init; }
+        public string? ReviewerComment { get; init; }
+        public string? ReviewerUserId { get; init; }
+        public PermitSDK.Api.RequestStatus Status { get; init; }
+        public PermitSDK.Api.RequestType Type { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class OperationApprovalRead : System.IEquatable<PermitSDK.Api.OperationApprovalRead>
+    {
+        public OperationApprovalRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public PermitSDK.Api.OperationApprovalDetails Details { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string? Reason { get; init; }
+        public string RequestingUserId { get; init; }
+        public System.DateTimeOffset? ReviewedAt { get; init; }
+        public string? ReviewerComment { get; init; }
+        public string? ReviewerUserId { get; init; }
+        public PermitSDK.Api.RequestStatus Status { get; init; }
+        public PermitSDK.Api.RequestType Type { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class OperationApprovalReview : System.IEquatable<PermitSDK.Api.OperationApprovalReview>
+    {
+        public OperationApprovalReview() { }
+        public string? ReviewerComment { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class OperationApprovalUserCreate : System.IEquatable<PermitSDK.Api.OperationApprovalUserCreate>
+    {
+        public OperationApprovalUserCreate() { }
+        public required PermitSDK.Api.OperationApprovalCreateDetails Details { get; init; }
+        public string? Reason { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PdpConfigRead : System.IEquatable<PermitSDK.Api.PdpConfigRead>
+    {
+        public PdpConfigRead() { }
+        public bool DebugAuditLogs { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string? MinPdpVersion { get; init; }
+        public string? Name { get; init; }
+        public long? NumShards { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PdpDataRefreshRequest : System.IEquatable<PermitSDK.Api.PdpDataRefreshRequest>
+    {
+        public PdpDataRefreshRequest() { }
+        public string? Reason { get; init; }
+        public long? ShardId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PdpDataRefreshResponse : System.IEquatable<PermitSDK.Api.PdpDataRefreshResponse>
+    {
+        public PdpDataRefreshResponse() { }
+        public System.Collections.Generic.IReadOnlyList<string> PdpIds { get; init; }
+        public string UpdateId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PermissionLevelRoleRead : System.IEquatable<PermitSDK.Api.PermissionLevelRoleRead>
+    {
+        public PermissionLevelRoleRead() { }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string ResourceId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardConditionSet : System.IEquatable<PermitSDK.Api.PolicyGuardConditionSet>
+    {
+        public PolicyGuardConditionSet() { }
+        public required string Attribute { get; init; }
+        public required string Key { get; init; }
+        public required string Operator { get; init; }
+        public required string Value { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardRuleCreate : System.IEquatable<PermitSDK.Api.PolicyGuardRuleCreate>
+    {
+        public PolicyGuardRuleCreate() { }
+        public required string ActionKey { get; init; }
+        public required bool IsAllowed { get; init; }
+        public required string ResourceKey { get; init; }
+        public PermitSDK.Api.PolicyGuardConditionSet? ResourceSet { get; init; }
+        public string? RoleKey { get; init; }
+        public PermitSDK.Api.PolicyGuardConditionSet? UserSet { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardRuleItem : System.IEquatable<PermitSDK.Api.PolicyGuardRuleItem>
+    {
+        public PolicyGuardRuleItem() { }
+        public required string ActionKey { get; init; }
+        public required string ResourceKey { get; init; }
+        public PermitSDK.Api.PolicyGuardConditionSet? ResourceSet { get; init; }
+        public string? RoleKey { get; init; }
+        public PermitSDK.Api.PolicyGuardConditionSet? UserSet { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardRuleRead : System.IEquatable<PermitSDK.Api.PolicyGuardRuleRead>
+    {
+        public PolicyGuardRuleRead() { }
+        public string ActionKey { get; init; }
+        public string Id { get; init; }
+        public bool IsAllowed { get; init; }
+        public string OrganizationId { get; init; }
+        public string ResourceKey { get; init; }
+        public PermitSDK.Api.PolicyGuardConditionSet? ResourceSet { get; init; }
+        public string? RoleKey { get; init; }
+        public string ScopeId { get; init; }
+        public PermitSDK.Api.PolicyGuardConditionSet? UserSet { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardScopeAssociate : System.IEquatable<PermitSDK.Api.PolicyGuardScopeAssociate>
+    {
+        public PolicyGuardScopeAssociate() { }
+        public required string ProjectId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardScopeCreate : System.IEquatable<PermitSDK.Api.PolicyGuardScopeCreate>
+    {
+        public PolicyGuardScopeCreate() { }
+        public required string Key { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.PolicyGuardScopeDetailCreate>? PolicyGuardScopeDetails { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardScopeDetail : System.IEquatable<PermitSDK.Api.PolicyGuardScopeDetail>
+    {
+        public PolicyGuardScopeDetail() { }
+        public string ProjectId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardScopeDetailCreate : System.IEquatable<PermitSDK.Api.PolicyGuardScopeDetailCreate>
+    {
+        public PolicyGuardScopeDetailCreate() { }
+        public required string ProjectId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class PolicyGuardScopeRead : System.IEquatable<PermitSDK.Api.PolicyGuardScopeRead>
+    {
+        public PolicyGuardScopeRead() { }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string OrganizationId { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.PolicyGuardScopeDetail>? PolicyGuardScopeDetails { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ProjectCreate : System.IEquatable<PermitSDK.Api.ProjectCreate>
+    {
+        public ProjectCreate() { }
+        public string? ActivePolicyRepoId { get; init; }
+        public string? Description { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.EnvironmentCreate>? InitialEnvironments { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Settings { get; init; }
+        public string? UrnNamespace { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ProjectRead : System.IEquatable<PermitSDK.Api.ProjectRead>
+    {
+        public ProjectRead() { }
+        public string? ActivePolicyRepoId { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Settings { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public string? UrnNamespace { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ProjectUpdate : System.IEquatable<PermitSDK.Api.ProjectUpdate>
+    {
+        public ProjectUpdate() { }
+        public string? ActivePolicyRepoId { get; init; }
+        public bool ClearActivePolicyRepoId { get; init; }
+        public bool ClearDescription { get; init; }
+        public bool ClearSettings { get; init; }
+        public string? Description { get; init; }
+        public string? Name { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Settings { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ProxyConfigCreate : System.IEquatable<PermitSDK.Api.ProxyConfigCreate>
+    {
+        public ProxyConfigCreate() { }
+        public PermitSDK.Api.AuthMechanism? AuthMechanism { get; init; }
+        public bool ClearAuthMechanism { get; init; }
+        public required string Key { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.MappingRule>? MappingRules { get; init; }
+        public required string Name { get; init; }
+        public required PermitSDK.Api.ProxyConfigSecret? Secret { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ProxyConfigRead : System.IEquatable<PermitSDK.Api.ProxyConfigRead>
+    {
+        public ProxyConfigRead() { }
+        public PermitSDK.Api.AuthMechanism? AuthMechanism { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.MappingRule> MappingRules { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public PermitSDK.Api.ProxyConfigSecret? Secret { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ProxyConfigSecret : System.IEquatable<PermitSDK.Api.ProxyConfigSecret>
+    {
+        public bool Equals(PermitSDK.Api.ProxyConfigSecret? other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, string>? RevealHeaders() { }
+        public string? RevealText() { }
+        public override string ToString() { }
+        public static PermitSDK.Api.ProxyConfigSecret Basic(string username, string password) { }
+        public static PermitSDK.Api.ProxyConfigSecret Bearer(string token) { }
+        public static PermitSDK.Api.ProxyConfigSecret Headers(System.Collections.Generic.IReadOnlyDictionary<string, string> headers) { }
+    }
+    public sealed class ProxyConfigUpdate : System.IEquatable<PermitSDK.Api.ProxyConfigUpdate>
+    {
+        public ProxyConfigUpdate() { }
+        public PermitSDK.Api.AuthMechanism? AuthMechanism { get; init; }
+        public bool ClearAuthMechanism { get; init; }
+        public bool ClearSecret { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.MappingRuleUpdate>? MappingRules { get; init; }
+        public string? Name { get; init; }
+        public PermitSDK.Api.ProxyConfigSecret? Secret { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationBlockRead : System.IEquatable<PermitSDK.Api.RelationBlockRead>
+    {
+        public RelationBlockRead() { }
+        public string Resource { get; init; }
+        public string ResourceId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationCreate : System.IEquatable<PermitSDK.Api.RelationCreate>
+    {
+        public RelationCreate() { }
+        public string? Description { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public required string SubjectResource { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationRead : System.IEquatable<PermitSDK.Api.RelationRead>
+    {
+        public RelationRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string ObjectResource { get; init; }
+        public string ObjectResourceId { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string SubjectResource { get; init; }
+        public string SubjectResourceId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationSummary : System.IEquatable<PermitSDK.Api.RelationSummary>
+    {
+        public RelationSummary() { }
+        public string? Description { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationshipTupleCreate : System.IEquatable<PermitSDK.Api.RelationshipTupleCreate>
+    {
+        public RelationshipTupleCreate() { }
+        public required string ObjectKey { get; init; }
+        public required string Relation { get; init; }
+        public required string Subject { get; init; }
+        public string? Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationshipTupleDelete : System.IEquatable<PermitSDK.Api.RelationshipTupleDelete>
+    {
+        public RelationshipTupleDelete() { }
+        public required string ObjectKey { get; init; }
+        public required string Relation { get; init; }
+        public required string Subject { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationshipTupleDetailedRead : System.IEquatable<PermitSDK.Api.RelationshipTupleDetailedRead>
+    {
+        public RelationshipTupleDetailedRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public PermitSDK.Api.ResourceInstanceSummary? ObjectDetails { get; init; }
+        public string? ObjectId { get; init; }
+        public string ObjectKey { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string Relation { get; init; }
+        public PermitSDK.Api.RelationSummary? RelationDetails { get; init; }
+        public string RelationId { get; init; }
+        public string Subject { get; init; }
+        public PermitSDK.Api.ResourceInstanceSummary? SubjectDetails { get; init; }
+        public string SubjectId { get; init; }
+        public string Tenant { get; init; }
+        public PermitSDK.Api.TenantSummary? TenantDetails { get; init; }
+        public string TenantId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationshipTupleRead : System.IEquatable<PermitSDK.Api.RelationshipTupleRead>
+    {
+        public RelationshipTupleRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string? ObjectId { get; init; }
+        public string ObjectKey { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string Relation { get; init; }
+        public string RelationId { get; init; }
+        public string Subject { get; init; }
+        public string SubjectId { get; init; }
+        public string Tenant { get; init; }
+        public string TenantId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RelationshipTupleSummary : System.IEquatable<PermitSDK.Api.RelationshipTupleSummary>
+    {
+        public RelationshipTupleSummary() { }
+        public string ObjectKey { get; init; }
+        public string Relation { get; init; }
+        public string Subject { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct RenderIssueCode : System.IEquatable<PermitSDK.Api.RenderIssueCode>
+    {
+        public RenderIssueCode(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.RenderIssueCode OpaCheck { get; }
+        public static PermitSDK.Api.RenderIssueCode Portability { get; }
+        public static PermitSDK.Api.RenderIssueCode TooLarge { get; }
+        public static PermitSDK.Api.RenderIssueCode Unreadable { get; }
+        public override string ToString() { }
+    }
+    public readonly struct RequestStatus : System.IEquatable<PermitSDK.Api.RequestStatus>
+    {
+        public RequestStatus(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.RequestStatus Approved { get; }
+        public static PermitSDK.Api.RequestStatus Canceled { get; }
+        public static PermitSDK.Api.RequestStatus Denied { get; }
+        public static PermitSDK.Api.RequestStatus Pending { get; }
+        public override string ToString() { }
+    }
+    public readonly struct RequestType : System.IEquatable<PermitSDK.Api.RequestType>
+    {
+        public RequestType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.RequestType AccessRequest { get; }
+        public static PermitSDK.Api.RequestType OperationApproval { get; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceActionCreate : System.IEquatable<PermitSDK.Api.ResourceActionCreate>
+    {
+        public ResourceActionCreate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceActionGroupCreate : System.IEquatable<PermitSDK.Api.ResourceActionGroupCreate>
+    {
+        public ResourceActionGroupCreate() { }
+        public System.Collections.Generic.IReadOnlyList<string>? Actions { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceActionGroupRead : System.IEquatable<PermitSDK.Api.ResourceActionGroupRead>
+    {
+        public ResourceActionGroupRead() { }
+        public System.Collections.Generic.IReadOnlyList<string> Actions { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string ResourceId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceActionGroupUpdate : System.IEquatable<PermitSDK.Api.ResourceActionGroupUpdate>
+    {
+        public ResourceActionGroupUpdate() { }
+        public System.Collections.Generic.IReadOnlyList<string>? Actions { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public string? Description { get; init; }
+        public string? Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceActionRead : System.IEquatable<PermitSDK.Api.ResourceActionRead>
+    {
+        public ResourceActionRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public string PermissionName { get; init; }
+        public string ProjectId { get; init; }
+        public string ResourceId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceActionUpdate : System.IEquatable<PermitSDK.Api.ResourceActionUpdate>
+    {
+        public ResourceActionUpdate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public string? Description { get; init; }
+        public string? Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceAttributeCreate : System.IEquatable<PermitSDK.Api.ResourceAttributeCreate>
+    {
+        public ResourceAttributeCreate() { }
+        public string? Description { get; init; }
+        public required string Key { get; init; }
+        public required PermitSDK.Api.AttributeType Type { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceAttributeRead : System.IEquatable<PermitSDK.Api.ResourceAttributeRead>
+    {
+        public ResourceAttributeRead() { }
+        public bool BuiltIn { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string ResourceId { get; init; }
+        public string ResourceKey { get; init; }
+        public PermitSDK.Api.AttributeType Type { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceAttributeUpdate : System.IEquatable<PermitSDK.Api.ResourceAttributeUpdate>
+    {
+        public ResourceAttributeUpdate() { }
+        public bool ClearDescription { get; init; }
+        public string? Description { get; init; }
+        public PermitSDK.Api.AttributeType? Type { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceCreate : System.IEquatable<PermitSDK.Api.ResourceCreate>
+    {
+        public ResourceCreate() { }
+        public required System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.ActionBlockEditable> Actions { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.AttributeBlockEditable>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, string>? Relations { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.RoleBlockEditable>? Roles { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? TypeAttributes { get; init; }
+        public string? Urn { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceInstanceCreate : System.IEquatable<PermitSDK.Api.ResourceInstanceCreate>
+    {
+        public ResourceInstanceCreate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public required string Key { get; init; }
+        public required string Resource { get; init; }
+        public required string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceInstanceDetailedRead : System.IEquatable<PermitSDK.Api.ResourceInstanceDetailedRead>
+    {
+        public ResourceInstanceDetailedRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.RelationshipTupleSummary> Relationships { get; init; }
+        public string Resource { get; init; }
+        public string ResourceId { get; init; }
+        public string Tenant { get; init; }
+        public string TenantId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceInstanceRead : System.IEquatable<PermitSDK.Api.ResourceInstanceRead>
+    {
+        public ResourceInstanceRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string Resource { get; init; }
+        public string ResourceId { get; init; }
+        public string Tenant { get; init; }
+        public string TenantId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceInstanceSummary : System.IEquatable<PermitSDK.Api.ResourceInstanceSummary>
+    {
+        public ResourceInstanceSummary() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public string Key { get; init; }
+        public string Resource { get; init; }
+        public string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceInstanceUpdate : System.IEquatable<PermitSDK.Api.ResourceInstanceUpdate>
+    {
+        public ResourceInstanceUpdate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceRead : System.IEquatable<PermitSDK.Api.ResourceRead>
+    {
+        public ResourceRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IReadOnlyList<string>> ActionGroups { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.ActionBlockRead> Actions { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.AttributeBlockRead>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.RelationBlockRead> Relations { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.ResourceRoleRead>? Roles { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? TypeAttributes { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public string? Urn { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceReplace : System.IEquatable<PermitSDK.Api.ResourceReplace>
+    {
+        public ResourceReplace() { }
+        public required System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.ActionBlockEditable> Actions { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.AttributeBlockEditable>? Attributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public bool ClearTypeAttributes { get; init; }
+        public string? Description { get; init; }
+        public required string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, string>? Relations { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.RoleBlockEditable>? Roles { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? TypeAttributes { get; init; }
+        public string? Urn { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceRoleCreate : System.IEquatable<PermitSDK.Api.ResourceRoleCreate>
+    {
+        public ResourceRoleCreate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ExtendedRoles { get; init; }
+        public PermitSDK.Api.DerivedRoleBlockEdit? GrantedTo { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceRoleRead : System.IEquatable<PermitSDK.Api.ResourceRoleRead>
+    {
+        public ResourceRoleRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ExtendedRoles { get; init; }
+        public PermitSDK.Api.DerivedRoleBlockRead? GrantedTo { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public string ProjectId { get; init; }
+        public string Resource { get; init; }
+        public string ResourceId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceRoleUpdate : System.IEquatable<PermitSDK.Api.ResourceRoleUpdate>
+    {
+        public ResourceRoleUpdate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public bool ClearGrantedTo { get; init; }
+        public string? Description { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ExtendedRoles { get; init; }
+        public PermitSDK.Api.DerivedRoleBlockEdit? GrantedTo { get; init; }
+        public string? Name { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class ResourceUpdate : System.IEquatable<PermitSDK.Api.ResourceUpdate>
+    {
+        public ResourceUpdate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.ActionBlockEditable>? Actions { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.AttributeBlockEditable>? Attributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public bool ClearTypeAttributes { get; init; }
+        public string? Description { get; init; }
+        public string? Name { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, string>? Relations { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, PermitSDK.Api.RoleBlockEditable>? Roles { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? TypeAttributes { get; init; }
+        public string? Urn { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleAssignmentCreate : System.IEquatable<PermitSDK.Api.RoleAssignmentCreate>
+    {
+        public RoleAssignmentCreate() { }
+        public string? ResourceInstance { get; init; }
+        public required string Role { get; init; }
+        public string? Tenant { get; init; }
+        public required string User { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleAssignmentDetailedRead : System.IEquatable<PermitSDK.Api.RoleAssignmentDetailedRead>
+    {
+        public RoleAssignmentDetailedRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public PermitSDK.Api.RoleAssignmentResourceInstance? ResourceInstance { get; init; }
+        public PermitSDK.Api.RoleAssignmentRole Role { get; init; }
+        public PermitSDK.Api.RoleAssignmentTenant Tenant { get; init; }
+        public PermitSDK.Api.RoleAssignmentUser User { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleAssignmentRead : System.IEquatable<PermitSDK.Api.RoleAssignmentRead>
+    {
+        public RoleAssignmentRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string? ResourceInstance { get; init; }
+        public string? ResourceInstanceId { get; init; }
+        public string Role { get; init; }
+        public string RoleId { get; init; }
+        public string? Tenant { get; init; }
+        public string TenantId { get; init; }
+        public string User { get; init; }
+        public string UserId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleAssignmentRemove : System.IEquatable<PermitSDK.Api.RoleAssignmentRemove>
+    {
+        public RoleAssignmentRemove() { }
+        public string? ResourceInstance { get; init; }
+        public required string Role { get; init; }
+        public required string Tenant { get; init; }
+        public required string User { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleAssignmentResourceInstance : System.IEquatable<PermitSDK.Api.RoleAssignmentResourceInstance>
+    {
+        public RoleAssignmentResourceInstance() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Resource { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleAssignmentRole : System.IEquatable<PermitSDK.Api.RoleAssignmentRole>
+    {
+        public RoleAssignmentRole() { }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleAssignmentTenant : System.IEquatable<PermitSDK.Api.RoleAssignmentTenant>
+    {
+        public RoleAssignmentTenant() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleAssignmentUser : System.IEquatable<PermitSDK.Api.RoleAssignmentUser>
+    {
+        public RoleAssignmentUser() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public string? Email { get; init; }
+        public string? FirstName { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string? LastName { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleBlockEditable : System.IEquatable<PermitSDK.Api.RoleBlockEditable>
+    {
+        public RoleBlockEditable() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public bool ClearGrantedTo { get; init; }
+        public string? Description { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ExtendedRoles { get; init; }
+        public PermitSDK.Api.DerivedRoleBlockEdit? GrantedTo { get; init; }
+        public required string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleCreate : System.IEquatable<PermitSDK.Api.RoleCreate>
+    {
+        public RoleCreate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ExtendedRoles { get; init; }
+        public PermitSDK.Api.DerivedRoleBlockEdit? GrantedTo { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleCreateBulk : System.IEquatable<PermitSDK.Api.RoleCreateBulk>
+    {
+        public RoleCreateBulk() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ExtendedRoles { get; init; }
+        public PermitSDK.Api.DerivedRoleBlockEdit? GrantedTo { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public string? Resource { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleCreateBulkOperationResult : System.IEquatable<PermitSDK.Api.RoleCreateBulkOperationResult>
+    {
+        public RoleCreateBulkOperationResult() { }
+        public System.Collections.Generic.IReadOnlyList<string> Created { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string> Updated { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleDerivationSettings : System.IEquatable<PermitSDK.Api.RoleDerivationSettings>
+    {
+        public RoleDerivationSettings() { }
+        public bool NoDirectRolesOnObject { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleRead : System.IEquatable<PermitSDK.Api.RoleRead>
+    {
+        public RoleRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ExtendedRoles { get; init; }
+        public PermitSDK.Api.DerivedRoleBlockRead? GrantedTo { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public string ProjectId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class RoleUpdate : System.IEquatable<PermitSDK.Api.RoleUpdate>
+    {
+        public RoleUpdate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public bool ClearGrantedTo { get; init; }
+        public string? Description { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? ExtendedRoles { get; init; }
+        public PermitSDK.Api.DerivedRoleBlockEdit? GrantedTo { get; init; }
+        public string? Name { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string>? Permissions { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct SearchOperator : System.IEquatable<PermitSDK.Api.SearchOperator>
+    {
+        public SearchOperator(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.SearchOperator Contains { get; }
+        public static PermitSDK.Api.SearchOperator Endswith { get; }
+        public static PermitSDK.Api.SearchOperator Startswith { get; }
+        public override string ToString() { }
+    }
+    public sealed class Secret : System.IEquatable<PermitSDK.Api.Secret>
+    {
+        public Secret(string value) { }
+        public bool Equals(PermitSDK.Api.Secret? other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public string Reveal() { }
+        public override string ToString() { }
+    }
+    public sealed class TaskResultEnvironmentRead : System.IEquatable<PermitSDK.Api.TaskResultEnvironmentRead>
+    {
+        public TaskResultEnvironmentRead() { }
+        public PermitSDK.Api.ErrorDetails? Error { get; init; }
+        public PermitSDK.Api.EnvironmentRead? Result { get; init; }
+        public PermitSDK.Api.TaskResultStatus Status { get; init; }
+        public string TaskId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class TaskResultPolicyGuardScopeRead : System.IEquatable<PermitSDK.Api.TaskResultPolicyGuardScopeRead>
+    {
+        public TaskResultPolicyGuardScopeRead() { }
+        public PermitSDK.Api.ErrorDetails? Error { get; init; }
+        public PermitSDK.Api.PolicyGuardScopeRead? Result { get; init; }
+        public PermitSDK.Api.TaskResultStatus Status { get; init; }
+        public string TaskId { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct TaskResultStatus : System.IEquatable<PermitSDK.Api.TaskResultStatus>
+    {
+        public TaskResultStatus(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.TaskResultStatus Cancelled { get; }
+        public static PermitSDK.Api.TaskResultStatus Failure { get; }
+        public static PermitSDK.Api.TaskResultStatus Processing { get; }
+        public static PermitSDK.Api.TaskResultStatus Success { get; }
+        public override string ToString() { }
+    }
+    public sealed class TenantCreate : System.IEquatable<PermitSDK.Api.TenantCreate>
+    {
+        public TenantCreate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public required string Key { get; init; }
+        public required string Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class TenantRead : System.IEquatable<PermitSDK.Api.TenantRead>
+    {
+        public TenantRead() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Description { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public System.DateTimeOffset LastActionAt { get; init; }
+        public string Name { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class TenantSummary : System.IEquatable<PermitSDK.Api.TenantSummary>
+    {
+        public TenantSummary() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public string? Description { get; init; }
+        public string Key { get; init; }
+        public string Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class TenantUpdate : System.IEquatable<PermitSDK.Api.TenantUpdate>
+    {
+        public TenantUpdate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public bool ClearDescription { get; init; }
+        public string? Description { get; init; }
+        public string? Name { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserCreate : System.IEquatable<PermitSDK.Api.UserCreate>
+    {
+        public UserCreate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public string? Email { get; init; }
+        public string? FirstName { get; init; }
+        public required string Key { get; init; }
+        public string? LastName { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.UserRoleCreate>? RoleAssignments { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserInTenant : System.IEquatable<PermitSDK.Api.UserInTenant>
+    {
+        public UserInTenant() { }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.UserResourceInstanceRole> ResourceInstanceRoles { get; init; }
+        public System.Collections.Generic.IReadOnlyList<string> Roles { get; init; }
+        public PermitSDK.Api.UserStatus Status { get; init; }
+        public string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserInviteApprove : System.IEquatable<PermitSDK.Api.UserInviteApprove>
+    {
+        public UserInviteApprove() { }
+        public required System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public required string Email { get; init; }
+        public required string Key { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserInviteCreate : System.IEquatable<PermitSDK.Api.UserInviteCreate>
+    {
+        public UserInviteCreate() { }
+        public required string Email { get; init; }
+        public required string? FirstName { get; init; }
+        public required string? Key { get; init; }
+        public required string? LastName { get; init; }
+        public required string? ResourceInstanceId { get; init; }
+        public required string RoleId { get; init; }
+        public required PermitSDK.Api.UserInviteStatus Status { get; init; }
+        public required string TenantId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserInviteRead : System.IEquatable<PermitSDK.Api.UserInviteRead>
+    {
+        public UserInviteRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string Email { get; init; }
+        public string EnvironmentId { get; init; }
+        public string? FirstName { get; init; }
+        public string Id { get; init; }
+        public string? Key { get; init; }
+        public string? LastName { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public string? ResourceInstanceId { get; init; }
+        public string RoleId { get; init; }
+        public PermitSDK.Api.UserInviteStatus Status { get; init; }
+        public string TenantId { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct UserInviteStatus : System.IEquatable<PermitSDK.Api.UserInviteStatus>
+    {
+        public UserInviteStatus(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.UserInviteStatus Approved { get; }
+        public static PermitSDK.Api.UserInviteStatus Pending { get; }
+        public override string ToString() { }
+    }
+    public sealed class UserInviteUpdate : System.IEquatable<PermitSDK.Api.UserInviteUpdate>
+    {
+        public UserInviteUpdate() { }
+        public required string Email { get; init; }
+        public required string? FirstName { get; init; }
+        public required string? Key { get; init; }
+        public required string? LastName { get; init; }
+        public required string? ResourceInstanceId { get; init; }
+        public required string RoleId { get; init; }
+        public required PermitSDK.Api.UserInviteStatus Status { get; init; }
+        public required string TenantId { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserRead : System.IEquatable<PermitSDK.Api.UserRead>
+    {
+        public UserRead() { }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.UserInTenant> AssociatedTenants { get; init; }
+        public System.Collections.Generic.IReadOnlyDictionary<string, System.Text.Json.JsonElement>? Attributes { get; init; }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string? Email { get; init; }
+        public string EnvironmentId { get; init; }
+        public string? FirstName { get; init; }
+        public string Id { get; init; }
+        public string Key { get; init; }
+        public string? LastName { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public System.Collections.Generic.IReadOnlyList<PermitSDK.Api.UserRole> Roles { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserResourceInstanceRole : System.IEquatable<PermitSDK.Api.UserResourceInstanceRole>
+    {
+        public UserResourceInstanceRole() { }
+        public string Resource { get; init; }
+        public string ResourceInstance { get; init; }
+        public string Role { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserRole : System.IEquatable<PermitSDK.Api.UserRole>
+    {
+        public UserRole() { }
+        public string Role { get; init; }
+        public string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserRoleCreate : System.IEquatable<PermitSDK.Api.UserRoleCreate>
+    {
+        public UserRoleCreate() { }
+        public string? ResourceInstance { get; init; }
+        public required string Role { get; init; }
+        public string? Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class UserRoleRemove : System.IEquatable<PermitSDK.Api.UserRoleRemove>
+    {
+        public UserRoleRemove() { }
+        public string? ResourceInstance { get; init; }
+        public required string Role { get; init; }
+        public required string Tenant { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct UserStatus : System.IEquatable<PermitSDK.Api.UserStatus>
+    {
+        public UserStatus(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.UserStatus Active { get; }
+        public static PermitSDK.Api.UserStatus Pending { get; }
+        public override string ToString() { }
+    }
+    public sealed class UserUpdate : System.IEquatable<PermitSDK.Api.UserUpdate>
+    {
+        public UserUpdate() { }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object?>? Attributes { get; init; }
+        public bool ClearAttributes { get; init; }
+        public bool ClearEmail { get; init; }
+        public bool ClearFirstName { get; init; }
+        public bool ClearLastName { get; init; }
+        public string? Email { get; init; }
+        public string? FirstName { get; init; }
+        public string? LastName { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class WebhookCreateWithElements : System.IEquatable<PermitSDK.Api.WebhookCreateWithElements>
+    {
+        public WebhookCreateWithElements() { }
+        public PermitSDK.Api.Secret? BearerToken { get; init; }
+        public required string Url { get; init; }
+        public override string ToString() { }
+    }
+    public sealed class WebhookRead : System.IEquatable<PermitSDK.Api.WebhookRead>
+    {
+        public WebhookRead() { }
+        public System.DateTimeOffset CreatedAt { get; init; }
+        public string EnvironmentId { get; init; }
+        public string Id { get; init; }
+        public string OrganizationId { get; init; }
+        public string ProjectId { get; init; }
+        public PermitSDK.Api.WebhookType Type { get; init; }
+        public System.DateTimeOffset UpdatedAt { get; init; }
+        public string Url { get; init; }
+        public override string ToString() { }
+    }
+    public readonly struct WebhookType : System.IEquatable<PermitSDK.Api.WebhookType>
+    {
+        public WebhookType(string value) { }
+        public string Value { get; }
+        public static PermitSDK.Api.WebhookType Elements { get; }
+        public static PermitSDK.Api.WebhookType PdpSyncError { get; }
+        public override string ToString() { }
+    }
+    public sealed class WebhookUpdate : System.IEquatable<PermitSDK.Api.WebhookUpdate>
+    {
+        public WebhookUpdate() { }
+        public PermitSDK.Api.Secret? BearerToken { get; init; }
+        public required string Url { get; init; }
+        public override string ToString() { }
+    }
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- scripts/check-customer.sh copies this project out of the repository and builds it there. -->
+  <PropertyGroup>
+    <TargetFramework>$(CustomerFramework)</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Permit" Version="[$(PermitVersion)]" />
+  </ItemGroup>
+</Project>
