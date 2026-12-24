@@ -17,6 +17,9 @@
     },
     {
       "path": "tests/PermitLiveTests/PermitLiveTests.csproj"
+    },
+    {
+      "path": "examples/PermitOnboardingApp/PermitOnboardingApp.csproj"
     }
   ]
 }

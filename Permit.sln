@@ -21,6 +21,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiSpecs.Tests", "tests\Api
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PermitLiveTests", "tests\PermitLiveTests\PermitLiveTests.csproj", "{406698E9-5160-4F34-95B0-5E0BBAA3699E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PermitOnboardingApp", "examples\PermitOnboardingApp\PermitOnboardingApp.csproj", "{1850C39A-8900-4722-89EE-9CF6EC19B10F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -47,6 +49,10 @@ Global
 		{406698E9-5160-4F34-95B0-5E0BBAA3699E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{406698E9-5160-4F34-95B0-5E0BBAA3699E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{406698E9-5160-4F34-95B0-5E0BBAA3699E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1850C39A-8900-4722-89EE-9CF6EC19B10F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1850C39A-8900-4722-89EE-9CF6EC19B10F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1850C39A-8900-4722-89EE-9CF6EC19B10F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1850C39A-8900-4722-89EE-9CF6EC19B10F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

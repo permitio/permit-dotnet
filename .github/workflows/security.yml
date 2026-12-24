@@ -174,7 +174,7 @@ jobs:
                   "step": "nuget",
                   "format": "nuget-audit",
                   "file": "{env.RUNNER_TEMP}/nuget/nuget.json",
-                  "projects": "PermitTests.csproj PermitSDK.csproj ApiSpecs.csproj ApiSpecs.Tests.csproj PermitLiveTests.csproj"
+                  "projects": "PermitTests.csproj PermitSDK.csproj ApiSpecs.csproj ApiSpecs.Tests.csproj PermitLiveTests.csproj PermitOnboardingApp.csproj"
                 },
                 {
                   "type": "report",
