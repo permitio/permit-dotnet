@@ -13,6 +13,7 @@ const FOLDER = '.github/workflows';
 /** The workflows that post to Slack, with the job and the secret that names the channel. */
 const POSTS = {
   'dotnet-sdk-publish.yml': ['notify', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
+  'mutation.yml': ['alert', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
   'scratch-env-sweep.yml': ['notify', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
   'security.yml': ['notify', 'PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL'],
   'spec-drift.yml': ['notify', 'PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL'],
@@ -127,7 +128,10 @@ for (const file of Object.keys(POSTS) as (keyof typeof POSTS)[]) {
   });
 }
 
-for (const [file, gate] of [['tests.yml', 'ci']] as const) {
+for (const [file, gate] of [
+  ['tests.yml', 'ci'],
+  ['mutation.yml', 'mutate'],
+] as const) {
   test(`the alert of ${file} reports every result on main that is not a success`, () => {
     const { job, needs, post } = postOf(file);
     assert.deepEqual(needs, [gate]);

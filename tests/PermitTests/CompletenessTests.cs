@@ -106,6 +106,28 @@ public class CompletenessTests
     /// can fail there. With a wrong text in its filter, they would run and make each planted
     /// mistake count as found.
     /// </summary>
+    [Fact]
+    public void The_mutation_run_leaves_out_tests_that_exist()
+    {
+        const string LeaveOut = "FullyQualifiedName!~";
+        var settings = JsonNode.Parse(
+            File.ReadAllText(Repository.PathOf("tests/PermitTests/stryker-config.json"))
+        )!;
+        var filter = (string)settings["stryker-config"]!["test-case-filter"]!;
+        var tests = typeof(CompletenessTests)
+            .Assembly.GetTypes()
+            .SelectMany(type => type.GetMethods())
+            .Where(method => method.IsDefined(typeof(FactAttribute)))
+            .Select(method => $"{method.DeclaringType}.{method.Name}")
+            .ToList();
+        Assert.All(filter.Split('&'), condition =>
+        {
+            Assert.StartsWith(LeaveOut, condition, StringComparison.Ordinal);
+            var part = condition[LeaveOut.Length..];
+            Assert.Contains(tests, test => test.Contains(part, StringComparison.Ordinal));
+        });
+    }
+
     private static bool IsTest(string name)
     {
         var names = name.Split('.');

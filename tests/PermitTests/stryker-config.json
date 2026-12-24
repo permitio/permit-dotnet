@@ -1,0 +1,15 @@
+{
+  "stryker-config": {
+    "project": "PermitSDK.csproj",
+    "configuration": "Release",
+    "target-framework": "net11.0",
+    "test-runner": "mtp",
+    "concurrency": 1,
+    "break-on-initial-test-failure": true,
+    "test-case-filter": "FullyQualifiedName!~CompletenessTests.Every_method_has_a_wire_test&FullyQualifiedName!~PublicApiTests.The_public_api_is_the_reviewed_one&FullyQualifiedName!~_in_a_short_time",
+    "mutate": ["!**/*.g.cs"],
+    "ignore-methods": ["ConfigureAwait", "*Exception.ctor"],
+    "reporters": ["html", "json"],
+    "thresholds": { "high": 96, "low": 93, "break": 93 }
+  }
+}
