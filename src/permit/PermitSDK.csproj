@@ -31,6 +31,21 @@
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- The links between these files work in the package too. check-package.sh lists them. -->
+  <ItemGroup Label="The skill for the upgrade to 2.0">
+    <None Include="../../skills/**" Pack="true" PackagePath="skills" />
+    <None
+      Include="../../MIGRATION.md;../../CHANGELOG.md"
+      Pack="true"
+      PackagePath="skills/permit-dotnet-2-migration/references"
+    />
+    <None
+      Include="../../docs/generated-clients.md"
+      Pack="true"
+      PackagePath="skills/permit-dotnet-2-migration/references/docs"
+    />
+  </ItemGroup>
+
   <!-- The shared framework of .NET 11 contains these abstractions. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
