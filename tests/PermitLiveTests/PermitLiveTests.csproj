@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The normal build compiles the scenarios with the source of the SDK. scripts/live-tests.sh
+       copies them, sets PermitVersion and runs them with the package. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <!-- So "dotnet test" of the solution never runs them. They need an environment and a key. -->
+  <PropertyGroup Condition="'$(PermitVersion)' == ''">
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <Using Include="PermitSDK" />
+    <Using Include="PermitSDK.Api" />
+    <Using Include="Xunit" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PermitVersion)' == ''">
+    <ProjectReference Include="../../src/permit/PermitSDK.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PermitVersion)' != ''">
+    <PackageReference Include="Permit" VersionOverride="[$(PermitVersion)]" />
+  </ItemGroup>
+</Project>

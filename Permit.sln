@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiSpecs", "tools\ApiSpecs\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiSpecs.Tests", "tests\ApiSpecs.Tests\ApiSpecs.Tests.csproj", "{8ECA4992-EE4E-441B-AF4B-5ACC277D49BB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PermitLiveTests", "tests\PermitLiveTests\PermitLiveTests.csproj", "{406698E9-5160-4F34-95B0-5E0BBAA3699E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,10 @@ Global
 		{8ECA4992-EE4E-441B-AF4B-5ACC277D49BB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8ECA4992-EE4E-441B-AF4B-5ACC277D49BB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8ECA4992-EE4E-441B-AF4B-5ACC277D49BB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{406698E9-5160-4F34-95B0-5E0BBAA3699E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{406698E9-5160-4F34-95B0-5E0BBAA3699E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{406698E9-5160-4F34-95B0-5E0BBAA3699E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{406698E9-5160-4F34-95B0-5E0BBAA3699E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

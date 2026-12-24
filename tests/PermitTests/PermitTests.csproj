@@ -9,6 +9,7 @@
   <ItemGroup>
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../CustomerApp/SdkMethods.cs" />
+    <Compile Include="../PermitLiveTests/TestTimeLimitAttribute.cs" />
     <Compile Include="../TrimmedApp/ServiceCalls.cs" />
     <Using Include="Xunit" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -18,5 +19,10 @@
     <PackageReference Include="PublicApiGenerator" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/permit/PermitSDK.csproj" />
+    <!-- LiveCoverageTests reads the built file. -->
+    <ProjectReference
+      Include="../PermitLiveTests/PermitLiveTests.csproj"
+      ReferenceOutputAssembly="false"
+    />
   </ItemGroup>
 </Project>
