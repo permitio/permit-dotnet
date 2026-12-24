@@ -806,13 +806,11 @@ test('every release attempt is reported, also a failed one', () => {
   assert.equal(notify.if, "${{ always() && github.event_name == 'release' }}");
 });
 
-test('the project keeps the API check and the symbols switched on', () => {
-  for (const property of [
-    /<EnablePackageValidation>true</u,
-    /<PackageValidationBaselineVersion>\d+\.\d+\.\d+</u,
-    /<SymbolPackageFormat>snupkg</u,
+test('the project keeps the package checks, the symbols and a repeatable build', () => {
+  assert.match(PROJECT, /<EnablePackageValidation>true</u);
+  assert.match(PROJECT, /<SymbolPackageFormat>snupkg</u);
+  assert.match(
+    readFileSync('Directory.Build.props', 'utf8'),
     /<ContinuousIntegrationBuild\s[^>]*GITHUB_ACTIONS[^>]*>true</u,
-  ]) {
-    assert.match(PROJECT, property);
-  }
+  );
 });

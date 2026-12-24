@@ -6,12 +6,22 @@ update:
 repos:
   - repo: local
     hooks:
-      - id: dotnet-format
+      - id: csharpier
         name: Check .NET formatting
-        entry: dotnet format Permit.sln --verify-no-changes --no-restore
+        entry: dotnet csharpier check .
         language: system
         pass_filenames: false
-        files: '\.(cs|csproj|sln|props|editorconfig)$'
+        files: '(\.(cs|csproj|props)|\.editorconfig|dotnet-tools\.json)$'
+      - id: line-length
+        name: Find lines over 100 characters
+        language: pygrep
+        # A table row, a link, the description of a skill, a text in JSON and an image digest cannot
+        # break. The hook reads bytes, and the second byte of a character and those after it are
+        # \x80 to \xBF.
+        entry: '^(?!\s*\||\[[^]]+\]: |description: |\s*"[a-z-]+": ")(?!.*@sha256:)([^\n\x80-\xBF][\x80-\xBF]*){101}'
+        files: '\.(cs|csproj|md|props|sh|ts|yml)$'
+        # The second one holds the generated code that it expects.
+        exclude: '(\.g\.cs|RouteWriterTests\.cs)$'
       - id: lockfile
         name: Check the workflow lockfile
         entry: >-
@@ -53,7 +63,7 @@ repos:
         # CI runs the online audits separately without exposing a token to local hooks.
         args: [--no-progress, --offline]
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: a6564f5d57444e123433a5c9af733e3975c77229 # frozen: v0.11.0.1-1
+    rev: 8dc88d495a00d8777322d609d3bbeb32fe16bfda # frozen: v0.12.0.1
     hooks:
       - id: shellcheck
   - repo: https://github.com/scop/pre-commit-shfmt

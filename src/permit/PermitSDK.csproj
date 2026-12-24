@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <RootNamespace>PermitSDK</RootNamespace>
     <AssemblyName>Permit</AssemblyName>
-    <TargetFrameworks>net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
-    <VersionPrefix>1.9.0</VersionPrefix>
+    <VersionPrefix>2.0.0</VersionPrefix>
     <Authors>Permit.io</Authors>
     <Description>Permit.io .NET SDK for authorization checks and policy management.</Description>
     <PackageTags>permit authorization permissions access-control rbac abac rebac</PackageTags>
@@ -12,39 +12,27 @@
     <RepositoryUrl>https://github.com/permitio/permit-dotnet</RepositoryUrl>
     <PackageProjectUrl>https://docs.permit.io/sdk/dotnet/quickstart-dotnet</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- Not every public member has a help text yet. -->
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <!-- Packing fails if a public member of this released version is gone or changed. -->
+  </PropertyGroup>
+
+  <PropertyGroup Label="Checks">
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <IsAotCompatible>true</IsAotCompatible>
+    <VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>
+    <VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
     <EnablePackageValidation>true</EnablePackageValidation>
-    <PackageValidationBaselineVersion>1.8.0</PackageValidationBaselineVersion>
-    <!-- Keeps the path of the build folder out of the package, so a rebuild gives the same files. -->
-    <ContinuousIntegrationBuild
-      Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <AdditionalFiles Include="BannedSymbols.txt" />
+    <InternalsVisibleTo Include="PermitTests" />
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
 
-  <!-- Each target stays on its runtime's own line, so that applications can pin that line. -->
-  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="8.0.1" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.23" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="9.0.23" />
-  </ItemGroup>
+  <!-- The shared framework of .NET 11 contains these abstractions. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.16" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-    <PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 </Project>

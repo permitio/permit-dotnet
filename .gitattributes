@@ -1,0 +1,5 @@
+# Every system gets the same bytes. Tests and scripts compare whole files, also on Windows, where Git
+# otherwise writes CRLF.
+* text=auto eol=lf
+# Visual Studio writes solution files with CRLF, and this one is committed that way.
+*.sln -text

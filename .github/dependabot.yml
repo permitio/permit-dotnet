@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: nuget
     directory: /
     ignore:
-      # Each target framework stays on its own runtime's line of these packages.
+      # The package on .NET 10 depends on the .NET 10 line. Another major needs a new runtime.
       - dependency-name: 'Microsoft.Extensions.*'
         update-types: ['version-update:semver-major']
     schedule: { interval: weekly, day: monday }
@@ -12,13 +12,29 @@ updates:
     commit-message: { prefix: deps }
     groups:
       dotnet-tooling:
-        patterns: ['NSwag.*', 'xunit*', 'coverlet.*', 'Microsoft.Testing.*']
+        patterns:
+          - csharpier
+          - 'coverlet.*'
+          - docfx
+          - dotnet-stryker
+          - 'Microsoft.CodeAnalysis.*'
+          - microsoft.dotnet.apicompat.tool
+          - 'Microsoft.Testing.*'
+          - PublicApiGenerator
+          - 'xunit*'
         update-types: [minor, patch]
       dotnet-minor-and-patch:
         update-types: [minor, patch]
       dotnet-security:
         applies-to: security-updates
         patterns: ['*']
+  # Raises only the version in global.json. CONTRIBUTING.md says what else to change.
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    open-pull-requests-limit: 5
+    commit-message: { prefix: deps }
   - package-ecosystem: npm
     directory: /
     ignore:

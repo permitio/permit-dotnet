@@ -11,10 +11,36 @@ insert_final_newline = true
 
 [*.cs]
 indent_size = 4
+csharp_prefer_braces = true:warning
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = true:warning
+csharp_style_var_when_type_is_apparent = true:warning
+csharp_style_var_elsewhere = true:warning
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_style_readonly_field = true:warning
+dotnet_style_require_accessibility_modifiers = always:warning
+# Unused usings, private members, parameters and values.
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_diagnostic.IDE0060.severity = warning
 
-[src/permit/**.cs]
-# Without ConfigureAwait(false), a call never returns to a caller that blocks its only thread.
-dotnet_diagnostic.CA2007.severity = error
+[src/**.cs]
+# The SDK is not localized.
+dotnet_diagnostic.CA1303.severity = none
+# An exception names the operation that failed, and the usual constructors have no place for it.
+dotnet_diagnostic.CA1032.severity = none
 
-[src/permit/Permit*OpenAPI*.cs]
-generated_code = true
+[examples/**.cs]
+# An example logs in the short way that readers know.
+dotnet_diagnostic.CA1848.severity = none
+
+[tests/**.cs]
+# Test names are sentences with underscores. Test classes are public and need no documentation.
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1515.severity = none
+
+[tests/PermitLiveTests/**.cs]
+# The live scenarios call the SDK as an application does, and their CI step has a time limit.
+dotnet_diagnostic.xUnit1051.severity = none
