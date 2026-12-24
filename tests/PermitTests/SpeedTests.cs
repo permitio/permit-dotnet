@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using PermitSDK;
 using PermitSDK.Internal;
 
 namespace PermitTests;
@@ -134,6 +135,25 @@ public class SpeedTests
         var watch = Stopwatch.StartNew();
         Assert.InRange(Redactor.Clean(text).Length, 0, 1024);
         Assert.InRange(Redactor.Clean(JsonElement.Parse(json)).GetRawText().Length, 0, 13_000);
+        Assert.InRange(watch.Elapsed, TimeSpan.Zero, Limit);
+    }
+
+    /// <summary>It repeats almost the whole secret again and again.</summary>
+    [Fact]
+    public async Task The_largest_error_is_cleaned_in_a_short_time()
+    {
+        const string Part = "made-up-";
+        var frame = """{"message":""}""".Length;
+        var text = string.Concat(Enumerable.Repeat(Part, LargestError / Part.Length));
+        var body = $$"""{"message":"{{text[..(LargestError - frame)]}}"}""";
+        using var server = new RawServer(RawServer.Status(400, body));
+        using var transport = Calls.To(server);
+        var secret = "z" + string.Concat(Enumerable.Repeat(Part, 10));
+        var watch = Stopwatch.StartNew();
+        var error = await Assert.ThrowsAsync<PermitApiException>(() =>
+            transport.SendAsync(Calls.Check with { Secrets = [secret] })
+        );
+        Assert.StartsWith("made-up-made-up-", error.Detail, StringComparison.Ordinal);
         Assert.InRange(watch.Elapsed, TimeSpan.Zero, Limit);
     }
 }
