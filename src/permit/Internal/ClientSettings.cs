@@ -12,6 +12,8 @@ internal sealed record ClientSettings
 
     public required TransportSettings Transport { get; init; }
 
+    public required DecisionDefaults Decisions { get; init; }
+
     /// <summary>The scope that the options name, or null for that of the API key.</summary>
     public Scope? Scope { get; init; }
 
@@ -46,6 +48,7 @@ internal sealed record ClientSettings
                 MaxRetries = options.MaxRetries,
                 ConfigureHandler = options.ConfigureHandler,
             },
+            Decisions = DecisionsIn(options),
             Scope = ScopeIn(options),
         };
     }
@@ -91,6 +94,21 @@ internal sealed record ClientSettings
                 setting,
                 "The time limit must be between a millisecond and a day."
             );
+
+    private static DecisionDefaults DecisionsIn(PermitClientOptions options)
+    {
+        if (options.DefaultTenant is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(
+                options.DefaultTenant,
+                "options.DefaultTenant"
+            );
+        }
+        return new DecisionDefaults(
+            options.DefaultTenant,
+            Values.Copy(options.Context, "options", "Context")
+        );
+    }
 
     private static Scope? ScopeIn(PermitClientOptions options)
     {

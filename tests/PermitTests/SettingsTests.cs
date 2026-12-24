@@ -44,6 +44,8 @@ public class SettingsTests
         Assert.Equal(3, settings.Transport.MaxRetries);
         Assert.Null(settings.Scope);
         Assert.Null(settings.Transport.ConfigureHandler);
+        Assert.Equal("default", settings.Decisions.Tenant);
+        Assert.Empty(settings.Decisions.Context);
     }
 
     [Fact]
@@ -238,6 +240,26 @@ public class SettingsTests
         Assert.Throws<ArgumentException>("options.Environment", () => From(options));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void Refuse_a_blank_default_tenant(string tenant)
+    {
+        var options = new PermitClientOptions { ApiKey = "test-key", DefaultTenant = tenant };
+        Assert.Throws<ArgumentException>("options.DefaultTenant", () => From(options));
+        options.DefaultTenant = null;
+        Assert.Null(From(options).Decisions.Tenant);
+    }
+
+    [Fact]
+    public void Refuse_a_context_that_no_request_can_hold()
+    {
+        var context = new Dictionary<string, object?> { ["limit"] = double.NaN };
+        var options = new PermitClientOptions { ApiKey = "test-key", Context = context };
+        var error = Assert.Throws<ArgumentException>(() => From(options));
+        Assert.Equal("options.Context holds a number that is not finite.", error.Message);
+    }
+
     [Fact]
     public void Do_not_change_with_the_options()
     {
@@ -269,6 +291,8 @@ public class SettingsTests
                     ["MaxRetries"] = "1",
                     ["Project"] = "main",
                     ["Environment"] = "production",
+                    ["DefaultTenant"] = "acme",
+                    ["Context:region"] = "eu",
                 }
             )
             .Build()
@@ -278,6 +302,8 @@ public class SettingsTests
         Assert.Equal((30, 2), LimitsOf(settings));
         Assert.Equal(1, settings.Transport.MaxRetries);
         Assert.Equal("production", settings.Scope!.Environment);
+        Assert.Equal("acme", settings.Decisions.Tenant);
+        Assert.Equal("eu", settings.Decisions.Context["region"]?.ToString());
     }
 
     private static ClientSettings From(

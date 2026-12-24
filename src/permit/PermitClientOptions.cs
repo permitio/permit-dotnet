@@ -72,6 +72,21 @@ public sealed class PermitClientOptions
     public string? Environment { get; set; }
 
     /// <summary>
+    /// The key of the tenant in which the PDP checks a resource that names none, by default
+    /// <c>default</c>. If it is null, such a check throws <see cref="ArgumentException"/> before
+    /// anything is sent. Use that in an application with several tenants, so that a check whose
+    /// tenant was forgotten cannot be answered for another one.
+    /// </summary>
+    public string? DefaultTenant { get; set; } = "default";
+
+    /// <summary>
+    /// Values for custom policy code in every question to the PDP. A rule that you make in Permit
+    /// cannot read them. The context of a call wins for a name that both have. If both have an
+    /// object under that name, the two are merged.
+    /// </summary>
+    public IReadOnlyDictionary<string, object?>? Context { get; set; }
+
+    /// <summary>
     /// Changes the proxy, the TLS settings and the connection pool. The client calls this twice
     /// when it is created: first for the connections to the Permit API, and then for those to the
     /// PDP. It never follows redirects, keeps cookies or uses

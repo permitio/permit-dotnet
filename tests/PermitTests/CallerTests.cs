@@ -439,6 +439,7 @@ public class CallerTests
                 ApiLimit = limit ?? TimeSpan.FromSeconds(30),
                 Time = time ?? TimeProvider.System,
             },
+            Decisions = DecisionDefaults.OfTestDouble,
             Scope = scope,
         };
         return new Caller(settings, NullLogger.Instance);

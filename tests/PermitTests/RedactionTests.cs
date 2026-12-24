@@ -268,6 +268,8 @@ public class RedactionTests
                 "MaxRetries",
                 "Project",
                 "Environment",
+                "DefaultTenant",
+                "Context",
             ],
             JsonSerializer.SerializeToElement(options).EnumerateObject().Select(o => o.Name)
         );
