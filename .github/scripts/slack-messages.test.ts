@@ -187,6 +187,11 @@ test('the release message lists every job of the release and runs no code of the
     listed.map(({ job: name }) => name),
     needs,
   );
+  // The package is out before the reference, which a release candidate does not deploy.
+  assert.deepEqual(
+    listed.filter(({ advisory }) => advisory).map(({ job: name }) => name),
+    ['reference'],
+  );
   assert.equal(steps.length, 2);
   assert.deepEqual(job.permissions, {});
 });

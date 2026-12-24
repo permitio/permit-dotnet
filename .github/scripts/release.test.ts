@@ -268,30 +268,47 @@ test('a changed, added or missing file or a replaced hash list stops the release
   assert.equal(run(sha256(replaced)), 0);
 });
 
-test('packing records the hash of each file and refuses symbols that do not fit', (context) => {
+test('packing records the hash of each file and refuses files that do not fit', (context) => {
   const folder = tempDirectory(context);
   const tools = join(folder, 'tools');
   mkdirSync(join(folder, 'scripts'));
   mkdirSync(join(folder, 'src/permit'), { recursive: true });
+  const tested = join(folder, 'tests/PermitTests/bin/Release/net10.0');
+  mkdirSync(tested, { recursive: true });
+  const library = PACKAGE['lib/net10.0/Permit.dll'] ?? '';
+  writeFileSync(join(tested, 'Permit.dll'), library);
   writeFileSync(join(folder, 'scripts/check-package.sh'), '[[ -s $1 && $2 == "$EXPECTED" ]]\n');
+  const tool = { Tool: { type: 'Direct', resolved: '5.0.0', dependencies: { Rules: '5.0.0' } } };
+  const rules = { Rules: { type: 'Transitive', resolved: '5.0.0' } };
+  const json = { Json: { type: 'Direct', resolved: '1.0.0', dependencies: { Text: '1.0.0' } } };
+  const text = { Text: { type: 'Transitive', resolved: '1.0.0' } };
+  const newer = { Json: { type: 'Direct', resolved: '2.0.0' } };
   writeFileSync(
     join(folder, 'src/permit/packages.lock.json'),
     JSON.stringify({
-      dependencies: { 'net10.0': { Json: { type: 'Direct', resolved: '1.0.0' } } },
+      dependencies: {
+        'net10.0': { ...tool, ...rules, ...json, ...text },
+        'net11.0': { ...tool, ...rules, ...newer },
+      },
     }),
   );
+  const nuspec = `<package><metadata><dependencies>
+    <group targetFramework="net10.0"><dependency id="Json" version="1.0.0" /></group>
+    <group targetFramework="net11.0"><dependency id="Json" version="2.0.0" /></group>
+  </dependencies></metadata></package>`;
   // The stand-in writes a package only for the version that it was asked for.
   stub(
     tools,
     'dotnet',
-    `if [[ $1 == msbuild ]]; then echo 1.9.0; exit; fi
+    `if [[ $* == *-getProperty:TargetFrameworks* ]]; then echo net10.0; exit; fi
+if [[ $1 == msbuild ]]; then echo 1.9.0; exit; fi
 [[ $1 == pack && $* == *--no-build* ]] || exit 1
 while [[ $1 != -o ]]; do [[ $1 != -p:Version=* ]] || version=\${1#*=}; shift; done
 cp "$FIXTURES/built.nupkg" "$2/Permit.$version.nupkg"
 cp "$FIXTURES/built.snupkg" "$2/Permit.$version.snupkg"`,
   );
   const run = (version: string, symbols: Files = SYMBOLS) => {
-    pack(join(folder, 'built.nupkg'), PACKAGE);
+    pack(join(folder, 'built.nupkg'), { ...PACKAGE, 'Permit.nuspec': nuspec });
     pack(join(folder, 'built.snupkg'), symbols);
     rmSync(join(folder, 'nuget'), { recursive: true, force: true });
     const output = join(folder, 'output');
@@ -326,6 +343,15 @@ cp "$FIXTURES/built.snupkg" "$2/Permit.$version.snupkg"`,
       0,
       'the hash list must cover every file',
     );
+    // The lockfile also has the tools of the build, which no customer gets.
+    const { components } = JSON.parse(readFileSync(join(nuget, 'sbom.json'), 'utf8')) as {
+      components: { purl: string }[];
+    };
+    assert.deepEqual(components.map(({ purl }) => purl).toSorted(), [
+      'pkg:nuget/Json@1.0.0',
+      'pkg:nuget/Json@2.0.0',
+      'pkg:nuget/Text@1.0.0',
+    ]);
   }
   for (const symbols of [
     { 'Permit.nuspec': '<package/>' },
@@ -336,16 +362,25 @@ cp "$FIXTURES/built.snupkg" "$2/Permit.$version.snupkg"`,
     assert.match(result.stdout, /one symbol file for each/u);
     assert.equal(result.output, '');
   }
+  writeFileSync(join(tested, 'Permit.dll'), 'other code');
+  const untested = run('');
+  assert.equal(untested.status, 1);
+  assert.match(untested.stdout, /net10\.0 did not run with the library/u);
+  assert.equal(untested.output, '');
 });
 
-/** A package for some .NET versions, with the major version of its logging dependency for each. */
-function packageFiles(majors: string[], logging = majors): Files {
-  const groups = majors.map(
-    (major, index) => `<group targetFramework="net${major}.0">
-      <dependency id="Microsoft.Extensions.Logging" version="${logging[index]}.0.1" />
-      <dependency id="Json" version="1.0.0" /></group>`,
-  );
-  const libraries = majors.flatMap((major) => [
+/** A package as the check wants it, with the files that it takes from the repository. */
+function packageFiles(): Files {
+  const skill = 'skills/permit-dotnet-2-migration';
+  const copies = ['MIGRATION.md', 'CHANGELOG.md', 'docs/generated-clients.md'].map((file) => [
+    `${skill}/references/${file}`,
+    readFileSync(file, 'utf8'),
+  ]);
+  const scripts = [`${skill}/SKILL.md`, `${skill}/scripts/scan.cs`].map((file) => [
+    file,
+    readFileSync(file, 'utf8'),
+  ]);
+  const libraries = [10, 11].flatMap((major) => [
     [`lib/net${major}.0/Permit.dll`, 'code'],
     [`lib/net${major}.0/Permit.xml`, 'help'],
   ]);
@@ -355,46 +390,42 @@ function packageFiles(majors: string[], logging = majors): Files {
       <license type="expression">Apache-2.0</license>
       <projectUrl>https://docs.permit.io/sdk/dotnet/quickstart-dotnet</projectUrl>
       <repository type="git" url="https://github.com/permitio/permit-dotnet" />
-      <dependencies>${groups.join('')}</dependencies></metadata></package>`,
+      <dependencies><group targetFramework="net10.0">
+        <dependency id="Microsoft.Extensions.Logging.Abstractions" version="10.0.1" />
+      </group><group targetFramework="net11.0" /></dependencies></metadata></package>`,
     'README.md': 'text',
     '_rels/.rels': '<Relationships/>',
     '[Content_Types].xml': '<Types/>',
     'package/services/metadata/core-properties/1.psmdcp': '<coreProperties/>',
-    ...Object.fromEntries(libraries),
+    ...Object.fromEntries([...libraries, ...scripts, ...copies]),
   };
 }
 
-test('the package holds a library and its help texts for each target', (context) => {
-  const folder = tempDirectory(context);
-  const archive = join(folder, 'built.nupkg');
-  stub(folder, 'dotnet', 'echo "$TARGETS"');
-  const run = (files: Files, targets: string) => {
+test('the package holds the libraries, their help texts and the skill, and no more', (context) => {
+  const archive = join(tempDirectory(context), 'built.nupkg');
+  const run = (files: Files) => {
     pack(archive, files);
-    return spawnSync('bash', ['scripts/check-package.sh', archive, VERSION], {
-      encoding: 'utf8',
-      env: { PATH: `${folder}:${process.env['PATH']}`, TARGETS: targets },
-    });
+    return spawnSync('bash', ['scripts/check-package.sh', archive, VERSION], { encoding: 'utf8' });
   };
-  const good = packageFiles(['8', '10']);
+  const good = packageFiles();
+  const passed = run(good);
+  assert.equal(passed.status, 0, passed.stderr);
   const manifest = good['Permit.nuspec'] ?? '';
-  for (const [files, targets] of [
-    [good, 'net8.0;net10.0'],
-    [packageFiles(['10']), 'net10.0'],
-  ] as const) {
-    const result = run(files, targets);
-    assert.equal(result.status, 0, result.stderr);
-  }
-  assert.match(run(good, '').stderr, /names no target frameworks/u);
+  const guide = 'skills/permit-dotnet-2-migration/references/MIGRATION.md';
   for (const [files, message] of [
-    [{ 'lib/net8.0/Permit.xml': '' }, /missing a nonempty lib\/net8\.0\/Permit\.xml/u],
+    [{ 'lib/net10.0/Permit.xml': '' }, /missing a nonempty lib\/net10\.0\/Permit\.xml/u],
     [{ 'README.md': '' }, /missing a nonempty README\.md/u],
+    [{ [guide]: 'old' }, /needs MIGRATION\.md as/u],
     [{ 'lib/net9.0/Permit.dll': 'code' }, /Unexpected file .*net9\.0/u],
     [{ 'tools/install.ps1': 'code' }, /Unexpected file .*install\.ps1/u],
-    [packageFiles(['8', '10'], ['10', '10']), /another runtime's line/u],
-    [{ 'Permit.nuspec': packageFiles(['10'])['Permit.nuspec'] ?? '' }, /another runtime's line/u],
+    [{ 'Permit.nuspec': manifest.replace('"10.0.1"', '"11.0.1"') }, /other dependencies/u],
+    [
+      { 'Permit.nuspec': manifest.replace('</group>', '<dependency id="Json" /></group>') },
+      /other dependencies/u,
+    ],
     [{ 'Permit.nuspec': manifest.replace(VERSION, '9.9.9') }, /metadata <version>/u],
   ] as [Files, RegExp][]) {
-    const result = run({ ...good, ...files }, 'net8.0;net10.0');
+    const result = run({ ...good, ...files });
     assert.equal(result.status, 1, String(message));
     assert.match(result.stderr, message);
   }
@@ -614,7 +645,7 @@ test('customer projects get the tested library from the folder or from NuGet', (
   const folder = tempDirectory(context);
   const nuget = join(folder, 'nuget');
   mkdirSync(nuget);
-  const libraries = [8, 9, 10, 11].map((major) => [`lib/net${major}.0/Permit.dll`, 'tested']);
+  const libraries = [10, 11].map((major) => [`lib/net${major}.0/Permit.dll`, 'tested']);
   pack(join(nuget, `Permit.${VERSION}.nupkg`), Object.fromEntries(libraries));
   stub(
     join(folder, 'tools'),
@@ -640,8 +671,8 @@ esac`,
         PATH: `${join(folder, 'tools')}:${process.env['PATH']}`,
         RUNNER_TEMP: folder,
         RELEASE_VERSION: VERSION,
-        TARGETS: 'net8.0;net9.0;net10.0;net11.0',
-        SDKS: '8.0.1 9.0.1 10.0.1 11.0.1',
+        TARGETS: 'net10.0;net11.0',
+        SDKS: '10.0.1 11.0.1',
         INSTALLED: 'tested',
         ...overrides,
       },
@@ -656,14 +687,17 @@ esac`,
     };
   };
   const feed = 'https://api.nuget.org/v3/index.json';
-  const tested = { status: 0, runs: 4, addresses: [feed, nuget], patterns: ['*', 'Permit'] };
+  const tested = { status: 0, runs: 2, addresses: [feed, nuget], patterns: ['*', 'Permit'] };
   assert.deepEqual(run([nuget]), tested);
   // A pull request has no release version.
   assert.deepEqual(run([nuget], { RELEASE_VERSION: '', DECLARED: VERSION }), tested);
+  // On Windows, dotnet ends its lines with CRLF.
+  const windows = { TARGETS: 'net10.0;net11.0\r', RELEASE_VERSION: '' };
+  assert.deepEqual(run([nuget], { ...windows, DECLARED: `${VERSION}\r` }), tested);
   // NuGet drops one of two sources with the same address, and the packages mapped to it.
-  assert.deepEqual(run([]), { status: 0, runs: 4, addresses: [feed], patterns: ['*'] });
+  assert.deepEqual(run([]), { status: 0, runs: 2, addresses: [feed], patterns: ['*'] });
   assert.equal(run([nuget], { INSTALLED: 'other' }).status, 1);
-  assert.equal(run([nuget], { SDKS: '9.0.1 10.0.1 11.0.1' }).status, 1);
+  assert.equal(run([nuget], { SDKS: '11.0.1' }).status, 1);
   // Without a target, the script would test nothing and pass.
   assert.equal(run([nuget], { TARGETS: '' }).status, 1);
 });
@@ -682,16 +716,25 @@ interface Job {
   uses?: string;
   environment?: string;
   permissions?: Record<string, string>;
+  strategy?: unknown;
+  defaults?: { run: { shell: string } };
+  with?: Record<string, string>;
   'timeout-minutes'?: number;
   steps?: Step[];
 }
 
-const workflow = parse(readFileSync('.github/workflows/dotnet-sdk-publish.yml', 'utf8')) as {
+interface Workflow {
   on: Record<string, unknown>;
   concurrency: Record<string, unknown>;
   permissions: Record<string, string>;
   jobs: Record<string, Job>;
-};
+}
+
+function readWorkflow(name: string) {
+  return parse(readFileSync(`.github/workflows/${name}`, 'utf8')) as Workflow;
+}
+
+const workflow = readWorkflow('dotnet-sdk-publish.yml');
 const { jobs } = workflow;
 const PROJECT = readFileSync('src/permit/PermitSDK.csproj', 'utf8');
 
@@ -711,6 +754,7 @@ test('only an approved release can publish, and only the tested files', () => {
     'test-package',
     'publish',
     'verify',
+    'reference',
     'notify',
   ]);
   const text = (name: string) => JSON.stringify(jobs[name]);
@@ -725,6 +769,13 @@ test('only an approved release can publish, and only the tested files', () => {
   assert.equal(publish.if, "github.event_name == 'release'");
   assert.deepEqual(publish.needs, ['validate', 'build', 'test-package']);
   assert.equal(publish.environment, 'release');
+  // The job that can publish has only the permissions that its steps use.
+  assert.deepEqual(publish.permissions, {
+    actions: 'read',
+    contents: 'read',
+    'id-token': 'write',
+    attestations: 'write',
+  });
   const position = (pattern: RegExp) => {
     const index = publish.steps?.findIndex(({ uses, run }) => pattern.test(uses ?? run ?? ''));
     assert.notEqual(index, -1, String(pattern));
@@ -752,7 +803,10 @@ test('only an approved release can publish, and only the tested files', () => {
   for (const [name, job] of Object.entries(jobs)) {
     const approved = name === 'publish';
     assert.equal(job.environment !== undefined, approved, name);
-    assert.equal(job.permissions?.['id-token'] === 'write', approved, name);
+    // GitHub Pages needs an identity too. The policy on nuget.org accepts only that of
+    // the environment release.
+    const identity = approved || name === 'reference';
+    assert.equal(job.permissions?.['id-token'] === 'write', identity, name);
     assert.equal(job.permissions?.['attestations'] === 'write', approved, name);
     assert.equal(/NuGet\/login/u.test(text(name)), approved, name);
     assert.equal(/secrets\./u.test(text(name)), name === 'notify', name);
@@ -764,32 +818,45 @@ test('only an approved release can publish, and only the tested files', () => {
   }
 });
 
-test('every pull request installs its package in customer projects', () => {
-  const build = parse(readFileSync('.github/workflows/build.yml', 'utf8')) as {
-    jobs: Record<string, Job>;
-  };
-  const install = build.jobs['test']?.steps?.find(({ run }) => run?.includes('consumer.sh'));
-  assert.equal(install?.run, 'bash .github/scripts/consumer.sh "$RUNNER_TEMP/nuget"');
-  // A release does it in a job of its own.
-  assert.equal(install.if, "inputs.version == ''");
+const TEST_PACKAGE = readWorkflow('test-package.yml');
+
+test('every release installs its package on each system', () => {
+  const digest = '${{ needs.build.outputs.digest }}';
+  const release = jobs['test-package'];
+  assert.equal(release?.uses, './.github/workflows/test-package.yml');
+  const version = '${{ needs.validate.outputs.version }}';
+  assert.deepEqual(release.with, { version, digest });
+
+  const { install } = TEST_PACKAGE.jobs;
+  assert.deepEqual(install?.strategy, {
+    'fail-fast': false,
+    matrix: { system: ['ubuntu-24.04', 'macos-26', 'windows-2025'] },
+  });
+  // With options after the name, GitHub could start the Bash of WSL on Windows.
+  assert.equal(install.defaults?.run.shell, 'bash');
+  assert.deepEqual(
+    install.steps?.flatMap(({ run }) => run ?? []),
+    [
+      'bash .github/scripts/check-files.sh "$RUNNER_TEMP/nuget" "$DIGEST"',
+      'bash .github/scripts/consumer.sh "$RUNNER_TEMP/nuget"',
+    ],
+  );
 });
 
 test('customer projects run without secrets, on every .NET version of the package', () => {
-  const setup = (name: string) =>
-    jobs[name]?.steps?.find(({ uses }) => uses?.startsWith('actions/setup-dotnet@'))?.with;
+  assert.deepEqual(TEST_PACKAGE.permissions, { contents: 'read' });
   assert.deepEqual(jobs['test-package']?.permissions, { contents: 'read' });
-  assert.doesNotMatch(JSON.stringify(jobs['test-package']), /secrets|github\.token|GH_TOKEN/u);
-  assert.match(JSON.stringify(jobs['test-package']), /consumer\.sh \\"\$RUNNER_TEMP\/nuget\\"/u);
+  assert.doesNotMatch(JSON.stringify(TEST_PACKAGE), /secrets\.|github\.token|GH_TOKEN/u);
   assert.match(JSON.stringify(jobs['verify']), /consumer\.sh"/u);
   const targets = /<TargetFrameworks>([^<]+)</u.exec(PROJECT)?.[1]?.split(';');
   const pinned = JSON.parse(readFileSync('global.json', 'utf8')).sdk.version;
-  for (const name of ['test-package', 'verify']) {
-    assert.equal(setup(name)?.['global-json-file'], 'global.json');
-    const installed = `${String(setup(name)?.['dotnet-version'])}${pinned}`.split('\n');
+  for (const job of [TEST_PACKAGE.jobs['install'], jobs['verify']]) {
+    const setup = job?.steps?.find(({ uses }) => uses?.startsWith('actions/setup-dotnet@'))?.with;
+    assert.equal(setup?.['global-json-file'], 'global.json');
+    const installed = [String(setup['dotnet-version']), pinned];
     assert.deepEqual(
       installed.map((version) => `net${version.split('.')[0]}.0`),
       targets,
-      name,
     );
   }
 });
@@ -802,7 +869,11 @@ test('the jobs that wait for NuGet have more time than the wait', () => {
 
 test('every release attempt is reported, also a failed one', () => {
   const { notify } = jobs;
-  assert.deepEqual(notify?.needs, ['validate', 'build', 'test-package', 'publish', 'verify']);
+  assert.ok(Array.isArray(notify?.needs));
+  assert.deepEqual(
+    notify.needs,
+    Object.keys(jobs).filter((name) => name !== 'notify'),
+  );
   assert.equal(notify.if, "${{ always() && github.event_name == 'release' }}");
 });
 

@@ -28,14 +28,21 @@ using var pdp = new HttpListener();
 pdp.Prefixes.Add($"http://localhost:{port}/");
 pdp.Start();
 
-var permit = new Permit("placeholder", $"http://localhost:{port}", raiseErrors: true);
+using var permit = new Permit(
+    new PermitClientOptions
+    {
+        ApiKey = "placeholder",
+        PdpUrl = new Uri($"http://localhost:{port}"),
+        Timeout = limit,
+    }
+);
 foreach (bool allow in new[] { true, false })
 {
-    Task<bool> check = permit.Check("alice", "read", "document");
+    Task<bool> check = permit.CheckAsync("john@permit.io", "read", "document");
     HttpListenerContext call = await pdp.GetContextAsync().WaitAsync(limit);
     call.Response.ContentType = "application/json";
     call.Response.Close(JsonSerializer.SerializeToUtf8Bytes(new { allow }), willBlock: true);
-    if (await check.WaitAsync(limit) != allow)
+    if (await check != allow)
     {
         Console.Error.WriteLine($"The check did not return {allow}.");
         return 1;

@@ -57,35 +57,15 @@ jobs:
     with:
       version: ${{ needs.validate.outputs.version }}
 
-  # The projects download and run code from other packages, so this job gets no credentials.
   test-package:
-    name: Install the package in new projects
     needs: [validate, build]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
     permissions:
       contents: read
-    env:
-      RELEASE_VERSION: ${{ needs.validate.outputs.version }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-          dotnet-version: |
-            10.0.405
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: nuget
-          path: ${{ runner.temp }}/nuget
-      - name: Check the tested files
-        env:
-          DIGEST: ${{ needs.build.outputs.digest }}
-        run: bash .github/scripts/check-files.sh "$RUNNER_TEMP/nuget" "$DIGEST"
-      - name: Build and run a project on each .NET version
-        run: bash .github/scripts/consumer.sh "$RUNNER_TEMP/nuget"
+    # The relative reference always resolves to the caller's commit.
+    uses: ./.github/workflows/test-package.yml # zizmor: ignore[self-repository]
+    with:
+      version: ${{ needs.validate.outputs.version }}
+      digest: ${{ needs.build.outputs.digest }}
 
   publish:
     name: Attest and publish to NuGet
@@ -100,7 +80,6 @@ jobs:
       contents: read
       id-token: write
       attestations: write
-      artifact-metadata: write
     env:
       RELEASE_VERSION: ${{ needs.validate.outputs.version }}
     steps:
@@ -166,8 +145,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          dotnet-version: |
-            10.0.405
+          dotnet-version: 10.0.405
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: nuget
@@ -183,9 +161,20 @@ jobs:
       - name: Install the published package on each .NET version
         run: bash .github/scripts/consumer.sh
 
+  reference:
+    # The site shows the latest final release. No release waits for it.
+    needs: verify
+    if: ${{ !github.event.release.prerelease }}
+    permissions:
+      contents: read
+      id-token: write
+      pages: write
+    # The relative reference always resolves to the caller's commit.
+    uses: ./.github/workflows/reference.yml # zizmor: ignore[self-repository]
+
   notify:
     name: Notify Slack
-    needs: [validate, build, test-package, publish, verify]
+    needs: [validate, build, test-package, publish, verify, reference]
     if: ${{ always() && github.event_name == 'release' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -219,6 +208,11 @@ jobs:
                   "job": "verify",
                   "title": "Verify NuGet package",
                   "when-failed": "Check [NuGet](https://www.nuget.org/packages/Permit) before retrying. Upload may have finished."
+                },
+                {
+                  "job": "reference",
+                  "title": "[API reference]({run.repository-url}/blob/main/PUBLISHING.md#rerun-a-failed-release) (final releases only)",
+                  "advisory": true
                 }
               ],
               "fields": [
