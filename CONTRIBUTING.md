@@ -199,11 +199,11 @@ them:
 ### Leftover scratch environments
 
 The key of an environment is `dotnetsdk-ci-<run>-<attempt>-<leg>`. Once a day,
-`scratch-env-sweep.yml` looks for those older than 6 hours and posts them to Slack. The job summary
-names them.
+`scratch-env-sweep.yml` deletes those older than 6 hours and posts the result to Slack. The job
+summary names them.
 
-- **Found, none deleted:** the sweep only lists until an administrator turns deletes on. The delete
-  step of the run in the key says why the environment stayed.
+- **Found, none deleted:** deletes are off. The delete step of the run in the key says why the
+  environment stayed.
 - **Not all deleted:** the summary says what the API answered. Run the workflow again, or delete
   the environments by hand.
 - **Did not complete:** the result is unknown. Read the log and run the workflow again.
@@ -220,9 +220,9 @@ The live tests need these settings:
 - Merges into `main` require the check `CI`, and no other job of the workflow.
 - The workflow runs of all outside contributors require approval.
 
-The sweep does not delete anything yet. Other repositories use the same CI project, so an
-administrator turns deletes on only after the summary of a sweep names no environment of another
-repository:
+Other repositories use the same CI project, so the sweep touches only environments whose key has the
+form above. It deletes them because an administrator set this variable. Without it, the sweep only
+lists them:
 
 ```sh
 gh variable set SCRATCH_ENV_SWEEP --body delete -R permitio/permit-dotnet
