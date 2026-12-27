@@ -1,0 +1,31 @@
+# Public methods that the live scenarios cannot call in CI. LiveCoverageTests fails for a method
+# that has neither a scenario nor a line here, and for a line whose method has a scenario.
+#
+# One method on a line: <Service>.<method> <reason> <phase>. The phase is that of the local test
+# harness which covers the method instead. The reasons are:
+#
+#   org-key              It needs an organization-level API key, which CI does not have.
+#   account-level-write  It changes the account outside the scratch environment.
+
+ApiKeys.CreateAsync org-key api.api_keys
+ApiKeys.DeleteAsync org-key api.api_keys
+ApiKeys.GetAsync org-key api.api_keys
+ApiKeys.ListAllAsync org-key api.api_keys
+ApiKeys.ListAsync org-key api.api_keys
+ApiKeys.RotateSecretAsync org-key api.api_keys
+PolicyGuards.AssociateProjectAsync org-key api.policy_guards
+PolicyGuards.CreateRuleAsync org-key api.policy_guards
+PolicyGuards.CreateScopeAsync org-key api.policy_guards
+PolicyGuards.DeleteRuleAsync org-key api.policy_guards
+PolicyGuards.DeleteScopeAsync org-key api.policy_guards
+PolicyGuards.DisassociateProjectAsync org-key api.policy_guards
+PolicyGuards.GetScopeAsync org-key api.policy_guards
+PolicyGuards.ListAllRulesAsync org-key api.policy_guards
+PolicyGuards.ListAllScopesAsync org-key api.policy_guards
+PolicyGuards.ListRulesAsync org-key api.policy_guards
+PolicyGuards.ListScopesAsync org-key api.policy_guards
+Projects.CreateAsync org-key api.projects
+Projects.DeleteAsync account-level-write api.projects
+Projects.ListAllAsync org-key api.projects
+Projects.ListAsync org-key api.projects
+Projects.UpdateAsync account-level-write api.projects

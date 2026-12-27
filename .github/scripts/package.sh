@@ -10,14 +10,15 @@ package_version() {
   if [[ -n ${RELEASE_VERSION:-} ]]; then
     echo "$RELEASE_VERSION"
   else
-    dotnet msbuild "$project" -nologo -getProperty:PackageVersion
+    # On Windows, dotnet ends its lines with CRLF.
+    dotnet msbuild "$project" -nologo -getProperty:PackageVersion | tr -d '\r'
   fi
 }
 
 # Prints one target framework on each line, such as net10.0.
 target_frameworks() {
   local list
-  list=$(dotnet msbuild "$project" -nologo -getProperty:TargetFrameworks)
+  list=$(dotnet msbuild "$project" -nologo -getProperty:TargetFrameworks | tr -d '\r')
   if [[ $list != net* ]]; then
     echo "::error::$project names no target frameworks." >&2
     return 1

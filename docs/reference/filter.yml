@@ -1,0 +1,16 @@
+apiRules:
+  # What the compiler adds to a record, such as its operators and PrintMembers.
+  - exclude:
+      hasAttribute:
+        uid: System.Runtime.CompilerServices.CompilerGeneratedAttribute
+  - exclude:
+      uidRegex: \.EqualityContract$
+  # They do what they do for every object of .NET.
+  - exclude:
+      uidRegex: \.(Equals\(System\.Object\)|GetHashCode)$
+  # The first rule that fits decides. Only the client and the services say more in the text of a
+  # constructor without parameters than that there is one.
+  - include:
+      uidRegex: ^PermitSDK\.(Permit|[A-Za-z]+Service)\.#ctor$
+  - exclude:
+      uidRegex: \.#ctor$

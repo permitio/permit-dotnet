@@ -27,6 +27,15 @@
       ]
     },
     {
+      "path": "tools/ApiSpecs/ApiSpecs.csproj"
+    },
+    {
+      "path": "tests/ApiSpecs.Tests/ApiSpecs.Tests.csproj"
+    },
+    {
+      "path": "tests/PermitLiveTests/PermitLiveTests.csproj"
+    },
+    {
       "path": "examples/PermitOnboardingApp/PermitOnboardingApp.csproj"
     }
   ]

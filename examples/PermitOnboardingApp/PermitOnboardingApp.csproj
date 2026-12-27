@@ -3,6 +3,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+
+  <!-- In your own application, use <PackageReference Include="Permit" Version="2.0.0" />. -->
   <ItemGroup>
     <ProjectReference Include="../../src/permit/PermitSDK.csproj" />
   </ItemGroup>

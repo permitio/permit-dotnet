@@ -1,0 +1,88 @@
+// Calls that the SDK must not make, each with what to use instead. An exception needs
+// "#pragma warning disable RS0030" for one line, with the reason.
+
+// Blocking a thread can deadlock an application.
+M:System.Threading.Tasks.Task.Wait;Use await
+M:System.Threading.Tasks.Task.Wait(System.Int32);Use await
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Use await
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Use await
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Use await
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Use await
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[]);Use await Task.WhenAll
+M:System.Threading.Tasks.Task.WaitAll(System.ReadOnlySpan{System.Threading.Tasks.Task});Use await Task.WhenAll
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[]);Use await Task.WhenAny
+M:System.Threading.Tasks.Task.RunSynchronously;Use await
+P:System.Threading.Tasks.Task`1.Result;Use await
+P:System.Threading.Tasks.ValueTask`1.Result;Use await
+M:System.Threading.Tasks.Task.GetAwaiter;Use await
+M:System.Threading.Tasks.Task`1.GetAwaiter;Use await
+M:System.Threading.Tasks.ValueTask.GetAwaiter;Use await
+M:System.Threading.Tasks.ValueTask`1.GetAwaiter;Use await
+M:System.Runtime.CompilerServices.ConfiguredTaskAwaitable.GetAwaiter;Use await
+M:System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1.GetAwaiter;Use await
+M:System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.GetAwaiter;Use await
+M:System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1.GetAwaiter;Use await
+M:System.Threading.SemaphoreSlim.Wait;Use await WaitAsync with a CancellationToken
+M:System.Threading.SemaphoreSlim.Wait(System.Int32);Use await WaitAsync with a CancellationToken
+M:System.Threading.SemaphoreSlim.Wait(System.TimeSpan);Use await WaitAsync with a CancellationToken
+M:System.Threading.SemaphoreSlim.Wait(System.Threading.CancellationToken);Use await WaitAsync
+M:System.Net.Http.HttpMessageInvoker.Send(System.Net.Http.HttpRequestMessage,System.Threading.CancellationToken);Use await SendAsync
+T:System.Threading.Thread;Use tasks. The SDK owns no thread
+
+// One place decides about connections, time limits and retries.
+T:System.Net.Http.HttpClient;Use Transport. It has one time limit for the whole call
+T:System.Net.Http.HttpClientHandler;Use the SocketsHttpHandler of Transport
+
+// Requests and headers contain secrets and customer data.
+M:System.Net.Http.HttpRequestMessage.ToString;Name the method and the operation instead
+M:System.Net.Http.HttpResponseMessage.ToString;Name the status instead
+M:System.Net.Http.Headers.HttpHeaders.ToString;Never print headers
+M:System.Net.Http.Headers.AuthenticationHeaderValue.ToString;Never print the API key
+
+// One place builds addresses and encodes the values in them.
+M:System.Uri.#ctor(System.String);Use the path builder
+M:System.Uri.#ctor(System.String,System.UriKind);Use the path builder
+M:System.Uri.#ctor(System.String,System.UriCreationOptions@);Use the path builder
+M:System.Uri.#ctor(System.Uri,System.String);Use the path builder
+M:System.Uri.#ctor(System.Uri,System.Uri);Use the path builder
+M:System.Uri.TryCreate(System.String,System.UriKind,System.Uri@);Use the path builder
+M:System.Uri.TryCreate(System.String,System.UriCreationOptions@,System.Uri@);Use the path builder
+M:System.Uri.TryCreate(System.Uri,System.String,System.Uri@);Use the path builder
+M:System.Uri.TryCreate(System.Uri,System.Uri,System.Uri@);Use the path builder
+M:System.Uri.EscapeDataString(System.String);Use the path builder
+M:System.Uri.EscapeDataString(System.ReadOnlySpan{System.Char});Use the path builder
+M:System.Uri.TryEscapeDataString(System.ReadOnlySpan{System.Char},System.Span{System.Char},System.Int32@);Use the path builder
+M:System.Uri.HexEscape(System.Char);Use the path builder
+M:System.Net.Http.HttpRequestMessage.#ctor(System.Net.Http.HttpMethod,System.String);Pass a Uri of the path builder
+M:System.Net.WebUtility.UrlEncode(System.String);Use the path builder
+T:System.UriBuilder;Use the path builder
+T:System.Web.HttpUtility;Use the path builder
+T:System.Text.Encodings.Web.UrlEncoder;Use the path builder
+T:System.Net.Http.FormUrlEncodedContent;Use the path builder
+
+// Results must not depend on the machine.
+P:System.Globalization.CultureInfo.CurrentCulture;Use CultureInfo.InvariantCulture
+P:System.Globalization.CultureInfo.CurrentUICulture;Use CultureInfo.InvariantCulture
+P:System.DateTime.Now;Use TimeProvider
+P:System.DateTime.UtcNow;Use TimeProvider
+P:System.DateTime.Today;Use TimeProvider
+P:System.DateTimeOffset.Now;Use TimeProvider
+P:System.DateTimeOffset.UtcNow;Use TimeProvider
+P:System.Environment.TickCount;Use TimeProvider
+P:System.Environment.TickCount64;Use TimeProvider
+T:System.Diagnostics.Stopwatch;Use TimeProvider
+M:System.Threading.Tasks.Task.Delay(System.Int32);Use the overload with a TimeProvider and a CancellationToken
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);Use the overload with a TimeProvider and a CancellationToken
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);Use the overload with a TimeProvider and a CancellationToken
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);Use the overload with a TimeProvider and a CancellationToken
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.TimeProvider);Use the overload with a TimeProvider and a CancellationToken
+
+// Invalid text must cause an error.
+P:System.Text.Encoding.ASCII;Use a UTF8Encoding that throws on invalid characters
+P:System.Text.Encoding.Default;Use a UTF8Encoding that throws on invalid characters
+P:System.Text.Encoding.UTF8;Use a UTF8Encoding that throws on invalid characters
+
+// The application decides where logs go.
+T:System.Console;Use ILogger
+T:System.Diagnostics.Debug;Use ILogger
+T:System.Diagnostics.Trace;Use ILogger

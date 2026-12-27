@@ -1,0 +1,246 @@
+# What each method does when the server refuses or fails. The tests measure it.
+# method | request | sent again after | a 404 after a 500 | server, with FactsViaPdp
+AccessRequests.ApproveAsync | PUT /v2/facts/p/e/access_requests/k/user/k/tenant/k/k/approve | 429 | is not reached | API
+AccessRequests.CancelAsync | PUT /v2/facts/p/e/access_requests/k/user/k/tenant/k/k/cancel | 429 | is not reached | API
+AccessRequests.CreateAsync | POST /v2/facts/p/e/access_requests/k/user/k/tenant/k | 429 | is not reached | API
+AccessRequests.DenyAsync | PUT /v2/facts/p/e/access_requests/k/user/k/tenant/k/k/deny | 429 | is not reached | API
+AccessRequests.GetAsync | GET /v2/facts/p/e/access_requests/k/user/k/tenant/k/k | 429, 500, no reply | throws PermitNotFoundException | API
+AccessRequests.ListAllAsync | GET /v2/facts/p/e/access_requests/k/user/k/tenant/k?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+AccessRequests.ListAsync | GET /v2/facts/p/e/access_requests/k/user/k/tenant/k?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+AccessRequests.UpdateReviewerAsync | PATCH /v2/facts/p/e/access_requests/k/user/k/tenant/k/k/reviewer | 429 | is not reached | API
+ApiKeys.CreateAsync | POST /v2/api-key | 429 | is not reached | API
+ApiKeys.DeleteAsync | DELETE /v2/api-key/k | 429, 500, no reply | is done | API
+ApiKeys.GetAsync | GET /v2/api-key/k | 429, 500, no reply | throws PermitNotFoundException | API
+ApiKeys.GetEnvironmentKeyAsync | GET /v2/api-key/k/k | 429, 500, no reply | throws PermitNotFoundException | API
+ApiKeys.ListAllAsync | GET /v2/api-key?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ApiKeys.ListAsync | GET /v2/api-key?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ApiKeys.RotateSecretAsync | POST /v2/api-key/k/rotate-secret | nothing | is not reached | API
+AuditLogs.GetAsync | GET /v2/pdps/p/e/audit_logs/k | 429, 500, no reply | throws PermitNotFoundException | API
+AuditLogs.ListAllAsync | GET /v2/pdps/p/e/audit_logs?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+AuditLogs.ListAsync | GET /v2/pdps/p/e/audit_logs?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+AuthZen.BulkEvaluateAsync | POST /access/v1/evaluations | 429, 500, no reply | throws PermitNotFoundException | PDP
+AuthZen.EvaluateAsync | POST /access/v1/evaluation | 429, 500, no reply | throws PermitNotFoundException | PDP
+AuthZen.GetMetadataAsync | GET /.well-known/authzen-configuration | 429, 500, no reply | throws PermitNotFoundException | PDP
+AuthZen.SearchActionsAsync | POST /access/v1/search/action | 429, 500, no reply | throws PermitNotFoundException | PDP
+AuthZen.SearchResourcesAsync | POST /access/v1/search/resource | 429, 500, no reply | throws PermitNotFoundException | PDP
+AuthZen.SearchSubjectsAsync | POST /access/v1/search/subject | 429, 500, no reply | throws PermitNotFoundException | PDP
+ConditionSetRules.CreateAsync | POST /v2/facts/p/e/set_rules | 429 | is not reached | API
+ConditionSetRules.DeleteAsync | DELETE /v2/facts/p/e/set_rules | 429, 500, no reply | throws PermitNotFoundException | API
+ConditionSetRules.ListAllAsync | GET /v2/facts/p/e/set_rules?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ConditionSetRules.ListAsync | GET /v2/facts/p/e/set_rules?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ConditionSets.CreateAsync | POST /v2/schema/p/e/condition_sets | 429 | is not reached | API
+ConditionSets.DeleteAsync | DELETE /v2/schema/p/e/condition_sets/k | 429, 500, no reply | is done | API
+ConditionSets.GetAncestorsAsync | GET /v2/schema/p/e/condition_sets/k/ancestors | 429, 500, no reply | throws PermitNotFoundException | API
+ConditionSets.GetAsync | GET /v2/schema/p/e/condition_sets/k | 429, 500, no reply | throws PermitNotFoundException | API
+ConditionSets.GetDescendantsAsync | GET /v2/schema/p/e/condition_sets/k/descendants | 429, 500, no reply | throws PermitNotFoundException | API
+ConditionSets.ListAllAsync | GET /v2/schema/p/e/condition_sets?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ConditionSets.ListAsync | GET /v2/schema/p/e/condition_sets?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ConditionSets.UpdateAsync | PATCH /v2/schema/p/e/condition_sets/k | 429 | is not reached | API
+Elements.ApproveAccessRequestAsync | PUT /v2/elements/p/e/config/k/access_requests/k/approve | 429 | is not reached | API
+Elements.ApproveOperationApprovalAsync | PUT /v2/elements/p/e/config/k/operation_approval/k/approve | 429 | is not reached | API
+Elements.CancelAccessRequestAsync | PUT /v2/elements/p/e/config/k/access_requests/k/cancel | 429 | is not reached | API
+Elements.CancelOperationApprovalAsync | PUT /v2/elements/p/e/config/k/operation_approval/k/cancel | 429 | is not reached | API
+Elements.CreateAccessRequestAsync | POST /v2/elements/p/e/config/k/access_requests | 429 | is not reached | API
+Elements.CreateOperationApprovalAsync | POST /v2/elements/p/e/config/k/operation_approval | 429 | is not reached | API
+Elements.DenyAccessRequestAsync | PUT /v2/elements/p/e/config/k/access_requests/k/deny | 429 | is not reached | API
+Elements.DenyOperationApprovalAsync | PUT /v2/elements/p/e/config/k/operation_approval/k/deny | 429 | is not reached | API
+Elements.GetAccessRequestAsync | GET /v2/elements/p/e/config/k/access_requests/k | 429, 500, no reply | throws PermitNotFoundException | API
+Elements.GetOperationApprovalAsync | GET /v2/elements/p/e/config/k/operation_approval/k | 429, 500, no reply | throws PermitNotFoundException | API
+Elements.ListAccessRequestsAsync | GET /v2/elements/p/e/config/k/access_requests?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Elements.ListAllAccessRequestsAsync | GET /v2/elements/p/e/config/k/access_requests?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Elements.ListAllOperationApprovalsAsync | GET /v2/elements/p/e/config/k/operation_approval?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Elements.ListOperationApprovalsAsync | GET /v2/elements/p/e/config/k/operation_approval?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Elements.LoginAsUserAsync | POST /v2/auth/elements_login_as | 429 | is not reached | API
+Elements.UpdateAccessRequestReviewerAsync | PATCH /v2/elements/p/e/config/k/access_requests/k/reviewer | 429 | is not reached | API
+Elements.UpdateOperationApprovalReviewerAsync | PATCH /v2/elements/p/e/config/k/operation_approval/k/reviewer | 429 | is not reached | API
+ElementsConfigs.CreateAsync | POST /v2/elements/p/e/config | 429 | is not reached | API
+ElementsConfigs.DeleteAsync | DELETE /v2/elements/p/e/k | 429, 500, no reply | is done | API
+ElementsConfigs.GetAsync | GET /v2/elements/p/e/config/k | 429, 500, no reply | throws PermitNotFoundException | API
+ElementsConfigs.ListAllAsync | GET /v2/elements/p/e/config?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ElementsConfigs.ListAsync | GET /v2/elements/p/e/config?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ElementsConfigs.UpdateAsync | PATCH /v2/elements/p/e/config/k | 429 | is not reached | API
+Environments.CopyAsync | POST /v2/projects/k/envs/k/copy | 429 | is not reached | API
+Environments.CreateAsync | POST /v2/projects/k/envs | 429 | is not reached | API
+Environments.DeleteAsync | DELETE /v2/projects/k/envs/k | 429, 500, no reply | is done | API
+Environments.GetAsync | GET /v2/projects/k/envs/k | 429, 500, no reply | throws PermitNotFoundException | API
+Environments.GetCopyResultAsync | GET /v2/projects/k/envs/k/copy/async/k/result | 429, 500, no reply | throws PermitNotFoundException | API
+Environments.GetStatsAsync | GET /v2/projects/k/envs/k/stats | 429, 500, no reply | throws PermitNotFoundException | API
+Environments.ListAllAsync | GET /v2/projects/k/envs?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Environments.ListAsync | GET /v2/projects/k/envs?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Environments.StartCopyAsync | POST /v2/projects/k/envs/k/copy/async | 429 | is not reached | API
+Environments.UpdateAsync | PATCH /v2/projects/k/envs/k | 429 | is not reached | API
+Groups.AssignRoleToGroupAsync | POST /v2/schema/p/e/groups/k/roles | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.AssignUserToGroupAsync | PUT /v2/schema/p/e/groups/k/users/k | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.CreateAsync | POST /v2/schema/p/e/groups | 429 | is not reached | API
+Groups.DeleteAsync | DELETE /v2/schema/p/e/groups/k | 429, 500, no reply | is done | API
+Groups.GetAsync | GET /v2/schema/p/e/groups/direct/k | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.JoinGroupAsync | PUT /v2/schema/p/e/groups/k/assign_group | 429 | is not reached | API
+Groups.LeaveGroupAsync | DELETE /v2/schema/p/e/groups/k/assign_group | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListAllAsync | GET /v2/schema/p/e/groups/direct?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListAllChildrenAsync | GET /v2/schema/p/e/groups/k/children?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListAllParentsAsync | GET /v2/schema/p/e/groups/k/parents?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListAllRolesAsync | GET /v2/schema/p/e/groups/k/roles?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListAllUsersAsync | GET /v2/schema/p/e/groups/k/users?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListAsync | GET /v2/schema/p/e/groups/direct?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListChildrenAsync | GET /v2/schema/p/e/groups/k/children?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListParentsAsync | GET /v2/schema/p/e/groups/k/parents?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListRolesAsync | GET /v2/schema/p/e/groups/k/roles?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.ListUsersAsync | GET /v2/schema/p/e/groups/k/users?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.RemoveRoleFromGroupAsync | DELETE /v2/schema/p/e/groups/k/roles | 429, 500, no reply | throws PermitNotFoundException | API
+Groups.RemoveUserFromGroupAsync | DELETE /v2/schema/p/e/groups/k/users/k | 429, 500, no reply | throws PermitNotFoundException | API
+Pdps.ListAllAsync | GET /v2/pdps/p/e/configs?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Pdps.ListAsync | GET /v2/pdps/p/e/configs?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Pdps.RefreshAllAsync | POST /v2/pdps/p/e/configs/refresh | 429, 500, no reply | throws PermitNotFoundException | API
+Pdps.RefreshAsync | POST /v2/pdps/p/e/configs/k/refresh | 429, 500, no reply | throws PermitNotFoundException | API
+Permit.BulkCheckAsync | POST /allowed/bulk | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.CheckAsync | POST /allowed | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.CheckInAllTenantsAsync | POST /allowed/all-tenants | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.CheckUrlAsync | POST /allowed_url | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.FilterObjectsAsync | POST /allowed/bulk | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.GetAuthorizedUsersAsync | POST /authorized_users | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.GetScopeAsync | GET /v2/api-key/scope | 429, 500, no reply | throws PermitNotFoundException | API
+Permit.GetUserPermissionsAsync | POST /user-permissions | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.GetUserTenantsAsync | POST /user-tenants | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.ListAllLocalRoleAssignmentsAsync | GET /local/role_assignments?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | PDP
+Permit.ListLocalRoleAssignmentsAsync | GET /local/role_assignments?page=1 | 429, 500, no reply | throws PermitNotFoundException | PDP
+PolicyGuards.AssociateProjectAsync | POST /v2/policy_guards/scopes/k/associate?wait=1 | 429 | is not reached | API
+PolicyGuards.CreateRuleAsync | POST /v2/policy_guards/scopes/k/rules?wait=1 | 429 | is not reached | API
+PolicyGuards.CreateScopeAsync | POST /v2/policy_guards/scopes | 429 | is not reached | API
+PolicyGuards.DeleteRuleAsync | DELETE /v2/policy_guards/scopes/k/rules | 429, 500, no reply | throws PermitNotFoundException | API
+PolicyGuards.DeleteScopeAsync | DELETE /v2/policy_guards/scopes/k | 429, 500, no reply | is done | API
+PolicyGuards.DisassociateProjectAsync | DELETE /v2/policy_guards/scopes/k/disassociate | 429, 500, no reply | throws PermitNotFoundException | API
+PolicyGuards.GetScopeAsync | GET /v2/policy_guards/scopes/k | 429, 500, no reply | throws PermitNotFoundException | API
+PolicyGuards.ListAllRulesAsync | GET /v2/policy_guards/scopes/k/rules?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+PolicyGuards.ListAllScopesAsync | GET /v2/policy_guards/scopes?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+PolicyGuards.ListRulesAsync | GET /v2/policy_guards/scopes/k/rules?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+PolicyGuards.ListScopesAsync | GET /v2/policy_guards/scopes?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Projects.CreateAsync | POST /v2/projects | 429 | is not reached | API
+Projects.DeleteAsync | DELETE /v2/projects/k | 429, 500, no reply | is done | API
+Projects.GetAsync | GET /v2/projects/k | 429, 500, no reply | throws PermitNotFoundException | API
+Projects.ListAllAsync | GET /v2/projects?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Projects.ListAsync | GET /v2/projects?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Projects.UpdateAsync | PATCH /v2/projects/k | 429 | is not reached | API
+ProxyConfigs.CreateAsync | POST /v2/facts/p/e/proxy_configs | 429 | is not reached | API
+ProxyConfigs.DeleteAsync | DELETE /v2/facts/p/e/proxy_configs/k | 429, 500, no reply | is done | API
+ProxyConfigs.GetAsync | GET /v2/facts/p/e/proxy_configs/k | 429, 500, no reply | throws PermitNotFoundException | API
+ProxyConfigs.ListAllAsync | GET /v2/facts/p/e/proxy_configs?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ProxyConfigs.ListAsync | GET /v2/facts/p/e/proxy_configs?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ProxyConfigs.UpdateAsync | PATCH /v2/facts/p/e/proxy_configs/k | 429 | is not reached | API
+RelationshipTuples.BulkCreateAsync | POST /v2/facts/p/e/relationship_tuples/bulk | 429, 500, no reply | throws PermitNotFoundException | API
+RelationshipTuples.BulkDeleteAsync | DELETE /v2/facts/p/e/relationship_tuples/bulk | 429, 500, no reply | throws PermitNotFoundException | API
+RelationshipTuples.CreateAsync | POST /v2/facts/p/e/relationship_tuples | 429, 500, no reply | throws PermitNotFoundException | PDP
+RelationshipTuples.DeleteAsync | DELETE /v2/facts/p/e/relationship_tuples | 429, 500, no reply | throws PermitNotFoundException | API
+RelationshipTuples.ListAllAsync | GET /v2/facts/p/e/relationship_tuples?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+RelationshipTuples.ListAllDetailedAsync | GET /v2/facts/p/e/relationship_tuples/detailed?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+RelationshipTuples.ListAsync | GET /v2/facts/p/e/relationship_tuples?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+RelationshipTuples.ListDetailedAsync | GET /v2/facts/p/e/relationship_tuples/detailed?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceActionGroups.CreateAsync | POST /v2/schema/p/e/resources/k/action_groups | 429 | is not reached | API
+ResourceActionGroups.DeleteAsync | DELETE /v2/schema/p/e/resources/k/action_groups/k | 429, 500, no reply | is done | API
+ResourceActionGroups.GetAsync | GET /v2/schema/p/e/resources/k/action_groups/k | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceActionGroups.ListAllAsync | GET /v2/schema/p/e/resources/k/action_groups?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceActionGroups.ListAsync | GET /v2/schema/p/e/resources/k/action_groups?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceActionGroups.UpdateAsync | PATCH /v2/schema/p/e/resources/k/action_groups/k | 429 | is not reached | API
+ResourceActions.CreateAsync | POST /v2/schema/p/e/resources/k/actions | 429 | is not reached | API
+ResourceActions.DeleteAsync | DELETE /v2/schema/p/e/resources/k/actions/k | 429, 500, no reply | is done | API
+ResourceActions.GetAsync | GET /v2/schema/p/e/resources/k/actions/k | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceActions.ListAllAsync | GET /v2/schema/p/e/resources/k/actions?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceActions.ListAsync | GET /v2/schema/p/e/resources/k/actions?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceActions.UpdateAsync | PATCH /v2/schema/p/e/resources/k/actions/k | 429 | is not reached | API
+ResourceAttributes.CreateAsync | POST /v2/schema/p/e/resources/k/attributes | 429 | is not reached | API
+ResourceAttributes.DeleteAsync | DELETE /v2/schema/p/e/resources/k/attributes/k | 429, 500, no reply | is done | API
+ResourceAttributes.GetAsync | GET /v2/schema/p/e/resources/k/attributes/k | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceAttributes.ListAllAsync | GET /v2/schema/p/e/resources/k/attributes?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceAttributes.ListAsync | GET /v2/schema/p/e/resources/k/attributes?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceAttributes.UpdateAsync | PATCH /v2/schema/p/e/resources/k/attributes/k | 429 | is not reached | API
+ResourceInstances.BulkDeleteAsync | DELETE /v2/facts/p/e/bulk/resource_instances | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceInstances.BulkReplaceAsync | PUT /v2/facts/p/e/bulk/resource_instances | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceInstances.CreateAsync | POST /v2/facts/p/e/resource_instances | 429 | is not reached | PDP
+ResourceInstances.DeleteAsync | DELETE /v2/facts/p/e/resource_instances/k | 429, 500, no reply | is done | API
+ResourceInstances.GetAsync | GET /v2/facts/p/e/resource_instances/k | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceInstances.ListAllAsync | GET /v2/facts/p/e/resource_instances?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceInstances.ListAllDetailedAsync | GET /v2/facts/p/e/resource_instances/detailed?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceInstances.ListAsync | GET /v2/facts/p/e/resource_instances?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceInstances.ListDetailedAsync | GET /v2/facts/p/e/resource_instances/detailed?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceInstances.UpdateAsync | PATCH /v2/facts/p/e/resource_instances/k | 429 | is not reached | PDP
+ResourceRelations.CreateAsync | POST /v2/schema/p/e/resources/k/relations | 429 | is not reached | API
+ResourceRelations.DeleteAsync | DELETE /v2/schema/p/e/resources/k/relations/k | 429, 500, no reply | is done | API
+ResourceRelations.GetAsync | GET /v2/schema/p/e/resources/k/relations/k | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRelations.ListAllAsync | GET /v2/schema/p/e/resources/k/relations?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRelations.ListAsync | GET /v2/schema/p/e/resources/k/relations?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRoles.AssignPermissionsAsync | POST /v2/schema/p/e/resources/k/roles/k/permissions | 429 | is not reached | API
+ResourceRoles.CreateAsync | POST /v2/schema/p/e/resources/k/roles | 429 | is not reached | API
+ResourceRoles.CreateRoleDerivationAsync | POST /v2/schema/p/e/resources/k/roles/k/implicit_grants | 429 | is not reached | API
+ResourceRoles.DeleteAsync | DELETE /v2/schema/p/e/resources/k/roles/k | 429, 500, no reply | is done | API
+ResourceRoles.DeleteRoleDerivationAsync | DELETE /v2/schema/p/e/resources/k/roles/k/implicit_grants | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRoles.GetAncestorsAsync | GET /v2/schema/p/e/resources/k/roles/k/ancestors | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRoles.GetAsync | GET /v2/schema/p/e/resources/k/roles/k | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRoles.GetDescendantsAsync | GET /v2/schema/p/e/resources/k/roles/k/descendants | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRoles.ListAllAsync | GET /v2/schema/p/e/resources/k/roles?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRoles.ListAsync | GET /v2/schema/p/e/resources/k/roles?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRoles.RemovePermissionsAsync | DELETE /v2/schema/p/e/resources/k/roles/k/permissions | 429, 500, no reply | throws PermitNotFoundException | API
+ResourceRoles.UpdateAsync | PATCH /v2/schema/p/e/resources/k/roles/k | 429 | is not reached | API
+ResourceRoles.UpdateRoleDerivationConditionsAsync | PUT /v2/schema/p/e/resources/k/roles/k/implicit_grants/conditions | 429, 500, no reply | throws PermitNotFoundException | API
+Resources.CreateAsync | POST /v2/schema/p/e/resources | 429 | is not reached | API
+Resources.DeleteAsync | DELETE /v2/schema/p/e/resources/k | 429, 500, no reply | is done | API
+Resources.GetAsync | GET /v2/schema/p/e/resources/k | 429, 500, no reply | throws PermitNotFoundException | API
+Resources.ListAllAsync | GET /v2/schema/p/e/resources?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Resources.ListAsync | GET /v2/schema/p/e/resources?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Resources.ReplaceAsync | PUT /v2/schema/p/e/resources/k | 429, 500, no reply | throws PermitNotFoundException | API
+Resources.UpdateAsync | PATCH /v2/schema/p/e/resources/k | 429 | is not reached | API
+RoleAssignments.AssignAsync | POST /v2/facts/p/e/role_assignments | 429, 500, no reply | throws PermitNotFoundException | PDP
+RoleAssignments.BulkAssignAsync | POST /v2/facts/p/e/role_assignments/bulk | 429, 500, no reply | throws PermitNotFoundException | API
+RoleAssignments.BulkUnassignAsync | DELETE /v2/facts/p/e/role_assignments/bulk | 429, 500, no reply | throws PermitNotFoundException | API
+RoleAssignments.ListAllAsync | GET /v2/facts/p/e/role_assignments?page=1&per_page=1000 | 429, 500, no reply | throws PermitNotFoundException | API
+RoleAssignments.ListAllDetailedAsync | GET /v2/facts/p/e/role_assignments/detailed?page=1&per_page=1000 | 429, 500, no reply | throws PermitNotFoundException | API
+RoleAssignments.ListAsync | GET /v2/facts/p/e/role_assignments?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+RoleAssignments.ListDetailedAsync | GET /v2/facts/p/e/role_assignments/detailed?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+RoleAssignments.UnassignAsync | DELETE /v2/facts/p/e/role_assignments | 429, 500, no reply | throws PermitNotFoundException | PDP
+Roles.AssignPermissionsAsync | POST /v2/schema/p/e/roles/k/permissions | 429 | is not reached | API
+Roles.BulkReplaceAsync | PUT /v2/schema/p/e/bulk/roles | 429, 500, no reply | throws PermitNotFoundException | API
+Roles.CreateAsync | POST /v2/schema/p/e/roles | 429 | is not reached | API
+Roles.DeleteAsync | DELETE /v2/schema/p/e/roles/k | 429, 500, no reply | is done | API
+Roles.GetAncestorsAsync | GET /v2/schema/p/e/roles/k/ancestors | 429, 500, no reply | throws PermitNotFoundException | API
+Roles.GetAsync | GET /v2/schema/p/e/roles/k | 429, 500, no reply | throws PermitNotFoundException | API
+Roles.GetDescendantsAsync | GET /v2/schema/p/e/roles/k/descendants | 429, 500, no reply | throws PermitNotFoundException | API
+Roles.ListAllAsync | GET /v2/schema/p/e/roles?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Roles.ListAsync | GET /v2/schema/p/e/roles?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Roles.RemovePermissionsAsync | DELETE /v2/schema/p/e/roles/k/permissions | 429, 500, no reply | throws PermitNotFoundException | API
+Roles.UpdateAsync | PATCH /v2/schema/p/e/roles/k | 429 | is not reached | API
+Tenants.AddUserAsync | POST /v2/facts/p/e/tenants/k/users | 429 | is not reached | API
+Tenants.BulkCreateAsync | POST /v2/facts/p/e/bulk/tenants | 429 | is not reached | API
+Tenants.BulkDeleteAsync | DELETE /v2/facts/p/e/bulk/tenants | 429, 500, no reply | throws PermitNotFoundException | API
+Tenants.CreateAsync | POST /v2/facts/p/e/tenants | 429 | is not reached | PDP
+Tenants.DeleteAsync | DELETE /v2/facts/p/e/tenants/k | 429, 500, no reply | is done | API
+Tenants.GetAsync | GET /v2/facts/p/e/tenants/k | 429, 500, no reply | throws PermitNotFoundException | API
+Tenants.ListAllAsync | GET /v2/facts/p/e/tenants?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Tenants.ListAllTenantUsersAsync | GET /v2/facts/p/e/tenants/k/users?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Tenants.ListAsync | GET /v2/facts/p/e/tenants?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Tenants.ListTenantUsersAsync | GET /v2/facts/p/e/tenants/k/users?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Tenants.RemoveUserAsync | DELETE /v2/facts/p/e/tenants/k/users/k | 429, 500, no reply | is done | API
+Tenants.UpdateAsync | PATCH /v2/facts/p/e/tenants/k | 429 | is not reached | API
+UserAttributes.CreateAsync | POST /v2/schema/p/e/users/attributes | 429 | is not reached | API
+UserAttributes.DeleteAsync | DELETE /v2/schema/p/e/users/attributes/k | 429, 500, no reply | is done | API
+UserAttributes.GetAsync | GET /v2/schema/p/e/users/attributes/k | 429, 500, no reply | throws PermitNotFoundException | API
+UserAttributes.ListAllAsync | GET /v2/schema/p/e/users/attributes?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+UserAttributes.ListAsync | GET /v2/schema/p/e/users/attributes?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+UserAttributes.UpdateAsync | PATCH /v2/schema/p/e/users/attributes/k | 429 | is not reached | API
+UserInvites.ApproveAsync | POST /v2/facts/p/e/user_invites/k/approve | 429 | is not reached | API
+UserInvites.CreateAsync | POST /v2/facts/p/e/user_invites | 429 | is not reached | API
+UserInvites.DeleteAsync | DELETE /v2/facts/p/e/user_invites/k | 429, 500, no reply | is done | API
+UserInvites.GetAsync | GET /v2/facts/p/e/user_invites/k | 429, 500, no reply | throws PermitNotFoundException | API
+UserInvites.ListAllAsync | GET /v2/facts/p/e/user_invites?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+UserInvites.ListAsync | GET /v2/facts/p/e/user_invites?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+UserInvites.UpdateAsync | PATCH /v2/facts/p/e/user_invites/k | 429 | is not reached | API
+Users.AssignRoleAsync | POST /v2/facts/p/e/users/k/roles | 429, 500, no reply | throws PermitNotFoundException | PDP
+Users.BulkCreateAsync | POST /v2/facts/p/e/bulk/users | 429 | is not reached | API
+Users.BulkDeleteAsync | DELETE /v2/facts/p/e/bulk/users | 429, 500, no reply | throws PermitNotFoundException | API
+Users.BulkReplaceAsync | PUT /v2/facts/p/e/bulk/users | 429, 500, no reply | throws PermitNotFoundException | API
+Users.CreateAsync | POST /v2/facts/p/e/users | 429 | is not reached | PDP
+Users.DeleteAsync | DELETE /v2/facts/p/e/users/k | 429, 500, no reply | is done | API
+Users.GetAsync | GET /v2/facts/p/e/users/k | 429, 500, no reply | throws PermitNotFoundException | API
+Users.ListAllAssignedRolesAsync | GET /v2/facts/p/e/role_assignments?user=k&page=1&per_page=1000 | 429, 500, no reply | throws PermitNotFoundException | API
+Users.ListAllAsync | GET /v2/facts/p/e/users?page=1&per_page=100 | 429, 500, no reply | throws PermitNotFoundException | API
+Users.ListAsync | GET /v2/facts/p/e/users?page=1 | 429, 500, no reply | throws PermitNotFoundException | API
+Users.SyncAsync | PUT /v2/facts/p/e/users/text | 429, 500, no reply, 409 | throws PermitNotFoundException | PDP
+Users.UnassignRoleAsync | DELETE /v2/facts/p/e/users/k/roles | 429, 500, no reply | throws PermitNotFoundException | PDP
+Users.UpdateAsync | PATCH /v2/facts/p/e/users/k | 429 | is not reached | PDP

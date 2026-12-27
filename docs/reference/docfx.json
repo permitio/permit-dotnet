@@ -1,0 +1,25 @@
+{
+  "metadata": [
+    {
+      "src": [{ "src": "library", "files": ["Permit.dll"] }],
+      "output": "api",
+      "filter": "filter.yml"
+    }
+  ],
+  "build": {
+    "content": [
+      { "files": ["index.md", "MIGRATION.md", "CHANGELOG.md", "docs/generated-clients.md"] },
+      { "files": ["toc.yml", "api/*.yml"] }
+    ],
+    "resource": [{ "files": ["skills/**"] }],
+    "overwrite": ["namespaces.md"],
+    "output": "../site",
+    "template": ["default", "modern", "template"],
+    "globalMetadata": {
+      "_appName": "Permit .NET SDK",
+      "_appTitle": "Permit .NET SDK",
+      "_enableSearch": true,
+      "_disableContribution": true
+    }
+  }
+}

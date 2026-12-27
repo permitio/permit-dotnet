@@ -1,0 +1,5 @@
+/* The template shows the logo of DocFX, and its script puts an svg in place of the image. */
+.navbar-brand img,
+.navbar-brand svg {
+  display: none;
+}

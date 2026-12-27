@@ -2,9 +2,21 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "nswag.consolecore": {
-      "version": "14.8.0",
-      "commands": ["nswag"]
+    "csharpier": {
+      "version": "1.4.3",
+      "commands": ["csharpier"]
+    },
+    "docfx": {
+      "version": "2.82.0",
+      "commands": ["docfx"]
+    },
+    "dotnet-stryker": {
+      "version": "5.2.0",
+      "commands": ["dotnet-stryker"]
+    },
+    "microsoft.dotnet.apicompat.tool": {
+      "version": "11.0.101",
+      "commands": ["apicompat"]
     }
   }
 }

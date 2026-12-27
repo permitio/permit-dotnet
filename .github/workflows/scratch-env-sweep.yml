@@ -1,0 +1,94 @@
+name: Scratch environment sweep
+
+# Finds the scratch environments that live tests of CI left behind. It lists them, and deletes them
+# if the repository variable SCRATCH_ENV_SWEEP is "delete". See CONTRIBUTING.md.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+concurrency:
+  group: scratch-env-sweep
+
+jobs:
+  sweep:
+    name: Find leftover scratch environments
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      exit-code: ${{ steps.sweep.outputs.exit-code }}
+      mode: ${{ steps.sweep.outputs.mode }}
+      found: ${{ steps.sweep.outputs.found }}
+      deleted: ${{ steps.sweep.outputs.deleted }}
+      failed: ${{ steps.sweep.outputs.failed }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Find scratch environments older than 6 hours
+        id: sweep
+        env:
+          PERMIT_LIVE_API_URL: https://api.permit.io
+          PERMIT_LIVE_PROJECT_KEY: ${{ secrets.PERMITIO_SDK_CI_PROJECT_API_KEY }}
+          SCRATCH_ENV_SWEEP: ${{ vars.SCRATCH_ENV_SWEEP }}
+        run: |
+          code=0
+          node .github/scripts/scratch-env.ts sweep || code=$?
+          echo "exit-code=$code" >>"$GITHUB_OUTPUT"
+          exit "$code"
+
+  notify:
+    name: Notify Slack
+    needs: sweep
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Post what the sweep found to Slack
+        id: post
+        if: ${{ always() }}
+        uses: permitio/actions/slack-notify@6b18f2be28883bd66ee2efdf44cdf98fa789cc4d # v1.0.0
+        with:
+          webhook-url: ${{ secrets.PERMITIO_RND_SLACK_WEBHOOK_URL }}
+          message: sweep
+          needs: ${{ toJSON(needs) }}
+          config: |
+            {
+              "job": "sweep",
+              "exit-code": "{needs.sweep.outputs.exit-code}",
+              "found": "{needs.sweep.outputs.found}",
+              "deleted": "{needs.sweep.outputs.deleted}",
+              "failed": "{needs.sweep.outputs.failed}",
+              "mode": "{needs.sweep.outputs.mode}",
+              "max-age-hours": 6,
+              "guide": "{run.repository-url}/blob/main/CONTRIBUTING.md#leftover-scratch-environments",
+              "how-to-delete": "An administrator can [turn deletes on]({run.repository-url}/blob/main/CONTRIBUTING.md#settings-in-github)."
+            }
+      - name: Post that the action did not start
+        if: ${{ always() && steps.post.outputs.outcome == '' }}
+        env:
+          WEBHOOK: ${{ secrets.PERMITIO_RND_SLACK_WEBHOOK_URL }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEXT: >-
+            :rotating_light: permit-dotnet: the sweep of the scratch environments could not post its
+            result, so leftovers are unknown.
+        run: |
+          jq -n --arg text "$TEXT <$RUN|View the run>" '{text: $text}' |
+            curl --fail --silent --show-error --proto '=https' --max-time 10 --retry 2 \
+              --header 'Content-Type: application/json' --data-binary @- \
+              --config <(printf 'url = "%s"\n' "$WEBHOOK") >/dev/null

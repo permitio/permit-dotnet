@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- check-trimming.sh sets both variables. A property on the command line would also change how
+       the SDK is built. -->
+  <PropertyGroup>
+    <TargetFramework>$(TrimmedAppFramework)</TargetFramework>
+    <PublishTrimmed Condition="'$(TrimmedAppKind)' == 'trimmed'">true</PublishTrimmed>
+    <PublishAot Condition="'$(TrimmedAppKind)' == 'native'">true</PublishAot>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <UseCurrentRuntimeIdentifier>true</UseCurrentRuntimeIdentifier>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <!-- Nobody debugs this application, and native symbols take time. -->
+    <DebugType>none</DebugType>
+    <StripSymbols>false</StripSymbols>
+    <!-- It would name the compiler for one platform. The pinned SDK sets the version. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../PermitTests/RawServer.cs" />
+    <EmbeddedResource
+      Include="../PermitTests/model-samples.json"
+      LogicalName="model-samples.json"
+    />
+    <ProjectReference Include="../../src/permit/PermitSDK.csproj" />
+    <!-- The native compiler sees all of the SDK, and the trimmer only what the calls need. So one
+         finds each warning, and the other a part that is missing after trimming. -->
+    <TrimmerRootAssembly Include="Permit" Condition="'$(TrimmedAppKind)' == 'native'" />
+  </ItemGroup>
+</Project>

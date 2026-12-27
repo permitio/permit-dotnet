@@ -1,0 +1,6 @@
+services:
+  documents:
+    build: .
+    environment:
+      PDP_URL: http://pdp:7766 # DOTNET-2-10
+      PERMIT_PDP_URL: http://old-pdp:7766 # DOTNET-2-10

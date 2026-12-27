@@ -34,10 +34,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-          dotnet-version: |
-            8.0.428
-            9.0.321
-            10.0.405
+          dotnet-version: 10.0.405
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
@@ -54,11 +51,10 @@ jobs:
         run: |
           pnpm audit --audit-level=low
           pnpm install --frozen-lockfile --ignore-scripts
-      - name: Regenerate SDK clients from committed schemas
-        run: |
-          dotnet tool restore
-          bash generate_openapi.sh
-          git diff --exit-code
+      - name: Restore the .NET tools
+        run: dotnet tool restore
+      # The secret hook reads only staged changes, so it finds nothing here. The job `scan` in
+      # tests.yml checks the new commits.
       - name: Run formatting, lint, types and pre-commit checks
         run: node_modules/.bin/prek run --all-files --show-diff-on-failure
       - name: Test workflow logic
@@ -69,18 +65,28 @@ jobs:
         run: |
           dotnet build Permit.sln -c Release --no-restore -warnaserror \
             ${RELEASE_VERSION:+"-p:Version=$RELEASE_VERSION"}
-      - name: Run offline tests on .NET 8, 9, 10 and 11
+      - name: Check the pinned specs and the operation registry
+        run: dotnet run --project tools/ApiSpecs -c Release --no-build -- check
+      - name: Check that the committed models are the generated ones
+        run: dotnet run --project tools/ApiSpecs -c Release --no-build -- check-models
+      - name: Test the spec tool
+        run: dotnet test --project tests/ApiSpecs.Tests/ApiSpecs.Tests.csproj -c Release --no-build
+      - name: Compare the public API with the last 1.x release
+        run: bash scripts/check-api-breaks.sh
+      - name: Compile the examples of the migration guide
+        run: bash scripts/check-guide.sh
+      - name: Compile the examples of the README and the help texts
+        run: bash scripts/check-examples.sh
+      - name: Build the API reference
+        run: bash scripts/build-reference.sh "$RUNNER_TEMP/reference"
+      - name: Run offline tests on both runtimes
         env:
           COVERAGE_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          for framework in net8.0 net9.0 net10.0 net11.0; do
-            coverage=()
-            if [[ $framework == net10.0 || $framework == net11.0 ]]; then
-              coverage=(--coverlet --coverlet-output-format cobertura)
-            fi
+          for framework in net10.0 net11.0; do
             dotnet test --project tests/PermitTests/PermitTests.csproj -c Release -f "$framework" \
-              --no-build --filter-not-trait 'Category=Integration' --report-trx \
-              "${coverage[@]}" --results-directory "$RUNNER_TEMP/tests/$framework"
+              --no-build --report-trx --coverlet --coverlet-output-format cobertura \
+              --results-directory "$RUNNER_TEMP/tests/$framework"
           done
           bash .github/scripts/check-tests.sh "$RUNNER_TEMP/tests"
       - name: Retain test results and coverage
@@ -97,16 +103,40 @@ jobs:
         env:
           RELEASE_VERSION: ${{ inputs.version }}
         run: bash .github/scripts/pack.sh
-      # A release does this in a job of its own, after it has recorded the hashes of the files.
-      - name: Install the package in new projects
-        if: inputs.version == ''
-        run: bash .github/scripts/consumer.sh "$RUNNER_TEMP/nuget"
-      - name: Save the checked release package
-        if: inputs.version != ''
+      - name: Build and run a customer project with the package
+        run: bash scripts/check-customer.sh "$RUNNER_TEMP"/nuget/Permit.*.nupkg
+      - name: Publish and run a trimmed and a native application
+        run: bash scripts/check-trimming.sh
+      - name: Save the checked package for the jobs that use it
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuget
           path: ${{ runner.temp }}/nuget
           if-no-files-found: error
+          # As long as GitHub can run a failed job again.
           retention-days: 30
           overwrite: true
+
+  macos:
+    name: Build and test on macOS
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Restore the locked dependencies
+        run: dotnet restore Permit.sln --locked-mode
+      - name: Build each target framework
+        run: dotnet build Permit.sln -c Release --no-restore -warnaserror
+      # One run for both would pass if only one of them had tests.
+      - name: Run offline tests on both runtimes
+        run: |
+          for framework in net10.0 net11.0; do
+            dotnet test --project tests/PermitTests/PermitTests.csproj -c Release -f "$framework" \
+              --no-build
+          done

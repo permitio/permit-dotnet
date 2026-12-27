@@ -1,0 +1,95 @@
+name: Mutation tests
+
+on:
+  schedule:
+    - cron: '23 2 * * 6'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+concurrency:
+  group: mutation-${{ github.ref }}
+
+jobs:
+  mutate:
+    if: github.ref == 'refs/heads/main'
+    name: Plant mistakes in ${{ matrix.group }}
+    runs-on: ubuntu-24.04
+    # The slowest group needs up to 90 minutes on a fast computer. A runner can be half as fast.
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { group: internal-a-f, files: '**/Internal/[A-F]*.cs' }
+          - { group: internal-g-p, files: '**/Internal/[G-P]*.cs' }
+          - { group: internal-q-z, files: '**/Internal/[Q-Z]*.cs' }
+          - { group: public, files: '!**/Internal/**' }
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: '10.0.405'
+      - name: Restore the locked dependencies
+        run: dotnet restore Permit.sln --locked-mode
+      - name: Restore Stryker.NET
+        run: dotnet tool restore
+      # A test is cancelled after a minute (TestTimeLimitAttribute). A mistake that makes one wait
+      # so long counts as found, just as with the time limit of Stryker.NET. If the test does not
+      # stop then and ends the program, Stryker.NET leaves the mistake out of the score.
+      - name: Run the tests against each planted mistake
+        working-directory: tests/PermitTests
+        env:
+          FILES: ${{ matrix.files }}
+        run: |
+          dotnet stryker --skip-version-check --output "$RUNNER_TEMP/mutation" \
+            --mutate '!**/*.g.cs' --mutate "$FILES"
+      - name: Save the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-${{ matrix.group }}
+          path: ${{ runner.temp }}/mutation/reports
+          if-no-files-found: error
+          retention-days: 30
+
+  alert:
+    name: Notify on failure on main
+    if: always() && github.ref == 'refs/heads/main' && needs.mutate.result != 'success'
+    needs: mutate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Post the failed mutation run to Slack
+        id: post
+        if: ${{ always() }}
+        uses: permitio/actions/slack-notify@6b18f2be28883bd66ee2efdf44cdf98fa789cc4d # v1.0.0
+        with:
+          webhook-url: ${{ secrets.PERMITIO_RND_SLACK_WEBHOOK_URL }}
+          message: checks
+          needs: ${{ toJSON(needs) }}
+          if-no-webhook: warn
+          config: |
+            { "title": "Mutation tests" }
+      - name: Post that the action did not start
+        if: ${{ always() && steps.post.outputs.outcome == '' }}
+        env:
+          WEBHOOK: ${{ secrets.PERMITIO_RND_SLACK_WEBHOOK_URL }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEXT: ':rotating_light: permit-dotnet: the mutation tests did not pass on main.'
+        run: |
+          jq -n --arg text "$TEXT <$RUN|View the run>" '{text: $text}' |
+            curl --fail --silent --show-error --proto '=https' --max-time 10 --retry 2 \
+              --header 'Content-Type: application/json' --data-binary @- \
+              --config <(printf 'url = "%s"\n' "$WEBHOOK") >/dev/null
