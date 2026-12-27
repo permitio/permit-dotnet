@@ -103,11 +103,11 @@ public class CompletenessTests
 
     /// <summary>
     /// The mutation run leaves out two tests that always fail there, and the tests of speed, which
-    /// can fail there. With a wrong text in its filter, they would run and make each planted
-    /// mistake count as found.
+    /// can fail there. With a wrong text in its filter, or another name of a test, they would run
+    /// and make each planted mistake count as found.
     /// </summary>
     [Fact]
-    public void The_mutation_run_leaves_out_tests_that_exist()
+    public void The_mutation_run_leaves_out_tests_that_exist_and_each_test_of_speed()
     {
         const string LeaveOut = "FullyQualifiedName!~";
         var settings = JsonNode.Parse(
@@ -120,12 +120,20 @@ public class CompletenessTests
             .Where(method => method.IsDefined(typeof(FactAttribute)))
             .Select(method => $"{method.DeclaringType}.{method.Name}")
             .ToList();
-        Assert.All(filter.Split('&'), condition =>
-        {
-            Assert.StartsWith(LeaveOut, condition, StringComparison.Ordinal);
-            var part = condition[LeaveOut.Length..];
-            Assert.Contains(tests, test => test.Contains(part, StringComparison.Ordinal));
-        });
+        var conditions = filter.Split('&');
+        Assert.All(conditions, condition =>
+            Assert.StartsWith(LeaveOut, condition, StringComparison.Ordinal)
+        );
+        var parts = conditions.Select(condition => condition[LeaveOut.Length..]).ToList();
+        Assert.All(parts, part =>
+            Assert.Contains(tests, test => test.Contains(part, StringComparison.Ordinal))
+        );
+        var ofSpeed = tests.Where(test =>
+            test.StartsWith($"{typeof(SpeedTests)}.", StringComparison.Ordinal)
+        );
+        Assert.All(ofSpeed, test =>
+            Assert.Contains(parts, part => test.Contains(part, StringComparison.Ordinal))
+        );
     }
 
     private static bool IsTest(string name)

@@ -63,7 +63,7 @@ public class SpeedTests
     [Theory]
     [InlineData("/")]
     [InlineData("\\")]
-    public void Hides_a_whole_text_that_takes_too_long(string part)
+    public void Hides_a_whole_text_with_too_many_ends_in_a_short_time(string part)
     {
         var secret = "z" + string.Concat(Enumerable.Repeat(part, 5_000));
         var text = string.Concat(Enumerable.Repeat(part, LargestError));

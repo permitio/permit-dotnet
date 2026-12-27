@@ -192,6 +192,7 @@
       "RetryTests.A_wait_is_random_up_to_the_longest",
       "RetryTests.A_wait_is_the_one_that_the_server_asks_for",
       "RetryTests.A_wait_that_is_too_long_ends_the_call_at_once",
+      "TimeLimitTests.A_wait_as_long_as_the_limit_ends_the_call_at_once",
       "RetryTests.A_server_gets_each_kind_of_call_as_often_as_its_rule_says"
     ]
   },

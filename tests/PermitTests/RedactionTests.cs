@@ -225,6 +225,16 @@ public class RedactionTests
         Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 1_000_000);
     }
 
+    /// <summary>
+    /// Right after the four places of this text start 2, 2, 1 and 0 ends of the secret. Each place
+    /// takes a step for each of these ends, and one more, so the search needs 9.
+    /// </summary>
+    [Theory]
+    [InlineData(9, "aaaa")]
+    [InlineData(8, "[X]")]
+    public void Hides_a_whole_text_that_needs_too_many_steps(int mostSteps, string expected) =>
+        Assert.Equal(expected, new SecretFinder(["zaa"], mostSteps).Replace("aaaa", "[X]"));
+
     [Fact]
     public void Hides_each_of_several_secrets_with_the_same_end()
     {
