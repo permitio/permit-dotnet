@@ -13,7 +13,8 @@ to release, and that `validate`, `build` and `test-package` of this run are gree
 ## Prepare a release
 
 1. Set `VersionPrefix` in `src/permit/PermitSDK.csproj` to the new version, such as `2.0.0`.
-   Release candidates use the version of the final release, without a suffix.
+   Release candidates use the version of the final release, without a suffix. Set
+   `PackageValidationBaselineVersion` in the same file to the latest final release on nuget.org.
 2. Add notes to the [changelog](CHANGELOG.md) under a heading such as
    `## [2.0.0](https://github.com/permitio/permit-dotnet/compare/1.9.0...2.0.0)`.
 3. Merge to `main` and wait until `CI` passes there.
@@ -56,8 +57,9 @@ A version number is used up by its first upload. nuget.org never replaces or del
   or accepts every branch and tag. GitHub creates a missing environment without protection, so
   `publish` checks this again before it does anything else.
 
-`build` also compares the public API with the last 1.x release. It fails for a break that
-[api/breaks.txt](api/breaks.txt) does not name, and cannot see a change in behavior.
+`build` also compares the public API with the release that `PackageValidationBaselineVersion` names,
+and fails for a break. It compares it with the last 1.x release too, and fails for a break that
+[api/breaks.txt](api/breaks.txt) does not name. It cannot see a change in behavior.
 
 Pull requests build, check and install the package in the same way. Their live tests use it too.
 

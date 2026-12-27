@@ -74,6 +74,10 @@ compare the library with both. To change one, write the files again and review t
 UPDATE_API=1 dotnet test --project tests/PermitTests/PermitTests.csproj -c Release --no-build
 ```
 
+`dotnet pack` compares the public API with the release that `PackageValidationBaselineVersion` in
+[PermitSDK.csproj](src/permit/PermitSDK.csproj) names. It fails if a member is gone or a parameter
+has another name.
+
 [tests/CustomerApp](tests/CustomerApp) is the project of a customer. CI builds and runs it with
 the finished package on both runtimes. It must create each type that a customer can create, and call
 each public method. So a new `required` property or another order of arguments, which breaks
