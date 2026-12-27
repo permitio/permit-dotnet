@@ -49,11 +49,5 @@ for framework in $frameworks; do
   cp "$scripts/consumer/Program.cs" Program.cs
   dotnet add package "$package_id" --version "$version"
   dotnet build --configuration Release -warnaserror
-  output=bin/Release/$framework
-  library=$package_id.dll
-  if ! unzip -p "$built" "lib/$framework/$library" | cmp - "$output/$library"; then
-    echo "::error::The project for $framework did not get the tested library."
-    exit 1
-  fi
-  dotnet "$output/Consumer.dll" "$version" "$major"
+  dotnet "bin/Release/$framework/Consumer.dll" "$version" "$major" "$built"
 done

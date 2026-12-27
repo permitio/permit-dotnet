@@ -645,8 +645,6 @@ test('customer projects get the tested library from the folder or from NuGet', (
   const folder = tempDirectory(context);
   const nuget = join(folder, 'nuget');
   mkdirSync(nuget);
-  const libraries = [10, 11].map((major) => [`lib/net${major}.0/Permit.dll`, 'tested']);
-  pack(join(nuget, `Permit.${VERSION}.nupkg`), Object.fromEntries(libraries));
   stub(
     join(folder, 'tools'),
     'dotnet',
@@ -657,11 +655,10 @@ msbuild)
   ;;
 --list-sdks) printf '%s [/sdks]\\n' $SDKS ;;
 new) cp ../nuget.config "$RUNNER_TEMP/used.config" ;;
-build)
-  mkdir -p "bin/Release/\${PWD##*/}"
-  printf %s "$INSTALLED" >"bin/Release/\${PWD##*/}/Permit.dll"
+bin/*)
+  echo "ran $*"
+  exit "$RESULT"
   ;;
-bin/*) echo "ran $1" ;;
 esac`,
   );
   const run = (source: string[], overrides: Record<string, string> = {}) => {
@@ -673,7 +670,7 @@ esac`,
         RELEASE_VERSION: VERSION,
         TARGETS: 'net10.0;net11.0',
         SDKS: '10.0.1 11.0.1',
-        INSTALLED: 'tested',
+        RESULT: '0',
         ...overrides,
       },
     });
@@ -681,13 +678,18 @@ esac`,
     const values = (pattern: RegExp) => [...config.matchAll(pattern)].map((match) => match[1]);
     return {
       status: result.status,
-      runs: result.stdout.match(/^ran .*$/gmu)?.length,
+      runs: result.stdout.match(/^ran .*$/gmu),
       addresses: values(/ value="([^"]+)"/gu),
       patterns: values(/<package pattern="([^"]+)"/gu),
     };
   };
   const feed = 'https://api.nuget.org/v3/index.json';
-  const tested = { status: 0, runs: 2, addresses: [feed, nuget], patterns: ['*', 'Permit'] };
+  // The program compares the library that it has loaded with the one in this package.
+  const built = join(nuget, `Permit.${VERSION}.nupkg`);
+  const runs = [10, 11].map(
+    (major) => `ran bin/Release/net${major}.0/Consumer.dll ${VERSION} ${major} ${built}`,
+  );
+  const tested = { status: 0, runs, addresses: [feed, nuget], patterns: ['*', 'Permit'] };
   assert.deepEqual(run([nuget]), tested);
   // A pull request has no release version.
   assert.deepEqual(run([nuget], { RELEASE_VERSION: '', DECLARED: VERSION }), tested);
@@ -695,8 +697,8 @@ esac`,
   const windows = { TARGETS: 'net10.0;net11.0\r', RELEASE_VERSION: '' };
   assert.deepEqual(run([nuget], { ...windows, DECLARED: `${VERSION}\r` }), tested);
   // NuGet drops one of two sources with the same address, and the packages mapped to it.
-  assert.deepEqual(run([]), { status: 0, runs: 2, addresses: [feed], patterns: ['*'] });
-  assert.equal(run([nuget], { INSTALLED: 'other' }).status, 1);
+  assert.deepEqual(run([]), { status: 0, runs, addresses: [feed], patterns: ['*'] });
+  assert.equal(run([nuget], { RESULT: '1' }).status, 1);
   assert.equal(run([nuget], { SDKS: '11.0.1' }).status, 1);
   // Without a target, the script would test nothing and pass.
   assert.equal(run([nuget], { TARGETS: '' }).status, 1);

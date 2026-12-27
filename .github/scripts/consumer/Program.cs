@@ -1,5 +1,6 @@
 // Uses the installed package with a local stand-in for the PDP, so that the SDK and its
 // dependencies load and run on this .NET version.
+using System.IO.Compression;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
@@ -8,6 +9,7 @@ using PermitSDK;
 
 string expected = args[0];
 string runtime = args[1];
+string tested = args[2];
 TimeSpan limit = TimeSpan.FromSeconds(30);
 
 string? version = typeof(Permit)
@@ -17,6 +19,22 @@ if (version != expected || Environment.Version.Major.ToString() != runtime)
 {
     Console.Error.WriteLine($"Loaded Permit {version} on .NET {Environment.Version}.");
     return 1;
+}
+
+// Compared here and not in Bash, because Windows has no unzip.
+using (ZipArchive package = ZipFile.OpenRead(tested))
+{
+    string name = $"lib/net{runtime}.0/Permit.dll";
+    ZipArchiveEntry library = package.GetEntry(name)
+        ?? throw new InvalidOperationException($"The tested package has no {name}.");
+    using Stream content = library.Open();
+    using var bytes = new MemoryStream();
+    content.CopyTo(bytes);
+    if (!File.ReadAllBytes(typeof(Permit).Assembly.Location).SequenceEqual(bytes.ToArray()))
+    {
+        Console.Error.WriteLine($"The project did not get the tested {name}.");
+        return 1;
+    }
 }
 
 using var probe = new TcpListener(IPAddress.Loopback, 0);
