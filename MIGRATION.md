@@ -354,6 +354,9 @@ throws `ArgumentException` when you create the client, and 1.x did not:
 - Only one of `Project` and `Environment` is set, or one of them is blank. If one of the two was
   null or empty, 1.x used the project and the environment of the API key. To do the same, leave out
   both.
+- An address does not start with `http://` or `https://`, such as `pdp:7766`. In 1.x each check of
+  such a client failed.
+- An address has a user name, a query or a fragment.
 
 A service container creates the client when something first needs it, and not at the start. Get the
 client once at the start, for example with `app.Services.GetRequiredService<Permit>()`, so that a
