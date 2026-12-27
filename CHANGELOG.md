@@ -51,6 +51,22 @@ Version 1.9 is the last 1.x version. It adds .NET 10 and 11 and keeps .NET 8 and
 will need .NET 10 or later. It will not have the generated clients in `PermitSDK.OpenAPI`,
 `PermitSDK.PDP.OpenAPI` and `PermitSDK.NewAPI`.
 
+### Security
+
+This version fixes three weaknesses of earlier versions, 1.9.0-rc.1 included. Each advisory has a
+workaround for projects that can't update.
+
+- [GHSA-jmrc-rmg3-5fg6]:
+  Keys can change the target of a request.
+- [GHSA-3rpv-mhpm-9h9m]:
+  Bulk checks lose the context of a check, and return no decision when the PDP fails.
+- [GHSA-mr85-ph2g-j8v4]:
+  A server other than the configured PDP can answer permission checks, and the API key can leak.
+
+[GHSA-jmrc-rmg3-5fg6]: https://github.com/permitio/permit-dotnet/security/advisories/GHSA-jmrc-rmg3-5fg6
+[GHSA-3rpv-mhpm-9h9m]: https://github.com/permitio/permit-dotnet/security/advisories/GHSA-3rpv-mhpm-9h9m
+[GHSA-mr85-ph2g-j8v4]: https://github.com/permitio/permit-dotnet/security/advisories/GHSA-mr85-ph2g-j8v4
+
 ### Before you update
 
 - `BulkCheck` and `BulkCheckVerbose` now send the context of each check. It is added to the context

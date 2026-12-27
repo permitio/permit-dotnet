@@ -10,8 +10,9 @@ an ID that stays the same, such as `DOTNET-2-02`. The IDs have gaps.
 
 ## Before you start
 
-1. Update to 1.9.0, the last 1.x version, and follow "Before you update" in the
-   [changelog](CHANGELOG.md). Run your tests.
+1. Update to 1.9.0, the last 1.x version. It [fixes three weaknesses](CHANGELOG.md#security) of
+   earlier versions. Follow "Before you update" in the [changelog](CHANGELOG.md), and run your
+   tests.
 2. Move the application to .NET 10 or later.
 3. Read [the changes that the compiler does not find](#changes-that-the-compiler-does-not-find)
    first. Then change the package version, and let the compiler list the rest.

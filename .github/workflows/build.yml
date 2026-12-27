@@ -73,6 +73,8 @@ jobs:
         run: dotnet test --project tests/ApiSpecs.Tests/ApiSpecs.Tests.csproj -c Release --no-build
       - name: Compare the public API with the last 1.x release
         run: bash scripts/check-api-breaks.sh
+      - name: Compile the examples of the migration guide
+        run: bash scripts/check-guide.sh
       - name: Compile the examples of the README and the help texts
         run: bash scripts/check-examples.sh
       - name: Build the API reference
