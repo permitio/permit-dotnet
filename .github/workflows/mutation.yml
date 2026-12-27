@@ -53,6 +53,9 @@ jobs:
         run: dotnet restore Permit.sln --locked-mode
       - name: Restore Stryker.NET
         run: dotnet tool restore
+      # No planted mistake may send a test to them. OfflineTests blocks all other machines too.
+      - name: Block the servers of Permit
+        run: echo '127.0.0.1 api.permit.io cloudpdp.api.permit.io' | sudo tee -a /etc/hosts
       # A test is cancelled after a minute (TestTimeLimitAttribute). A mistake that makes one wait
       # so long counts as found, just as with the time limit of Stryker.NET. If the test does not
       # stop then and ends the program, Stryker.NET leaves the mistake out of the score.
