@@ -10,6 +10,7 @@
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../CustomerApp/SdkMethods.cs" />
     <Compile Include="../PermitLiveTests/TestTimeLimitAttribute.cs" />
+    <Compile Include="../PermitLiveTests/WriteLimit.cs" />
     <Compile Include="../TrimmedApp/ServiceCalls.cs" />
     <Using Include="Xunit" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
