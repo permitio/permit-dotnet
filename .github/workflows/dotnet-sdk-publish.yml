@@ -80,6 +80,7 @@ jobs:
       contents: read
       id-token: write
       attestations: write
+      artifact-metadata: write
     env:
       RELEASE_VERSION: ${{ needs.validate.outputs.version }}
     steps:

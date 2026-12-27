@@ -769,12 +769,13 @@ test('only an approved release can publish, and only the tested files', () => {
   assert.equal(publish.if, "github.event_name == 'release'");
   assert.deepEqual(publish.needs, ['validate', 'build', 'test-package']);
   assert.equal(publish.environment, 'release');
-  // The job that can publish has only the permissions that its steps use.
+  // The job that can publish has the permissions of the one that published 1.9, and no more.
   assert.deepEqual(publish.permissions, {
     actions: 'read',
     contents: 'read',
     'id-token': 'write',
     attestations: 'write',
+    'artifact-metadata': 'write',
   });
   const position = (pattern: RegExp) => {
     const index = publish.steps?.findIndex(({ uses, run }) => pattern.test(uses ?? run ?? ''));
