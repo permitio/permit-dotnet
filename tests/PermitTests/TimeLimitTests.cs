@@ -45,6 +45,28 @@ public class TimeLimitTests
         await AssertEndedAsync(server, place);
     }
 
+    /// <summary>After such a wait, no time is left for another attempt.</summary>
+    [Fact]
+    public async Task A_wait_as_long_as_the_limit_ends_the_call_at_once()
+    {
+        var time = new ManualTime();
+        var limit = TimeSpan.FromSeconds(10);
+        using var server = new RawServer(RawServer.Status(429, "", "Retry-After: 10"));
+        using var transport = Calls.To(
+            server,
+            Calls.NoWaits with
+            {
+                ApiLimit = limit,
+                Time = time,
+            }
+        );
+        await Assert.ThrowsAsync<PermitRateLimitedException>(() =>
+            transport.SendAsync(Calls.Read).WaitAsync(TestContext.Current.CancellationToken)
+        );
+        Assert.Single(server.Requests);
+        Assert.Equal([limit], time.Timers);
+    }
+
     [Fact]
     public async Task The_limit_covers_all_attempts()
     {

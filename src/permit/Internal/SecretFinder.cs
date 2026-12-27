@@ -40,10 +40,14 @@ internal sealed partial class SecretFinder
     // Whether a secret is complete at each place.
     private readonly List<bool> isComplete = [false];
 
+    private readonly int mostSteps;
+
     /// <summary>Creates a finder.</summary>
     /// <param name="secrets">What to find. None of them is empty.</param>
-    public SecretFinder(IEnumerable<string> secrets)
+    /// <param name="mostSteps">A search with more steps hides the whole text.</param>
+    public SecretFinder(IEnumerable<string> secrets, int mostSteps = MostSteps)
     {
+        this.mostSteps = mostSteps;
         foreach (var secret in secrets)
         {
             var place = 0;
@@ -114,7 +118,7 @@ internal sealed partial class SecretFinder
             {
                 var after = rests[(at + length) % rests.Length];
                 steps += after.Count;
-                if (steps > MostSteps)
+                if (steps > mostSteps)
                 {
                     return null;
                 }
