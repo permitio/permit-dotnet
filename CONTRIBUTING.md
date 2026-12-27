@@ -28,9 +28,10 @@ line there says what to use instead.
 
 ## Test the tests
 
-Each Saturday, [a workflow](.github/workflows/mutation.yml) plants small mistakes in the library
-with [Stryker.NET][stryker], one at a time, and runs the tests that reach it. It fails if they find
-too few of them, and its report lists the others. Run it for one file like this:
+Each final release starts [a workflow](.github/workflows/mutation.yml) that plants small mistakes
+in the library with [Stryker.NET][stryker], one at a time, and runs the tests that reach it. It
+fails if they find too few of them, and its report lists the others. No release waits for it, and
+Slack gets a message if it fails. Run it for one file like this:
 
 ```sh
 cd tests/PermitTests

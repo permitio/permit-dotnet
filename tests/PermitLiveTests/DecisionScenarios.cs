@@ -117,8 +117,12 @@ public class DecisionScenarios(LiveEnvironment live)
             page => page.Items.Count > 0
         );
         var id = listed.Items[0].Id;
-        Assert.Contains(await logs.ListAllAsync(ofUser).ToListAsync(), log => log.Id == id);
-        // The get of a log can lag behind the list.
+        // Another list or the get of a log can lag behind the first list.
+        await WaitForAsync(
+            "The audit log in the list of all",
+            async () => await logs.ListAllAsync(ofUser).ToListAsync(),
+            all => all.Exists(log => log.Id == id)
+        );
         var read = await WaitForAsync(
             "The get of the audit log",
             () => logs.GetAsync(id),

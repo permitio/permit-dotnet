@@ -128,21 +128,34 @@ for (const file of Object.keys(POSTS) as (keyof typeof POSTS)[]) {
   });
 }
 
-for (const [file, gate] of [
-  ['tests.yml', 'ci'],
-  ['mutation.yml', 'mutate'],
+for (const [file, gate, when] of [
+  ['tests.yml', 'ci', "github.ref == 'refs/heads/main' && needs.ci.result != 'success'"],
+  [
+    'mutation.yml',
+    'mutate',
+    "needs.mutate.result != 'success' && needs.mutate.result != 'skipped'",
+  ],
 ] as const) {
-  test(`the alert of ${file} reports every result on main that is not a success`, () => {
+  test(`the alert of ${file} reports every result that is not a success`, () => {
     const { job, needs, post } = postOf(file);
     assert.deepEqual(needs, [gate]);
-    assert.equal(
-      job.if,
-      `always() && github.ref == 'refs/heads/main' && needs.${gate}.result != 'success'`,
-    );
+    assert.equal(job.if, `always() && ${when}`);
     assert.deepEqual(job.permissions, {});
     assert.equal(post.with?.['if-no-webhook'], 'warn');
   });
 }
+
+test('the mutation tests run for each final release, and no release can wait for them', () => {
+  const text = readFileSync(join(FOLDER, 'mutation.yml'), 'utf8');
+  const { on, jobs } = parse(text) as { on: object; jobs: Record<string, Job> };
+  // Without workflow_call, the release workflow cannot make them one of its jobs.
+  assert.deepEqual(on, { release: { types: ['published'] }, workflow_dispatch: {} });
+  assert.equal(
+    jobs['mutate']?.if,
+    "github.ref == 'refs/heads/main' || " +
+      "(github.event_name == 'release' && !github.event.release.prerelease)",
+  );
+});
 
 for (const file of ['scratch-env-sweep.yml', 'spec-drift.yml'] as const) {
   test(`${file} reports every run on main and gives the message no permission`, () => {
