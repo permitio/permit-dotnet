@@ -20,16 +20,25 @@ jobs:
     if: github.ref == 'refs/heads/main'
     name: Plant mistakes in ${{ matrix.group }}
     runs-on: ubuntu-24.04
-    # The slowest group needs up to 90 minutes on a fast computer. A runner can be half as fast.
+    # A group needs 15 minutes to start, and then 20 seconds or more for each mistake. The largest
+    # has about 230 of them, so the limit leaves 40 seconds for each. Split a group that comes near.
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { group: internal-a-f, files: '**/Internal/[A-F]*.cs' }
-          - { group: internal-g-p, files: '**/Internal/[G-P]*.cs' }
-          - { group: internal-q-z, files: '**/Internal/[Q-Z]*.cs' }
-          - { group: public, files: '!**/Internal/**' }
+          - { group: internal-a-c, files: '**/Internal/[A-C]*.cs' }
+          - { group: internal-d-e, files: '**/Internal/[D-E]*.cs' }
+          - { group: internal-f-i, files: '**/Internal/[F-I]*.cs' }
+          - { group: internal-j, files: '**/Internal/J*.cs' }
+          - { group: internal-k-p, files: '**/Internal/[K-P]*.cs' }
+          - { group: internal-q-r, files: '**/Internal/[Q-R]*.cs' }
+          - { group: internal-s, files: '**/Internal/S*.cs' }
+          - { group: internal-t-z, files: '**/Internal/[T-Z]*.cs' }
+          - { group: public-authzen, files: '**/AuthZen*.cs' }
+          - { group: public-a-k, files: '**/[A-K]*.cs !**/Internal/** !**/AuthZen*.cs' }
+          - { group: public-l-r, files: '**/[L-R]*.cs !**/Internal/**' }
+          - { group: public-s-z, files: '**/[S-Z]*.cs !**/Internal/**' }
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,8 +61,12 @@ jobs:
         env:
           FILES: ${{ matrix.files }}
         run: |
-          dotnet stryker --skip-version-check --output "$RUNNER_TEMP/mutation" \
-            --mutate '!**/*.g.cs' --mutate "$FILES"
+          read -ra patterns <<<"!**/*.g.cs $FILES"
+          options=()
+          for pattern in "${patterns[@]}"; do
+            options+=(--mutate "$pattern")
+          done
+          dotnet stryker --skip-version-check --output "$RUNNER_TEMP/mutation" "${options[@]}"
       - name: Save the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
