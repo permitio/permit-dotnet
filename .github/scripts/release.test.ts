@@ -885,6 +885,7 @@ test('every release attempt is reported, also a failed one', () => {
 
 test('the project keeps the package checks, the symbols and a repeatable build', () => {
   assert.match(PROJECT, /<EnablePackageValidation>true</u);
+  assert.match(PROJECT, /<PackageValidationBaselineVersion>\d+\.\d+\.\d+</u);
   assert.match(PROJECT, /<SymbolPackageFormat>snupkg</u);
   assert.match(
     readFileSync('Directory.Build.props', 'utf8'),

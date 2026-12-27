@@ -22,6 +22,11 @@
     <VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>
     <VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
     <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>2.0.0</PackageValidationBaselineVersion>
+    <!-- csharpier-ignore - CSharpier makes the line longer than 100 characters. -->
+    <ApiCompatEnableRuleCannotChangeParameterName
+      >true</ApiCompatEnableRuleCannotChangeParameterName
+    >
   </PropertyGroup>
 
   <ItemGroup>
