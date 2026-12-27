@@ -175,7 +175,7 @@ public class PermitClientTests : IAsyncLifetime
         var permit = new Permit("test-only", pdp: url);
         var queries = new List<CheckQuery> { new("alice", "read", "folder", null) };
 
-        Assert.Empty(await permit.BulkCheck(queries));
+        Assert.Equal([false], await permit.BulkCheck(queries));
         Assert.Empty(await permit.Enforcer.GetUserPermissions("alice"));
 
         var strict = new Permit("test-only", pdp: url, raiseErrors: true);
@@ -201,8 +201,8 @@ public class PermitClientTests : IAsyncLifetime
     [Fact]
     public async Task ConnectionFailureIsActionableWithoutCredentials()
     {
-        await server.StopAsync(TestContext.Current.CancellationToken);
-        var permit = new Permit("test-only", pdp: url, raiseErrors: true);
+        using var port = new ClosedPort();
+        var permit = new Permit("test-only", pdp: port.Url, raiseErrors: true);
         var error = await Assert.ThrowsAsync<HttpRequestException>(
             () => permit.Check("alice", "read", "folder")
         );

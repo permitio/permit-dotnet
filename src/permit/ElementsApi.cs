@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using PermitSDK.NewAPI;
 
@@ -35,8 +34,7 @@ namespace PermitSDK
         public ElementsApi(NewApiConfig config)
         {
             var httpClient = new HttpClient();
-            httpClient.DefaultRequestHeaders.Authorization =
-                new AuthenticationHeaderValue("Bearer", config.Token);
+            ApiKeyHeader.Add(httpClient.DefaultRequestHeaders, config.Token);
             _client = new LoginClient(config.ApiURL, httpClient);
         }
 
