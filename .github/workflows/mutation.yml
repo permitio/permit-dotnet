@@ -1,8 +1,10 @@
 name: Mutation tests
 
+# A workflow of its own, so that no release waits for it. The same code gives the same result, so it
+# runs once for each final release, and by hand.
 on:
-  schedule:
-    - cron: '23 2 * * 6'
+  release:
+    types: [published]
   workflow_dispatch: {}
 
 permissions:
@@ -17,7 +19,9 @@ concurrency:
 
 jobs:
   mutate:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' ||
+      (github.event_name == 'release' && !github.event.release.prerelease)
     name: Plant mistakes in ${{ matrix.group }}
     runs-on: ubuntu-24.04
     # A group needs 15 minutes to start, and then 20 seconds or more for each mistake. The largest
@@ -80,8 +84,8 @@ jobs:
           retention-days: 30
 
   alert:
-    name: Notify on failure on main
-    if: always() && github.ref == 'refs/heads/main' && needs.mutate.result != 'success'
+    name: Notify on failure
+    if: always() && needs.mutate.result != 'success' && needs.mutate.result != 'skipped'
     needs: mutate
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -97,13 +101,16 @@ jobs:
           needs: ${{ toJSON(needs) }}
           if-no-webhook: warn
           config: |
-            { "title": "Mutation tests" }
+            {
+              "title": "Mutation tests",
+              "when-failed": "No release waits for them. The report of a failed group lists the mistakes that no test found."
+            }
       - name: Post that the action did not start
         if: ${{ always() && steps.post.outputs.outcome == '' }}
         env:
           WEBHOOK: ${{ secrets.PERMITIO_RND_SLACK_WEBHOOK_URL }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          TEXT: ':rotating_light: permit-dotnet: the mutation tests did not pass on main.'
+          TEXT: ':rotating_light: permit-dotnet: the mutation tests did not pass.'
         run: |
           jq -n --arg text "$TEXT <$RUN|View the run>" '{text: $text}' |
             curl --fail --silent --show-error --proto '=https' --max-time 10 --retry 2 \
