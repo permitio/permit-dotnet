@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using PermitLiveTests;
 using PermitSDK;
 using PermitSDK.Internal;
 
@@ -589,6 +590,36 @@ public class RetryTests
         );
         Assert.Equal(TimeSpan.FromSeconds(seconds), error.RetryAfter);
         Assert.Equal((requests, requests - 1), (server.Requests.Count, time.Waits.Count));
+    }
+
+    /// <summary>
+    /// The API can refuse all writes for a minute. A refusal that does not end must still fail.
+    /// </summary>
+    [Theory]
+    [InlineData(60, true)]
+    [InlineData(600, false)]
+    public async Task The_live_tests_wait_until_the_api_takes_writes_again(
+        int seconds,
+        bool isTaken
+    )
+    {
+        var time = new SkippingTime(WriteLimit.Timeout);
+        using var server = new RawServer(
+            (request, connection, stopped) =>
+            {
+                var isOver = time.Waits.Sum(wait => wait.TotalSeconds) >= seconds;
+                return RawServer.Status(isOver ? 200 : 429)(request, connection, stopped);
+            }
+        );
+        var settings = new TransportSettings
+        {
+            ApiLimit = WriteLimit.Timeout,
+            MaxRetries = WriteLimit.MaxRetries,
+            Time = time,
+        };
+        using var transport = Calls.To(server, settings);
+        var error = await Record.ExceptionAsync(() => transport.SendAsync(Calls.Create));
+        Assert.Equal(isTaken ? null : typeof(PermitRateLimitedException), error?.GetType());
     }
 
     private static TransportSettings LongestWaits(TimeProvider time, TimeSpan limit) =>

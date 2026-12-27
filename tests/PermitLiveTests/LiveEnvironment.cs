@@ -122,6 +122,8 @@ public sealed partial class LiveEnvironment : IDisposable
             ApiKey = Variable(keyVariable),
             ApiUrl = new Uri(Variable("PERMIT_LIVE_API_URL")),
             PdpUrl = new Uri(Variable("PERMIT_LIVE_PDP_URL")),
+            ApiTimeout = WriteLimit.Timeout,
+            MaxRetries = WriteLimit.MaxRetries,
         };
 
     private static string Variable(string name)
