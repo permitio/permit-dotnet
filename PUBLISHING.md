@@ -140,8 +140,8 @@ gh attestation verify permit.2.0.0.nupkg --repo permitio/permit-dotnet
 nuget.org does not promise that the other bytes stay the same, so `verify` compares the files in the
 package instead.
 
-A final release also starts the [mutation tests](CONTRIBUTING.md#test-the-tests), which take about
-two hours. The release does not wait for them, and Slack gets a message only if they fail.
+A final release also starts the [mutation tests](CONTRIBUTING.md#test-the-tests). The release does
+not wait for them, and Slack gets a message only if they fail.
 
 ## Maintainer setup
 
