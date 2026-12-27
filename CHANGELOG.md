@@ -12,15 +12,35 @@ will need .NET 10 or later. It will not have the generated clients in `PermitSDK
 
 ### Before you update
 
+- `BulkCheck` and `BulkCheckVerbose` now send the context of each check. It is added to the context
+  of the call and wins where both have the same name. **Decisions can change if a policy reads the
+  context.** Test such policies before you update.
+- `BulkCheck` returns one `false` for each check when the PDP fails, and `BulkCheckVerbose` does the
+  same. Before, `BulkCheck` returned an empty list and `BulkCheckVerbose` threw an
+  `InvalidOperationException`. With `raiseErrors: true` both throw, also when the PDP sends more or
+  fewer decisions than checks.
+- A decision needs exactly one `allow` that is `true` or `false`. Any other reply denies the check,
+  or throws a `JsonException` with `raiseErrors: true`.
+- Calls of `Permit` to the PDP follow no redirects and keep no cookies. A redirect counts as an
+  error of the PDP, so give the PDP's own address. A PDP on `localhost` or another loopback address
+  is called without a proxy. For any other host, the proxy settings work as before.
+- An API key that an HTTP header can't hold, for example with a line break, a quote or a comma,
+  throws an `ArgumentException` instead of a `FormatException`. The message doesn't show the key.
 - `ListAssignedRoles` now applies its role, tenant, resource and instance filters and returns the
   assignments of all pages. Before, it applied only the user filter and returned the first page.
   Its arguments are the user, the role and then the tenant. A call that passes the tenant second
   now asks for a role with that name and finds nothing.
 - `GetAssignedRoles` now applies its resource filter. Its arguments are still the user, the tenant
   and then the role, and it still returns one page.
-- `GetUserPermissions` and the calls of `permit.Api` end after 100 seconds also when the reply stops
-  halfway. Before, they never ended. They throw a `TaskCanceledException`, and
-  `GetUserPermissions` does so also without `raiseErrors`.
+- `GetUserPermissions`, `permit.Elements.LoginAs` and the calls of `permit.Api` end after 100
+  seconds also when the reply stops halfway. Before, they waited until the server closed the
+  connection. They throw a `TaskCanceledException`, and `GetUserPermissions` does so also without
+  `raiseErrors`.
+- The calls of `permit.Api` and of the generated clients throw an `ArgumentException` for a key in
+  the path of the request that is empty, `.` or `..`, or that has a slash. They send nothing then.
+- The generated client of the PDP, `PermitSDK.PDP.OpenAPI.PermitClient`, also refuses a key in the
+  path that has a backslash, `?`, `#`, a control character or a percent escape such as `%2F`, or a
+  semicolon at its end. A single percent sign, as in `100%`, is fine.
 - A reply whose connection breaks off is an `HttpRequestException`, even if its JSON was complete.
 - If you pass your own `HttpClient` to a generated client, its `Timeout` and
   `MaxResponseContentBufferSize` now cover the whole reply and not only the headers.
@@ -32,6 +52,9 @@ will need .NET 10 or later. It will not have the generated clients in `PermitSDK
     its `InnerException`.
   - If the PDP answers `null`, `Check` throws a `JsonException` instead of a
     `NullReferenceException`.
+- The log lines of `Check`, `BulkCheck` and `GetUserPermissions` have new texts, without the user,
+  the action and the resource. Update searches and alerts that use the old texts.
+- `NewApiConfig.DefaultApiUrl` is `https://api.permit.io`. Before, it started with `http`.
 - The dependencies on `Microsoft.Extensions.Logging` and `Microsoft.Extensions.Logging.Console`
   follow the .NET version of your project: 8.0.1, 9.0.23, 10.0.16 or 11.0.1. `Newtonsoft.Json` is
   now 13.0.4. If your project pins an older version, the restore fails with `NU1605`. Update the
@@ -55,6 +78,7 @@ will need .NET 10 or later. It will not have the generated clients in `PermitSDK
 - Code that blocks on a call, for example with `.Result`, no longer hangs in WPF and Windows Forms.
 - Each new `Permit` client no longer keeps a thread for good.
 - The addresses of the PDP and the API can end in a slash.
+- Spaces at the end of a key or a filter arrive also on .NET 11 if it has a letter such as `é`.
 - An `Enforcer` that was created without a logger no longer hides the error of a failed check behind
   an error of its own.
 - `Unassign_role_from_userAsync` returns `null` when the API answers with status 204. Before, it

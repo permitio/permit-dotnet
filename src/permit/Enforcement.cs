@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -48,7 +49,7 @@ namespace PermitSDK
         string CheckURI = "/allowed";
         string BulkCheckURI = "/allowed/bulk";
         Config Config;
-        readonly HttpClient _pdp_http_client = new HttpClient();
+        readonly HttpClient _pdp_http_client;
         ILogger logger;
         public JsonSerializerOptions options { get; private set; }
 
@@ -58,11 +59,8 @@ namespace PermitSDK
         {
             this.Url = url.TrimEnd('/');
             this.Config = config;
-            _pdp_http_client.BaseAddress = new Uri(Url);
-            _pdp_http_client.DefaultRequestHeaders.Add(
-                "Authorization",
-                string.Format("Bearer {0}", config.Token)
-            );
+            _pdp_http_client = CreatePdpHttpClient(new Uri(Url));
+            ApiKeyHeader.Add(_pdp_http_client.DefaultRequestHeaders, config.Token);
             _pdp_http_client.DefaultRequestHeaders.Accept.Add(
                 new MediaTypeWithQualityHeaderValue("application/json")
             );
@@ -71,6 +69,20 @@ namespace PermitSDK
             this.options = new JsonSerializerOptions();
             this.options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
             this.logger = logger ?? NullLogger.Instance;
+        }
+
+        // Only the configured PDP answers a check, and a loopback PDP is reached without a proxy.
+        private static HttpClient CreatePdpHttpClient(Uri url)
+        {
+            // On .NET 8, IsLoopback is false for a localhost in capitals. Host is in small letters.
+            var isLoopback = url.IsLoopback || url.Host == "localhost";
+            var handler = new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                UseCookies = false,
+                UseProxy = !isLoopback
+            };
+            return new HttpClient(handler) { BaseAddress = url };
         }
 
         /// <inheritdoc />
@@ -112,9 +124,7 @@ namespace PermitSDK
                     {
                         logger.LogInformation("PDP check completed");
                     }
-                    var decision = JsonSerializer.Deserialize<PermitCheck>(responseContent)
-                        ?? throw new JsonException("The PDP returned a null decision.");
-                    return decision.allow;
+                    return DecisionReader.ReadDecision(responseContent);
                 }
                 else
                 {
@@ -192,7 +202,7 @@ namespace PermitSDK
                     new UserKey(check.user),
                     check.action,
                     ResourceInput.ResourceFromString(check.resource),
-                    context
+                    check.context
                 );
                 inputs.Add(input);
             }
@@ -207,16 +217,6 @@ namespace PermitSDK
         {
             var results = new List<CheckQueryResult>();
             var decisions = await BulkCheck(checks, context).ConfigureAwait(false);
-            if (checks.Count != decisions.Count)
-            {
-                throw new InvalidOperationException(
-                    string.Format(
-                        "Got {0} decision for {1} check queries",
-                        decisions.Count,
-                        checks.Count
-                    )
-                );
-            }
             for (int i = 0; i < checks.Count; i++)
             {
                 results.Add(new CheckQueryResult(checks[i], decisions[i]));
@@ -224,6 +224,35 @@ namespace PermitSDK
             return results;
         }
 
+        private static List<bool> DenyEach(int checks) => Enumerable.Repeat(false, checks).ToList();
+
+        // The context of the check wins over the shared one, as in the Node, Python and Go SDKs.
+        private static Dictionary<string, string> CombineContexts(
+            Dictionary<string, string> shared,
+            Dictionary<string, string> own
+        )
+        {
+            var combined = new Dictionary<string, string>();
+            foreach (var context in new[] { shared, own })
+            {
+                if (context == null)
+                {
+                    continue;
+                }
+                foreach (var entry in context)
+                {
+                    combined[entry.Key] = entry.Value;
+                }
+            }
+            return combined;
+        }
+
+        /// <summary>Checks several permissions with one request.</summary>
+        /// <param name="checks">The checks. Each can have its own context.</param>
+        /// <param name="context">
+        /// The context of all checks. Where a check has a value for the same name, that value wins.
+        /// </param>
+        /// <returns>One decision for each check, in the same order.</returns>
         public async Task<List<bool>> BulkCheck(
             List<CheckQueryObj> checks,
             Dictionary<string, string> context = null
@@ -232,7 +261,12 @@ namespace PermitSDK
             var inputs = new List<Dictionary<string, object>>();
             foreach (var check in checks)
             {
-                var input = BuildCheckInput(check.user, check.action, check.resource, context);
+                var input = BuildCheckInput(
+                    check.user,
+                    check.action,
+                    check.resource,
+                    CombineContexts(context, check.context)
+                );
                 inputs.Add(input);
             }
 
@@ -259,16 +293,7 @@ namespace PermitSDK
                             "Performing bulk check for {Count} queries", checks.Count
                         );
                     }
-                    var bulkData = JsonSerializer.Deserialize<BulkPolicyDecision>(responseContent);
-                    var result = new List<bool>();
-                    if (bulkData != null)
-                    {
-                        foreach (var decision in bulkData.allow)
-                        {
-                            result.Add(decision.allow);
-                        }
-                    }
-                    return result;
+                    return DecisionReader.ReadDecisions(responseContent, inputs.Count);
                 }
                 else
                 {
@@ -289,13 +314,13 @@ namespace PermitSDK
                             null
                         );
                     }
-                    return new List<bool>();
+                    return DenyEach(inputs.Count);
                 }
             }
             catch (Exception error) when (!Config.RaiseErrors)
             {
                 logger.LogError("PDP bulk check failed with {ErrorType}", error.GetType().Name);
-                return new List<bool>();
+                return DenyEach(inputs.Count);
             }
         }
 
