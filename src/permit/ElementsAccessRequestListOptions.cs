@@ -17,7 +17,8 @@ public sealed record ElementsAccessRequestListOptions : ListOptions
 
     /// <summary>
     /// Lists only requests in this tenant, given by its key or ID. The list has only requests in
-    /// the tenant that the user logged in to, so another tenant gives none or an error.
+    /// the tenant that the user logged in to, so another tenant gives a
+    /// <see cref="PermitNotFoundException"/>.
     /// </summary>
     public string? Tenant { get; init; }
 

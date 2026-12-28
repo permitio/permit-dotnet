@@ -2,10 +2,10 @@
   "components": {
     "schemas": {
       "AbacListError": {
-        "description": "A list answer refused because its ABAC part did not decide, or OPA failing\non it. An ABAC refusal carries `code`: a 504 (`ABAC_TIMEOUT`) with\n`budget_ms` and `setting`, a 422 (`ABAC_RESPONSE_TOO_LARGE`) with\n`size_bytes`, `limit_bytes` and `setting`, and a 502 (`ABAC_ENGINE_ERROR`,\n`ABAC_CANDIDATES_REFUSED`) with `detail` and `code` alone. When OPA itself\nfails (502) or does not answer within the deadline (504), the body is\n`detail` alone.",
+        "description": "A list answer refused because its ABAC part did not decide or, on an Edge\nPDP, because the roles behind it could not be read, or OPA failing on it. A\nrefusal carries `code`: a 504 (`ABAC_TIMEOUT`, `ROLE_LOOKUP_TIMEOUT`) with\n`budget_ms` and `setting`, a 422 (`ABAC_RESPONSE_TOO_LARGE`) with\n`size_bytes`, `limit_bytes` and `setting`, and a 502 (`ABAC_ENGINE_ERROR`,\n`ABAC_CANDIDATES_REFUSED`, `ROLE_LOOKUP_FAILED`) with `detail` and `code`\nalone. When OPA itself fails (502) the body is `detail` alone. When it does\nnot answer within the deadline (504), it is that too, and on an Edge PDP\nalso `code` (`OPA_TIMEOUT`), `budget_ms` and `setting`.",
         "properties": {
           "budget_ms": {
-            "description": "The per-statement budget, in ms (504 `ABAC_TIMEOUT` only; null on a PDP\nwith no list budget)",
+            "description": "The per-statement budget, in ms (504 with a `code` only; null on a PDP\nwith no list budget)",
             "format": "int64",
             "minimum": 0,
             "type": [
@@ -14,7 +14,7 @@
             ]
           },
           "code": {
-            "description": "`ABAC_TIMEOUT`, `ABAC_RESPONSE_TOO_LARGE`, `ABAC_ENGINE_ERROR` or\n`ABAC_CANDIDATES_REFUSED`; absent when OPA itself failed or did not answer",
+            "description": "`ABAC_TIMEOUT`, `ABAC_RESPONSE_TOO_LARGE`, `ABAC_ENGINE_ERROR`,\n`ABAC_CANDIDATES_REFUSED`, `ROLE_LOOKUP_TIMEOUT`, `ROLE_LOOKUP_FAILED` or\n`OPA_TIMEOUT` (Edge PDP); absent when OPA itself failed",
             "type": [
               "string",
               "null"
@@ -683,11 +683,34 @@
         "type": "object"
       },
       "OpaFailure": {
-        "description": "OPA failed (502) or did not answer within the request's deadline (504).",
+        "description": "OPA failed (502) or did not answer within the request's deadline (504). On\nan Edge PDP the two also answer a check that nothing allows while the roles\nbehind it could not be read, and the 504 one whose attribute rules ran out of\ntime. There both carry `code`, and only a 502 for a failed OPA does not.",
         "properties": {
+          "budget_ms": {
+            "description": "How long the attribute rules could run, in ms (`ABAC_TIMEOUT` only)",
+            "format": "int64",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "code": {
+            "description": "`ABAC_TIMEOUT`, `ROLE_LOOKUP_TIMEOUT` or `OPA_TIMEOUT` (504), or\n`ROLE_LOOKUP_FAILED` (502), on an Edge PDP; absent when OPA itself failed",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "detail": {
             "description": "What went wrong",
             "type": "string"
+          },
+          "setting": {
+            "description": "The setting that bounds the rules or the read, or the whole decision\n(504 with a `code` only)",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1316,6 +1339,26 @@
               }
             },
             "description": "Internal server error"
+          },
+          "502": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "On an Edge PDP: nothing allows an evaluation while its roles could not be read"
+          },
+          "504": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "On an Edge PDP: nothing allows an evaluation while reading its roles or an attribute rule ran out of time, or OPA did not answer within the deadline"
           }
         },
         "tags": [
@@ -1416,6 +1459,26 @@
               }
             },
             "description": "Internal server error"
+          },
+          "502": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "On an Edge PDP: nothing allows an evaluation while its roles could not be read"
+          },
+          "504": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "On an Edge PDP: nothing allows an evaluation while reading its roles or an attribute rule ran out of time, or OPA did not answer within the deadline"
           }
         },
         "tags": [
@@ -1806,7 +1869,7 @@
                 }
               }
             },
-            "description": "OPA failed"
+            "description": "OPA failed; on an Edge PDP also a check that nothing allows while its roles could not be read"
           },
           "504": {
             "content": {
@@ -1816,7 +1879,7 @@
                 }
               }
             },
-            "description": "OPA did not answer within the request's deadline"
+            "description": "OPA did not answer within the request's deadline; on an Edge PDP also a check that nothing allows while reading its roles, or its attribute rules, ran out of time"
           }
         },
         "tags": [
@@ -1919,7 +1982,7 @@
                 }
               }
             },
-            "description": "OPA failed, or answered for a different number of checks"
+            "description": "OPA failed, or answered for a different number of checks; on an Edge PDP also a check of the batch that nothing allows while its roles could not be read"
           },
           "504": {
             "content": {
@@ -1929,7 +1992,7 @@
                 }
               }
             },
-            "description": "OPA did not answer within the request's deadline"
+            "description": "OPA did not answer within the request's deadline; on an Edge PDP also a check of the batch that nothing allows while reading its roles, or its attribute rules, ran out of time"
           }
         },
         "tags": [

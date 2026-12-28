@@ -378,6 +378,7 @@
     {"field": "AuditLogObjectsModel.pdp_config_object", "as": "object", "reason": "The API returns any object here when it does not have the fields."},
     {"field": "AuditLogObjectsModel.project_object", "as": "object", "reason": "The API returns any object here when it does not have the fields."},
     {"field": "JwksConfig.ttl", "as": "no-clear", "reason": "A null TTL is not offered, because nobody needs it."},
+    {"field": "ResourceReplace.urn", "as": "no-clear", "reason": "null does not remove the URN. It gives the resource the URN that a new one gets, and a caller can send that as text."},
     {"field": "MappingRule.url_type", "as": "enum", "class": "MappingRuleUrlType", "form": "'regex' | null"},
     {"field": "MappingRuleUpdate.url_type", "as": "enum", "class": "MappingRuleUrlType", "form": "'regex' | null"},
     {"field": "ProxyConfigCreate.secret", "as": "secret", "class": "ProxyConfigSecret", "form": "{string} | string | string | null"},

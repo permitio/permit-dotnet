@@ -83,7 +83,8 @@ public class ResourceAttributesService
     /// The key cannot be one part of a path, such as a blank one, <c>..</c> or one with a slash.
     /// </exception>
     /// <exception cref="PermitConflictException">
-    /// The resource already has an attribute with this key.
+    /// The resource already has an attribute with this key, or a published condition set uses the
+    /// attribute and could not take its type.
     /// </exception>
     /// <exception cref="PermitNotFoundException">There is no such resource.</exception>
     /// <exception cref="PermitException">The call failed.</exception>
@@ -135,6 +136,9 @@ public class ResourceAttributesService
     /// <returns>The attribute after the change.</returns>
     /// <exception cref="ArgumentException">
     /// A key cannot be one part of a path, such as a blank one, <c>..</c> or one with a slash.
+    /// </exception>
+    /// <exception cref="PermitConflictException">
+    /// A published condition set uses the attribute and could not take its new type.
     /// </exception>
     /// <exception cref="PermitNotFoundException">
     /// There is no such resource or attribute.

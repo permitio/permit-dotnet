@@ -70,7 +70,8 @@ public class UserAttributesService
     /// <param name="cancellationToken">Ends the call.</param>
     /// <returns>The attribute as the API stored it.</returns>
     /// <exception cref="PermitConflictException">
-    /// Users already have an attribute with this key.
+    /// Users already have an attribute with this key, or a published condition set uses the
+    /// attribute and could not take its type.
     /// </exception>
     /// <exception cref="PermitException">The call failed.</exception>
     public virtual Task<ResourceAttributeRead> CreateAsync(
@@ -115,6 +116,9 @@ public class UserAttributesService
     /// <returns>The attribute after the change.</returns>
     /// <exception cref="ArgumentException">
     /// The key cannot be one part of a path, such as a blank one, <c>..</c> or one with a slash.
+    /// </exception>
+    /// <exception cref="PermitConflictException">
+    /// A published condition set uses the attribute and could not take its new type.
     /// </exception>
     /// <exception cref="PermitNotFoundException">There is no such attribute.</exception>
     /// <exception cref="PermitException">The call failed.</exception>

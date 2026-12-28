@@ -103,7 +103,8 @@ public class ProxyConfigsService
     /// a proxy config, and the auth mechanism is not set.
     /// </exception>
     /// <exception cref="PermitConflictException">
-    /// There is already a proxy config with this key.
+    /// There is already a proxy config with this key, or a published condition set uses an
+    /// attribute that the mapping rules create, and could not take its type.
     /// </exception>
     /// <exception cref="PermitForbiddenException">
     /// The API key may not do this, or a policy guard protects the environment.

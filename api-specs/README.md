@@ -69,8 +69,8 @@ This compares the two published specs with the pinned ones, and the pinned PDP i
 `latest` on Docker Hub. It changes no file. It fails only if it could not compare one.
 
 `spec-drift.yml` runs it each Monday. It posts a difference or a failure to the Slack channel of
-the weekly security scan, and nothing when all are the same. The job summary names each operation
-and schema that changed. The workflow opens no pull request, because a new operation needs a
+the failed CI runs, and nothing when all are the same. The job summary names each operation and
+schema that changed. The workflow opens no pull request, because a new operation needs a
 decision and usually code. Refresh the spec in the pull request that makes them.
 
 ## Correct a spec

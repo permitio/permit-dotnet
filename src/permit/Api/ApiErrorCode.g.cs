@@ -110,6 +110,13 @@ public readonly record struct ApiErrorCode
     /// <summary>The value <c>FLAGS_EXIST</c>.</summary>
     public static ApiErrorCode FlagsExist { get; } = new("FLAGS_EXIST");
 
+    /// <summary>The value <c>ATTRIBUTE_USED_BY_CONDITION_SETS</c>.</summary>
+    public static ApiErrorCode AttributeUsedByConditionSets { get; } =
+        new("ATTRIBUTE_USED_BY_CONDITION_SETS");
+
+    /// <summary>The value <c>CONDITION_SETS_WITHOUT_CEL</c>.</summary>
+    public static ApiErrorCode ConditionSetsWithoutCel { get; } = new("CONDITION_SETS_WITHOUT_CEL");
+
     /// <summary>The value <c>FLAGS_DECIDE_USE</c>.</summary>
     public static ApiErrorCode FlagsDecideUse { get; } = new("FLAGS_DECIDE_USE");
 

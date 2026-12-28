@@ -280,7 +280,9 @@ public class EnvironmentsService
     /// <exception cref="PermitConflictException">
     /// Nothing was copied. The target has an object that is a conflict, another copy into the
     /// target is running, or there is already an environment with the key of the new one. Or the
-    /// scope leaves out what a copied object needs, such as the parent of a condition set.
+    /// scope leaves out what a copied object needs, such as the parent of a condition set. Or a
+    /// condition set of the target that is not in the copy could not take the type of a copied
+    /// attribute, or would have conditions that a PDP cannot evaluate.
     /// </exception>
     /// <exception cref="PermitForbiddenException">
     /// The API key cannot copy or cannot delete the condition sets, or a

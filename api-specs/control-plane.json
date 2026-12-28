@@ -5351,6 +5351,8 @@
           "POLICY_BUILD_NOT_RECORDED",
           "ATTRIBUTE_USED_BY_FLAGS",
           "FLAGS_EXIST",
+          "ATTRIBUTE_USED_BY_CONDITION_SETS",
+          "CONDITION_SETS_WITHOUT_CEL",
           "FLAGS_DECIDE_USE",
           "USE_THE_FLAGS_API",
           "FLAGS_NOT_COPIED"
@@ -9871,6 +9873,107 @@
           "resource_id"
         ],
         "title": "PermissionLevelRoleRead",
+        "type": "object"
+      },
+      "PolicyBuildStatusRead": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For `failed`: the failure's kind, such as `build` or `git_auth`.",
+            "title": "Code"
+          },
+          "commit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The commit the build read.",
+            "title": "Commit"
+          },
+          "failure_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For `failed`: `refusal` (it fails the same way until its cause is fixed, in the repository or in its settings) or `infra` (retried automatically).",
+            "title": "Failure Class"
+          },
+          "generation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The policy generation built, or the one already published.",
+            "title": "Generation"
+          },
+          "message": {
+            "description": "The outcome in plain language.",
+            "title": "Message",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "`published`: a newer policy was built and published to the environment's edge PDPs. `noop`: they already serve the latest policy. `stale_rejected`: the branch's policy is older than the one published, which stays. `failed`: the build failed (see `code`). `unknown`: the record could not be read by this version of the API.",
+            "enum": [
+              "published",
+              "noop",
+              "stale_rejected",
+              "failed",
+              "unknown"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When this outcome was first recorded.",
+            "title": "Recorded At"
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For some build failures: the step that failed, such as `parse` or `build`.",
+            "title": "Step"
+          }
+        },
+        "required": [
+          "outcome",
+          "message"
+        ],
+        "title": "PolicyBuildStatusRead",
         "type": "object"
       },
       "PolicyGuardRuleCreate": {
@@ -18989,7 +19092,7 @@
             }
           },
           {
-            "description": "Optional tenant filter, will only return access request granted in that tenant.",
+            "description": "Optional tenant filter. The list only ever holds access requests in the caller's own tenant, so this can only name that tenant; any other tenant answers 404, as one that does not exist.",
             "in": "query",
             "name": "tenant",
             "required": false,
@@ -19002,7 +19105,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Optional tenant filter, will only return access request granted in that tenant.",
+              "description": "Optional tenant filter. The list only ever holds access requests in the caller's own tenant, so this can only name that tenant; any other tenant answers 404, as one that does not exist.",
               "title": "Tenant"
             }
           },
@@ -23547,6 +23650,9 @@
           "403": {
             "description": "Nothing is written. The caller may not change the environment's proxy configs, or the environment is protected by a policy guard: then this route refuses every caller allowed to change them, with error code `POLICY_GUARD_PROTECTED`, until an organization admin removes its project from the policy guard scope (an organization with no scope clears the flag by creating one and deleting it). Every proxy config write on a guarded environment, a secret rotation included, needs that"
           },
+          "409": {
+            "description": "Nothing is written. With the error code `ATTRIBUTE_USED_BY_CONDITION_SETS`, published condition sets use an attribute that this request creates or changes the type of, and could not take the type: `additional_info` lists the first of them in `attributes` and `condition_sets`, and counts all in `attribute_count` and `condition_set_count`. The route's other conflicts have error codes of their own"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -23556,6 +23662,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, or the type check of the condition sets that use the attribute was unavailable, and it can be retried; or too many condition sets use the attributes to check them all in time, where a retry may end the same"
           }
         },
         "security": [
@@ -23777,6 +23886,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, and it can be retried. A new role or resource writes a condition set of its own"
           }
         },
         "security": [
@@ -30510,14 +30622,14 @@
             }
           },
           {
-            "description": "Filter by the type of query that generated the audit log.<br />'check' - permit/root, permit/check, permit/bulk<br />'get_user_permissions' - permit/user_permissions<br />'get_authorized_users' - permit/authorized_users, permit/authorized_users_new<br />'none' - All queries",
+            "description": "Filter by the type of query that generated the audit log.<br />'check' - permit/root, permit/check, permit/bulk, and a Nexus PDP's permit/bulk_check<br />'get_user_permissions' - permit/user_permissions<br />'get_authorized_users' - permit/authorized_users, permit/authorized_users_new<br />'none' - All queries",
             "in": "query",
             "name": "query",
             "required": false,
             "schema": {
               "$ref": "#/components/schemas/AuditLogQueryType",
               "default": "check",
-              "description": "Filter by the type of query that generated the audit log.<br />'check' - permit/root, permit/check, permit/bulk<br />'get_user_permissions' - permit/user_permissions<br />'get_authorized_users' - permit/authorized_users, permit/authorized_users_new<br />'none' - All queries"
+              "description": "Filter by the type of query that generated the audit log.<br />'check' - permit/root, permit/check, permit/bulk, and a Nexus PDP's permit/bulk_check<br />'get_user_permissions' - permit/user_permissions<br />'get_authorized_users' - permit/authorized_users, permit/authorized_users_new<br />'none' - All queries"
             }
           },
           {
@@ -32358,7 +32470,7 @@
         ]
       },
       "patch": {
-        "description": "Updates the environment.\n\nAn environment marked as protected by a policy guard (normally because its project is in a\npolicy guard scope) is not changed: the request is refused with 403, for every caller, until\nan organization admin removes the project from the scope.\n\nA `settings` write that changes `tenant_attributes_require_rbac_assignment` is refused with\n422 `CONDITION_SET_OVER_DEPTH`, and nothing is stored, when it would make a policy statement\ntoo deep for Edge PDP.",
+        "description": "Updates the environment.\n\nAn environment marked as protected by a policy guard (normally because its project is in a\npolicy guard scope) is not changed: the request is refused with 403, for every caller, until\nan organization admin removes the project from the scope.\n\nA `settings` write that changes `tenant_attributes_require_rbac_assignment` is refused with\n422 `CONDITION_SET_OVER_DEPTH`, and nothing is stored, when it would make a policy statement\ntoo deep for Nexus PDP.",
         "operationId": "update_environment",
         "parameters": [
           {
@@ -32432,7 +32544,7 @@
     },
     "/v2/projects/{proj_id}/envs/{env_id}/copy": {
       "post": {
-        "description": "Copy environment\n\nThis endpoint either duplicates an existing environment to a new environment\nin the same project, or copies from an existing environment to another\nexisting environment.\n\nThe `scope` object controls which objects will be copied to the target\nenvironment.\n\nTo clone to a new environment, the user must have write permissions\nto the containing project. To clone into an existing environment,\nthe user must have write permissions to the target environment, and,\nwith `delete_target_only_condition_sets`, permission to delete its\ncondition sets. In an environment protected by a policy guard, the copy\nis refused with 403 when it would change or delete an object the guard\nprotects, and with 503 when the guard's decision point cannot be reached.\n\nCopying environments across projects or organizations is not\nallowed.",
+        "description": "Copy environment\n\nThis endpoint either duplicates an existing environment to a new environment\nin the same project, or copies from an existing environment to another\nexisting environment.\n\nThe `scope` object controls which objects will be copied to the target\nenvironment.\n\nTo clone to a new environment, the user must have write permissions\nto the containing project. To clone into an existing environment,\nthe user must have write permissions to the target environment, and,\nwith `delete_target_only_condition_sets`, permission to delete its\ncondition sets. In an environment protected by a policy guard, the copy\nis refused with 403 when it would change or delete an object the guard\nprotects, and with 503 when the guard's decision point cannot be reached.\nThe copy is also refused with 503, and can be retried, when other writes to\nthe target's condition sets keep it waiting too long.\n\nCopying environments across projects or organizations is not\nallowed.",
         "operationId": "copy_environment",
         "parameters": [
           {
@@ -32486,7 +32598,7 @@
             "description": "Nothing is written. The source's condition-set hierarchy cannot be copied as stored: it holds a cycle, or a parent of another type or resource than its child; or, with `delete_target_only_condition_sets`, the target condition sets it would delete hold a cycle"
           },
           "409": {
-            "description": "Nothing is written. Another copy into the target is running; the target holds an object the copy would create and `conflict_strategy` is `fail` (the built-in resources `__user`, `__tenant` and `__role` merge instead: under `fail` a custom attribute of theirs both environments define with different types, an action of theirs whose attribute values differ, or a role both hold whose attribute values differ, null and {} counting as equal, or that would lose a permission is the conflict; the attribute check skips the tenant-association role's values, and a clone's new roles); under `fail`, the copy would replace the values of a role derivation both hold (its conditions or settings, or a shared rule's settings) or of an autogenerated condition set both hold (its conditions or parent; a clone's new target excepted); the target holds a condition set that cannot be reconciled with its source (another type, resource or autogenerated flag) under either strategy; a copied condition set's parent condition set is excluded by `scope`; a role derivation rule the copy would create names a related resource or role `scope` excludes, a role permission it would create is on an action of a resource `scope` excludes, or a condition-set rule it would create names a user set, resource set or resource `scope` excludes; or `delete_target_only_condition_sets` would delete a condition set with a descendant that would not itself be deleted"
+            "description": "Nothing is written. Another copy into the target is running; the target holds an object the copy would create and `conflict_strategy` is `fail` (the built-in resources `__user`, `__tenant` and `__role` merge instead: under `fail` a custom attribute of theirs both environments define with different types, an action of theirs whose attribute values differ, or a role both hold whose attribute values differ, null and {} counting as equal, or that would lose a permission is the conflict; the attribute check skips the tenant-association role's values, and a clone's new roles); under `fail`, the copy would replace the values of a role derivation both hold (its conditions or settings, or a shared rule's settings) or of an autogenerated condition set both hold (its conditions or parent; a clone's new target excepted); the target holds a condition set that cannot be reconciled with its source (another type, resource or autogenerated flag) under either strategy; a copied condition set's parent condition set is excluded by `scope`; a role derivation rule the copy would create names a related resource or role `scope` excludes, a role permission it would create is on an action of a resource `scope` excludes, or a condition-set rule it would create names a user set, resource set or resource `scope` excludes; or `delete_target_only_condition_sets` would delete a condition set with a descendant that would not itself be deleted; or the copy would create an attribute, or change its type, with a type that a condition set of the target, which it does not write, could not take; or, with the error code `CONDITION_SETS_WITHOUT_CEL`, it would leave a condition set that the target has now with conditions, its own or those above it, that Nexus PDP cannot evaluate: `additional_info` lists the first such sets in `condition_sets` and counts all in `condition_set_count`"
           },
           "422": {
             "content": {
@@ -32499,7 +32611,7 @@
             "description": "Validation Error"
           },
           "503": {
-            "description": "Nothing is written. The target is protected by a policy guard, and the guard's decision point could not be reached to check an object this copy would change"
+            "description": "Nothing is written. Other writes to the target's condition sets kept this copy waiting too long, or the type check of its condition sets was unavailable, and it can be retried; or too many condition sets read the attributes this copy would create or change the type of to check them all in time, where a retry may end the same; or the target is protected by a policy guard, and the guard's decision point could not be reached to check an object this copy would change"
           }
         },
         "security": [
@@ -32681,6 +32793,73 @@
           }
         ],
         "summary": "Get Copy Environment Task Result",
+        "tags": [
+          "Environments"
+        ]
+      }
+    },
+    "/v2/projects/{proj_id}/envs/{env_id}/policy-build": {
+      "get": {
+        "description": "Gets the outcome of the environment's last policy build for its edge PDPs, with a\nplain-language message: `published` (a newer policy was published), `noop` (the edges\nalready serve the latest), `stale_rejected` (the branch's policy is older than the one\npublished, which stays), `failed` (with a class and a code), or `unknown` (a record this\nversion cannot read). It is recorded for every environment, whether or not its policy comes\nfrom the customer's own repository.",
+        "operationId": "get_policy_build_status",
+        "parameters": [
+          {
+            "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+            "in": "path",
+            "name": "proj_id",
+            "required": true,
+            "schema": {
+              "description": "Either the unique id of the project, or the URL-friendly key of the project (i.e: the \"slug\").",
+              "title": "Proj Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+            "in": "path",
+            "name": "env_id",
+            "required": true,
+            "schema": {
+              "description": "Either the unique id of the environment, or the URL-friendly key of the environment (i.e: the \"slug\").",
+              "title": "Env Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyBuildStatusRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The environment was not found (`NOT_FOUND`), or no policy build has been recorded for it yet (`POLICY_BUILD_NOT_RECORDED`)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "The status could not be read; try again later"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Policy Build Status",
         "tags": [
           "Environments"
         ]
@@ -33788,6 +33967,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, and it can be retried. A new role or resource writes a condition set of its own"
           }
         },
         "security": [
@@ -34003,6 +34185,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, and it can be retried. A new role or resource writes a condition set of its own"
           }
         },
         "security": [
@@ -35889,6 +36074,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, and it can be retried. A new role or resource writes a condition set of its own"
           }
         },
         "security": [
@@ -36095,6 +36283,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Nothing is written. With the error code `ATTRIBUTE_USED_BY_CONDITION_SETS`, published condition sets use an attribute that this request creates or changes the type of, and could not take the type: `additional_info` lists the first of them in `attributes` and `condition_sets`, and counts all in `attribute_count` and `condition_set_count`. The route's other conflicts have error codes of their own"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -36104,6 +36295,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, or the type check of the condition sets that use the attribute was unavailable, and it can be retried; or too many condition sets use the attributes to check them all in time, where a retry may end the same"
           }
         },
         "security": [
@@ -36117,7 +36311,7 @@
         ]
       },
       "put": {
-        "description": "Replaces the resource definition, or creates it if it doesn't exist.\n\n- If some actions are removed or renamed from the resource definition,\nrole and permissions assignments for these actions will be revoked.",
+        "description": "Replaces the resource definition, or creates it if it doesn't exist.\n\n- Fields that are left out of the request, such as `urn`, `description`, `attributes`,\n`roles` or `relations`, keep their current value.\n\n- If some actions are removed or renamed from the resource definition,\nrole and permissions assignments for these actions will be revoked.",
         "operationId": "replace_resource",
         "parameters": [
           {
@@ -36175,6 +36369,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Nothing is written. With the error code `ATTRIBUTE_USED_BY_CONDITION_SETS`, published condition sets use an attribute that this request creates or changes the type of, and could not take the type: `additional_info` lists the first of them in `attributes` and `condition_sets`, and counts all in `attribute_count` and `condition_set_count`. The route's other conflicts have error codes of their own"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -36184,6 +36381,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, or the type check of the condition sets that use the attribute was unavailable, and it can be retried; or too many condition sets use the attributes to check them all in time, where a retry may end the same"
           }
         },
         "security": [
@@ -37220,6 +37420,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Nothing is written. With the error code `ATTRIBUTE_USED_BY_CONDITION_SETS`, published condition sets use an attribute that this request creates or changes the type of, and could not take the type: `additional_info` lists the first of them in `attributes` and `condition_sets`, and counts all in `attribute_count` and `condition_set_count`. The route's other conflicts have error codes of their own"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -37229,6 +37432,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, or the type check of the condition sets that use the attribute was unavailable, and it can be retried; or too many condition sets use the attributes to check them all in time, where a retry may end the same"
           }
         },
         "security": [
@@ -37468,6 +37674,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Nothing is written. With the error code `ATTRIBUTE_USED_BY_CONDITION_SETS`, published condition sets use an attribute that this request creates or changes the type of, and could not take the type: `additional_info` lists the first of them in `attributes` and `condition_sets`, and counts all in `attribute_count` and `condition_set_count`. The route's other conflicts have error codes of their own"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -37477,6 +37686,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, or the type check of the condition sets that use the attribute was unavailable, and it can be retried; or too many condition sets use the attributes to check them all in time, where a retry may end the same"
           }
         },
         "security": [
@@ -39062,6 +39274,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, and it can be retried. A new role or resource writes a condition set of its own"
           }
         },
         "security": [
@@ -39753,6 +39968,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Nothing is written. With the error code `ATTRIBUTE_USED_BY_CONDITION_SETS`, published condition sets use an attribute that this request creates or changes the type of, and could not take the type: `additional_info` lists the first of them in `attributes` and `condition_sets`, and counts all in `attribute_count` and `condition_set_count`. The route's other conflicts have error codes of their own"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -39762,6 +39980,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, or the type check of the condition sets that use the attribute was unavailable, and it can be retried; or too many condition sets use the attributes to check them all in time, where a retry may end the same"
           }
         },
         "security": [
@@ -39998,6 +40219,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Nothing is written. With the error code `ATTRIBUTE_USED_BY_CONDITION_SETS`, published condition sets use an attribute that this request creates or changes the type of, and could not take the type: `additional_info` lists the first of them in `attributes` and `condition_sets`, and counts all in `attribute_count` and `condition_set_count`. The route's other conflicts have error codes of their own"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -40007,6 +40231,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Nothing is written. Other writes to the environment's condition sets kept this request waiting too long, or the type check of the condition sets that use the attribute was unavailable, and it can be retried; or too many condition sets use the attributes to check them all in time, where a retry may end the same"
           }
         },
         "security": [

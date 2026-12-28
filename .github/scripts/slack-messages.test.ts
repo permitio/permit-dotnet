@@ -16,7 +16,7 @@ const POSTS = {
   'mutation.yml': ['alert', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
   'scratch-env-sweep.yml': ['notify', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
   'security.yml': ['notify', 'PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL'],
-  'spec-drift.yml': ['notify', 'PERMITIO_SECURITY_ALERTS_SLACK_WEBHOOK_URL'],
+  'spec-drift.yml': ['notify', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
   'tests.yml': ['alert', 'PERMITIO_RND_SLACK_WEBHOOK_URL'],
 } as const;
 

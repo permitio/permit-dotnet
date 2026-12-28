@@ -26,8 +26,8 @@ public sealed class CommandsTests : IDisposable
     {
         Assert.Equal(0, await RunAsync("check", "--specs", specs.Path));
         Assert.Equal(
-            "312 operations: 216 covered (177 stable, 39 early access, 11 also through the PDP), "
-                + "96 excluded. 253 methods on 28 services and the client.\n",
+            "313 operations: 216 covered (177 stable, 39 early access, 11 also through the PDP), "
+                + "97 excluded. 253 methods on 28 services and the client.\n",
             output.ToString().ReplaceLineEndings("\n")
         );
         Assert.Empty(error.ToString());

@@ -129,10 +129,10 @@ public class ResourcesService
     /// </summary>
     /// <remarks>
     /// This deletes the actions that the new definition does not have, with all that
-    /// <see cref="ResourceActionsService.DeleteAsync"/> deletes, so users can lose access. Leaving
-    /// out the URN resets it. The description, type attributes, attributes, roles and relations
-    /// stay as they are if the new definition leaves them out. If it has attributes, roles or
-    /// relations, they replace all old ones, as in <see cref="UpdateAsync"/>.
+    /// <see cref="ResourceActionsService.DeleteAsync"/> deletes, so users can lose access. The
+    /// URN, description, type attributes, attributes, roles and relations stay as they are if the
+    /// new definition leaves them out. If it has attributes, roles or relations, they replace all
+    /// old ones, as in <see cref="UpdateAsync"/>.
     /// </remarks>
     /// <param name="resource">
     /// The key of the resource, and not its ID. If there is no such resource, the API creates one
@@ -146,7 +146,8 @@ public class ResourcesService
     /// </exception>
     /// <exception cref="PermitConflictException">
     /// Another resource has this URN, or the resource is new and its key is taken, as in
-    /// <see cref="CreateAsync"/>.
+    /// <see cref="CreateAsync"/>. Or a published condition set uses an attribute and could not
+    /// take its new type.
     /// </exception>
     /// <exception cref="PermitNotFoundException">
     /// The definition names another resource, a role or a permission that does not exist.
@@ -194,7 +195,10 @@ public class ResourcesService
     /// <exception cref="ArgumentException">
     /// The key cannot be one part of a path, such as a blank one, <c>..</c> or one with a slash.
     /// </exception>
-    /// <exception cref="PermitConflictException">Another resource has this URN.</exception>
+    /// <exception cref="PermitConflictException">
+    /// Another resource has this URN, or a published condition set uses an attribute and could not
+    /// take its new type.
+    /// </exception>
     /// <exception cref="PermitNotFoundException">
     /// There is no such resource, or the update names another resource, a role or a permission that
     /// does not exist.
