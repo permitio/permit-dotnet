@@ -374,7 +374,7 @@ public sealed class SpecCheckTests : IDisposable
         var pinned = File.ReadAllText(specs.FileOf("control-plane.json"));
         Assert.Equal("2026-01-01", source["fetched"]!.GetValue<string>());
         Assert.Equal(JsonText.Sha256(pinned), source["sha256"]!.GetValue<string>());
-        Assert.Equal(263, source["operations"]!.GetValue<int>());
+        Assert.Equal(264, source["operations"]!.GetValue<int>());
     }
 
     [Theory]

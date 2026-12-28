@@ -1,10 +1,10 @@
 {
   "control-plane": {
     "url": "https://api.permit.io/v2/openapi.json",
-    "fetched": "2026-12-24",
-    "sourceSha256": "f8aa26822476f7c737c632003d13282f94e669f0cccc8cdeedc520072ebb09f6",
-    "sha256": "75efb913c0f3f548f53eff524fd3b7195b05589dc2ba6dad7afa1b13e21414cf",
-    "operations": 264
+    "fetched": "2026-12-28",
+    "sourceSha256": "cb7744eb4065ea87e93897902ff884e47aaf8e6a0b05f27959e41464bdd2f85d",
+    "sha256": "2e0ad03bda6e5f949c7759402b6c2e00259da3a13d064d550943d039ea72bc79",
+    "operations": 265
   },
   "pdp-container": {
     "image": "permitio/pdp-v2:0.9.17@sha256:8ff1c2ce4d568ece7d9651d3909106b853ffb02d1a2f09d3c9e48fef76dbe848",
@@ -15,9 +15,9 @@
   },
   "pdp-cloud": {
     "url": "https://cloudpdp.api.permit.io/openapi.json",
-    "fetched": "2026-12-22",
-    "sourceSha256": "161081765472b9e776b49e6515ba22a30f275303d10e0a40e4b45fe0f6805640",
-    "sha256": "229ee48e33fd7cb7629d46513e0a7d82a8bd242af2eb871d2c55968a5a34a546",
+    "fetched": "2026-12-28",
+    "sourceSha256": "ca1b0db6e2dd50adc0ea0e03d310d5ee3241aa71570bf009055ce46722be8470",
+    "sha256": "e1a6458f3af11a7d69d0e6db27e6f9fe048016aac9e6f05bb6e534b36069dc02",
     "operations": 11
   }
 }

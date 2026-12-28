@@ -930,9 +930,11 @@ namespace PermitSDK.Api
     {
         public ApiErrorCode(string value) { }
         public string Value { get; }
+        public static PermitSDK.Api.ApiErrorCode AttributeUsedByConditionSets { get; }
         public static PermitSDK.Api.ApiErrorCode AttributeUsedByFlags { get; }
         public static PermitSDK.Api.ApiErrorCode ConcurrentOperationDisallowed { get; }
         public static PermitSDK.Api.ApiErrorCode ConditionSetOverDepth { get; }
+        public static PermitSDK.Api.ApiErrorCode ConditionSetsWithoutCel { get; }
         public static PermitSDK.Api.ApiErrorCode DuplicateEntity { get; }
         public static PermitSDK.Api.ApiErrorCode EmptyDecisionLogs { get; }
         public static PermitSDK.Api.ApiErrorCode FlagsDecideUse { get; }
